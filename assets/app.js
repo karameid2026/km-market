@@ -80,7 +80,7 @@ function adCard(ad, opts) {
     <div class="card-body">
       <div class="price">${money(ad.price)}</div>
       <p class="card-title">${esc(ad.title)}</p>
-      <div class="meta">${I('pin')}<span>${esc(ad.area || ad.city)}</span><i class="dot"></i><span>${esc(ad.city)}</span><i class="dot"></i><span>${relDate(ad.date)}</span></div>
+      <div class="meta">${I('pin')}<span class="m-place">${esc(ad.area || ad.city)}</span><i class="dot"></i><span>${relDate(ad.date)}</span></div>
       ${opts.del ? `<span class="del" role="button" tabindex="0" data-del="${esc(ad.id)}">${I('trash')}حذف الإعلان</span>` : ''}
     </div>
   </a>`;
