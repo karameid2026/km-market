@@ -111,7 +111,7 @@ const KMStore = (function () {
   }
   function sellersList() {
     const map = {};
-    myAds().forEach(a => { const n = ownerName(a); map[n] = (map[n] || 0) + 1; });
+    ads().forEach(a => { const n = ownerName(a); map[n] = (map[n] || 0) + 1; });
     Object.keys(subsMap()).forEach(n => { if (map[n] == null) map[n] = 0; });
     return Object.keys(map).map(n => ({ name: n, ads: map[n], tier: tierOf(n) }));
   }
