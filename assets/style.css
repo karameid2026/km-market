@@ -68,10 +68,10 @@ button{font-family:inherit}
 .cat-name{font-size:11.5px;font-weight:700;text-align:center;line-height:1.2}
 .cat.is-on .cat-ic{background:var(--orange-soft)}
 .cat.is-on .cat-ic svg{stroke:var(--orange)}
-.cat.is-off{opacity:.78;background:#FAFBFE}
-.cat.is-off .cat-ic{background:#EDF0F6}
-.cat.is-off .cat-ic svg{stroke:#8C99AD}
-.cat.is-off .cat-name{color:#7A8798}
+.cat.is-off{background:#fff;cursor:not-allowed}
+.cat.is-off .cat-ic{background:#EEF2FA}
+.cat.is-off .cat-ic svg{stroke:#3D5B8F}
+.cat.is-off .cat-name{color:#41506A}
 .soon{position:absolute;top:-6px;left:50%;transform:translateX(-50%);background:var(--orange);color:#fff;font-size:8.5px;font-weight:800;padding:2px 7px;border-radius:20px;letter-spacing:.2px;box-shadow:0 3px 8px rgba(245,130,32,.35);white-space:nowrap}
 
 /* ---------- Ad cards ---------- */
