@@ -249,3 +249,14 @@ button{font-family:inherit}
 .f-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px;align-items:end}
 .f-grid .span2{grid-column:1/-1}
 @media(min-width:768px){.f-grid{grid-template-columns:repeat(3,minmax(0,1fr))}}
+
+/* safety tips */
+.safety{border:1px solid var(--line);border-radius:12px;background:#FBFCFE;margin-top:14px}
+.safety summary{list-style:none;cursor:pointer;display:flex;align-items:center;gap:8px;font-size:12.5px;font-weight:800;color:var(--navy);padding:12px 13px}
+.safety summary::-webkit-details-marker{display:none}
+.safety summary:after{content:"";width:7px;height:7px;border-right:1.8px solid #8A96A8;border-bottom:1.8px solid #8A96A8;transform:rotate(45deg);margin-inline-start:auto;transition:transform .2s}
+.safety[open] summary:after{transform:rotate(-135deg)}
+.safety-lead{margin:0;padding:0 13px 8px;font-size:11.5px;color:#4B5A6E;line-height:1.7}
+.safety ul{margin:0;padding:0 13px 13px;list-style:none;display:flex;flex-direction:column;gap:7px}
+.safety li{font-size:11.5px;color:#4B5A6E;line-height:1.7;padding-inline-start:14px;position:relative}
+.safety li:before{content:"";position:absolute;inset-inline-start:2px;top:7px;width:5px;height:5px;border-radius:50%;background:#C3CBD8}

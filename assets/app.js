@@ -301,7 +301,16 @@ function initAd() {
         <button class="btn btn-ghost" id="share-btn">${I('share')}شارك</button>
         <a class="btn btn-ghost" href="listings.html?cat=${encodeURIComponent(ad.cat)}">${I('grid')}نفس القسم</a>
       </div>
-      <p class="safety-line">${I('info')}اتقابل في مكان عام، واتأكد من الحاجة قبل ما تدفع.</p>
+      <details class="safety">
+        <summary>نصايح السلامة</summary>
+        <p class="safety-lead">اقرأ نصايح السلامة دي عشان تتعامل بأمان</p>
+        <ul>
+          <li>اتقابل مع البائع أو المشتري في مكان عام وآمن زي مول أو محطة مترو أو كافيه</li>
+          <li>عاين الحاجة كويس قبل ما تدفع</li>
+          <li>ماتدفعش عربون ولا تحوّل فلوس قبل ما تشوف الحاجة بنفسك</li>
+          <li>ماتشاركش بياناتك الشخصية ولا بيانات حسابك البنكي</li>
+        </ul>
+      </details>
     </div>`;
 
   root.querySelectorAll('.gal-thumbs button').forEach(b => b.addEventListener('click', () => {
