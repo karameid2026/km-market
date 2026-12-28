@@ -265,3 +265,47 @@ button{font-family:inherit}
 .meta{flex-wrap:nowrap;overflow:hidden;white-space:nowrap}
 .meta .m-place{overflow:hidden;text-overflow:ellipsis;max-width:52%}
 .reset{border:1px solid var(--line);background:#fff;color:var(--navy);font-family:inherit;font-size:11.5px;font-weight:800;border-radius:10px;padding:10px;cursor:pointer}
+
+/* ====== حالة الإعلان ====== */
+.st{display:inline-block;font-size:10.5px;font-weight:800;border-radius:7px;padding:3px 7px;margin-top:7px}
+.st-pending{background:#FFF3E0;color:#B26A00}
+.st-approved{background:#E7F6EC;color:#1E7B3D}
+.st-rejected{background:#FDECEC;color:#B3261E}
+
+/* ملاحظة صاحب الإعلان في صفحة الإعلان */
+.owner-note{margin:0 0 10px;background:#FFF6E8;border:1px solid #FBD9A5;color:#8A5A00;font-size:12.5px;font-weight:700;border-radius:12px;padding:9px 12px;text-align:center}
+
+/* رابط الإدارة في إعلاناتي */
+.admin-link{display:block;text-align:center;margin:20px auto 4px;font-size:12px;font-weight:700;color:var(--muted);text-decoration:none}
+
+/* ====== صفحة الإدارة ====== */
+.admin{padding-top:14px;padding-bottom:30px}
+.gate{background:#fff;border:1px solid var(--line);border-radius:16px;padding:22px 16px;text-align:center;margin-top:16px}
+.gate h1{font-size:19px;color:var(--navy);margin:0 0 6px}
+.gate p{font-size:12.5px;color:var(--muted);margin:0 0 14px}
+.gate input{width:100%;border:1px solid var(--line);border-radius:12px;padding:12px;font-family:inherit;font-size:18px;font-weight:800;text-align:center;letter-spacing:7px;margin-bottom:10px;color:var(--navy)}
+.gate .err{color:#B3261E;font-size:12.5px;font-weight:700;min-height:16px;margin-top:8px}
+.tabs3{display:grid;grid-template-columns:repeat(3,1fr);gap:5px;background:#fff;border:1px solid var(--line);border-radius:14px;padding:5px;margin:4px 0 14px}
+.tabs3 button{font-family:inherit;font-size:11.5px;font-weight:800;color:var(--muted);background:none;border:0;border-radius:10px;padding:9px 3px;cursor:pointer;line-height:1.5}
+.tabs3 button b{display:inline-block;min-width:17px;background:#EEF1F6;border-radius:6px;font-size:10.5px;padding:0 4px;margin-inline-start:3px}
+.tabs3 button.on{background:var(--navy);color:#fff}
+.tabs3 button.on b{background:rgba(255,255,255,.24);color:#fff}
+.alist{display:flex;flex-direction:column;gap:10px}
+.arow{display:flex;gap:10px;background:#fff;border:1px solid var(--line);border-radius:14px;padding:10px}
+.arow img{width:82px;height:82px;border-radius:10px;object-fit:cover;background:#0d0d0d;flex:0 0 auto}
+.ainfo{min-width:0;flex:1}
+.arow-top{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.arow-top .st{margin:0}
+.aprice{font-size:15px;font-weight:900;color:var(--navy)}
+.aprice span{font-size:10.5px;font-weight:700}
+.atitle{font-size:13px;font-weight:800;margin:3px 0 2px;line-height:1.5;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.ameta{font-size:11px;color:var(--muted);margin-bottom:8px}
+.aacts{display:flex;flex-wrap:wrap;gap:6px}
+.ab{font-family:inherit;font-size:11.5px;font-weight:800;border-radius:9px;padding:7px 11px;border:1px solid transparent;background:#F1F4F9;color:var(--navy);cursor:pointer;text-decoration:none}
+.ab.ok{background:#E7F6EC;color:#1E7B3D;border-color:#BFE5CC}
+.ab.no{background:#FFF3E0;color:#B26A00;border-color:#FBD9A5}
+.ab.del{background:#FDECEC;color:#B3261E;border-color:#F6C9C6}
+.ab.view{background:#fff;border-color:var(--line);color:var(--muted)}
+.logout{display:block;margin:18px auto 0;font-family:inherit;font-size:12px;font-weight:800;color:var(--muted);background:none;border:0;cursor:pointer}
+.atoast{position:fixed;inset-inline:0;bottom:26px;margin:0 auto;width:max-content;max-width:80%;background:var(--navy);color:#fff;font-size:12.5px;font-weight:800;padding:9px 16px;border-radius:20px;opacity:0;pointer-events:none;transition:opacity .2s;z-index:60}
+.atoast.show{opacity:1}

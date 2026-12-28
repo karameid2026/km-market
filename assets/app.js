@@ -30,22 +30,17 @@ const num = (n) => Number(n || 0).toLocaleString('en-US');
 const money = (n) => num(n) + ' <span>ج.م</span>';
 const catOf = (id) => CATEGORIES.find(c => c.id === id) || { id, name: id, icon: 'grid', enabled: false };
 const sellerOf = (k) => SELLERS[k] || { name: 'بائع', since: '2025' };
-const ADS_KEY = 'km_ads_v1';
-const FAV_KEY = 'km_favs_v1';
+/* التخزين كله في assets/storage.js — الدوال دي مجرد اختصارات */
+const localAds = () => KMStore.myAds();
+const allAds = () => KMStore.publicAds();   /* اللي بيظهر للناس: الموافق عليه بس */
+const adById = (id) => KMStore.byId(id);    /* أي إعلان (عشان صاحبه يشوف حالته) */
+const isFav = (id) => KMStore.isFav(id);
+const toggleFav = (id) => KMStore.toggleFav(id);
 
-function localAds() { try { return JSON.parse(localStorage.getItem(ADS_KEY) || '[]'); } catch (e) { return []; } }
-function saveLocalAd(ad) { const a = localAds(); a.unshift(ad); localStorage.setItem(ADS_KEY, JSON.stringify(a)); }
-function deleteLocalAd(id) { localStorage.setItem(ADS_KEY, JSON.stringify(localAds().filter(a => a.id !== id))); }
-function allAds() { return localAds().concat(SEED_ADS); }
-function adById(id) { return allAds().find(a => a.id === id); }
-
-function favs() { try { return JSON.parse(localStorage.getItem(FAV_KEY) || '[]'); } catch (e) { return []; } }
-function isFav(id) { return favs().indexOf(id) >= 0; }
-function toggleFav(id) {
-  const f = favs(); const i = f.indexOf(id);
-  if (i >= 0) f.splice(i, 1); else f.push(id);
-  try { localStorage.setItem(FAV_KEY, JSON.stringify(f)); } catch (e) {}
-  return i < 0;
+function statusChip(ad) {
+  const s = ad.status || KMStore.PENDING;
+  const label = s === KMStore.APPROVED ? 'منشور' : s === KMStore.REJECTED ? 'مرفوض' : 'مستني الموافقة';
+  return `<span class="st st-${s}">${label}</span>`;
 }
 
 function relDate(iso) {
@@ -81,6 +76,7 @@ function adCard(ad, opts) {
       <div class="price">${money(ad.price)}</div>
       <p class="card-title">${esc(ad.title)}</p>
       <div class="meta">${I('pin')}<span class="m-place">${esc(ad.area || ad.city)}</span><i class="dot"></i><span>${relDate(ad.date)}</span></div>
+      ${opts.status ? statusChip(ad) : ''}
       ${opts.del ? `<span class="del" role="button" tabindex="0" data-del="${esc(ad.id)}">${I('trash')}حذف الإعلان</span>` : ''}
     </div>
   </a>`;
@@ -110,7 +106,7 @@ document.addEventListener('click', (e) => {
   if (d) {
     e.preventDefault(); e.stopPropagation();
     if (!confirm('تحذف الإعلان ده؟')) return;
-    deleteLocalAd(d.dataset.del);
+    KMStore.remove(d.dataset.del);
     const card = d.closest('.card'); if (card) card.remove();
     const left = document.querySelectorAll('#grid .card').length;
     const cnt = document.getElementById('count'); if (cnt) cnt.textContent = left + ' إعلان';
@@ -262,7 +258,8 @@ function initAd() {
     root.innerHTML = `<div class="wrap" style="padding-top:24px"><div class="empty"><b>الإعلان مش موجود</b>يمكن صاحبه شاله أو اللينك قديم.<br><br><a class="btn btn-orange" href="index.html" style="max-width:220px;margin:0 auto">رجوع للرئيسية</a></div></div>`;
     return;
   }
-  const c = catOf(ad.cat), s = sellerOf(ad.seller);
+  const c = catOf(ad.cat);
+  const s = ad.sellerName ? { name: ad.sellerName, since: '2026' } : sellerOf(ad.seller);
   document.title = ad.title + ' — KM';
   const url = location.origin + location.pathname + '?id=' + ad.id;
   const waText = encodeURIComponent('السلام عليكم، شفت إعلانك على KM: ' + ad.title + ' (' + num(ad.price) + ' ج.م)\n' + url);
@@ -274,6 +271,7 @@ function initAd() {
       ${ad.imgs.length > 1 ? `<div class="gal-thumbs">${ad.imgs.map((src, i) => `<button class="${i === 0 ? 'on' : ''}" data-src="${esc(src)}"><img src="${esc(src)}" alt=""></button>`).join('')}</div>` : ''}
     </div>
     <div class="detail">
+      ${ad.status && ad.status !== 'approved' ? `<div class="owner-note">${ad.status === 'rejected' ? 'الإعلان ده مرفوض ومش ظاهر للناس.' : 'الإعلان ده مستني موافقة الإدارة ومش ظاهر للناس.'}</div>` : ''}
       <div class="d-head">
         <div class="d-price">${money(ad.price)}</div>
         <span class="fav big ${isFav(ad.id) ? 'on' : ''}" role="button" tabindex="0" data-fav="${esc(ad.id)}" aria-label="حفظ في المفضلة">${isFav(ad.id) ? I('heartFill') : I('heart')}</span>
@@ -406,12 +404,14 @@ function initAdd() {
       id: 'u' + Date.now(), title, price, cat, city, area,
       desc: desc || title,
       date: new Date().toISOString().slice(0, 10),
-      featured: false, seller: 'ahmed', imgs: photos
+      featured: false,
+      sellerName: (document.getElementById('f-name').value || '').trim() || 'مستخدم KM',
+      imgs: photos
     };
     try {
-      saveLocalAd(ad);
-      toast('تم نشر الإعلان');
-      setTimeout(() => location.href = 'ad.html?id=' + ad.id, 700);
+      KMStore.add(ad);
+      toast('إعلانك اتبعت وهيظهر بعد موافقة الإدارة');
+      setTimeout(() => location.href = 'myads.html', 1000);
     } catch (err) { toast('المساحة اتملت — جرّب صور أقل'); }
   });
 }
@@ -428,12 +428,12 @@ function initFavorites() {
 
 /* ---------- إعلاناتي ---------- */
 function initMyAds() {
-  const rows = localAds();
+  const rows = KMStore.myAds().sort((a, b) => String(b.date).localeCompare(String(a.date)));
   const grid = document.getElementById('grid');
   const empty = document.getElementById('empty');
   document.getElementById('count').textContent = rows.length + ' إعلان';
   if (!rows.length) { grid.style.display = 'none'; empty.style.display = 'block'; return; }
-  grid.innerHTML = rows.map(a => adCard(a, { del: true })).join('');
+  grid.innerHTML = rows.map(a => adCard(a, { del: true, status: true })).join('');
 }
 
 /* ---------- تشغيل ---------- */

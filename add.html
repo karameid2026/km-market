@@ -10,7 +10,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800;900&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="assets/style.css?v=10">
+<link rel="stylesheet" href="assets/style.css?v=11">
 </head>
 <body data-page="add">
 
@@ -27,7 +27,7 @@
 <main class="wrap">
   <form class="form" id="ad-form" novalidate>
     <h1>أضف إعلانك</h1>
-    <p class="sub">إعلانك هيظهر فورًا في قسم «ملابس».</p>
+    <p class="sub">إعلانك بيروح للإدارة الأول، وبيظهر للناس بعد الموافقة.</p>
 
     <div class="note">
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="8.4"/><path d="M12 11v5M12 8.2v.1"/></svg>
@@ -49,6 +49,11 @@
     <div class="group">
       <label for="f-title">عنوان الإعلان <i>*</i></label>
       <input id="f-title" type="text" placeholder="مثال: قميص رجالي مقاس L — حالة ممتازة" maxlength="80">
+    </div>
+
+    <div class="group">
+      <label for="f-name">اسمك</label>
+      <input id="f-name" type="text" placeholder="الاسم اللي هيظهر للمشتري" maxlength="40">
     </div>
 
     <div class="group">
@@ -77,7 +82,7 @@
       <textarea id="f-desc" placeholder="اكتب تفاصيل المنتج: المقاس، الحالة، سبب البيع، مكان الاستلام…" maxlength="600"></textarea>
     </div>
 
-    <button class="btn btn-orange" type="submit">نشر الإعلان</button>
+    <button class="btn btn-orange" type="submit">إرسال الإعلان للموافقة</button>
   </form>
 </main>
 
@@ -111,7 +116,9 @@
   </a>
 </nav>
 
+<script src="assets/config.js"></script>
 <script src="assets/data.js"></script>
+<script src="assets/storage.js"></script>
 <script src="assets/app.js"></script>
 </body>
 </html>

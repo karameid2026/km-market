@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>الإدارة — KM</title>
+<meta name="description" content="إدارة الإعلانات على KM.">
+<meta name="theme-color" content="#0B2A5B">
+<link rel="icon" href="img/logo.jpg">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800;900&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/style.css?v=11">
+</head>
+<body data-page="admin">
+
+<header class="hdr">
+  <div class="wrap hdr-in">
+    <a class="brand" href="index.html">
+      <img class="brand-logo" src="img/logo.jpg" alt="KM">
+      <span class="brand-mark" role="img" aria-label="KM"><span class="bm-k">K</span><span class="bm-m">M</span></span>
+    </a>
+    <a class="hdr-add" href="add.html">+ أضف إعلان</a>
+  </div>
+</header>
+
+<main class="wrap admin">
+  <div id="gate" class="gate">
+    <h1>إدارة الإعلانات</h1>
+    <p>ادخل الكود عشان توافق على الإعلانات أو ترفضها.</p>
+    <input id="code" type="password" inputmode="numeric" autocomplete="off" placeholder="الكود">
+    <button class="btn btn-orange" id="enter" type="button">دخول</button>
+    <div class="err" id="err"></div>
+  </div>
+
+  <div id="panel" style="display:none">
+    <div class="tabs3" id="tabs">
+      <button type="button" data-tab="pending" class="on">مستنية الموافقة <b id="c-pending">0</b></button>
+      <button type="button" data-tab="approved">موافق عليها <b id="c-approved">0</b></button>
+      <button type="button" data-tab="rejected">مرفوضة <b id="c-rejected">0</b></button>
+    </div>
+    <div class="alist" id="list"></div>
+    <div class="empty" id="aempty" style="display:none">مفيش إعلانات هنا</div>
+    <button class="logout" id="logout" type="button">خروج من الإدارة</button>
+  </div>
+
+  <div class="atoast" id="atoast"></div>
+</main>
+
+<div class="wrap">
+  <div class="foot">
+    <img src="img/logo.jpg" alt="KM">
+    <b>KM</b>
+    نسخة تجريبية للعرض · بيع وشراء في مصر
+  </div>
+</div>
+
+<script src="assets/config.js"></script>
+<script src="assets/data.js"></script>
+<script src="assets/storage.js"></script>
+<script src="assets/admin.js"></script>
+</body>
+</html>
