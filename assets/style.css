@@ -60,8 +60,8 @@ button{font-family:inherit}
 .sec-link{font-size:12.5px;color:var(--navy);font-weight:700;opacity:.85}
 
 /* ---------- Categories ---------- */
-.cats{display:grid;grid-template-columns:repeat(5,1fr);gap:8px;margin-top:6px}
-.cat{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:10px 4px 9px;display:flex;flex-direction:column;align-items:center;gap:6px;position:relative;box-shadow:var(--shadow);cursor:pointer;transition:transform .15s ease,box-shadow .15s ease}
+.cats{display:grid;grid-template-columns:repeat(5,1fr);gap:8px}
+.cat{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:11px 4px 24px;display:flex;flex-direction:column;align-items:center;gap:7px;position:relative;box-shadow:var(--shadow);cursor:pointer;transition:transform .15s ease,box-shadow .15s ease}
 .cat:active{transform:scale(.97)}
 .cat-ic{width:38px;height:38px;border-radius:12px;display:grid;place-items:center;background:var(--navy-soft)}
 .cat-ic svg{width:21px;height:21px;stroke:var(--navy);fill:none;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
@@ -72,7 +72,7 @@ button{font-family:inherit}
 .cat.is-off .cat-ic{background:#EEF2FA}
 .cat.is-off .cat-ic svg{stroke:#3D5B8F}
 .cat.is-off .cat-name{color:#41506A}
-.soon{position:absolute;top:-6px;left:50%;transform:translateX(-50%);background:var(--orange);color:#fff;font-size:8.5px;font-weight:800;padding:2px 7px;border-radius:20px;letter-spacing:.2px;box-shadow:0 3px 8px rgba(245,130,32,.35);white-space:nowrap}
+.soon{position:absolute;bottom:7px;left:50%;transform:translateX(-50%);background:var(--orange-soft);color:#C4680F;font-size:8.5px;font-weight:800;padding:2px 7px;border-radius:20px;letter-spacing:0;white-space:nowrap;line-height:1.35}
 
 /* ---------- Ad cards ---------- */
 .grid{display:grid;grid-template-columns:repeat(2,1fr);gap:10px}
@@ -201,7 +201,7 @@ button{font-family:inherit}
   .hero p{font-size:15px;max-width:520px}
   .search{max-width:560px}
   .cats{grid-template-columns:repeat(5,1fr);gap:14px}
-  .cat{padding:16px 8px 13px;gap:8px}
+  .cat{padding:16px 8px 28px;gap:8px}
   .cat-ic{width:48px;height:48px}
   .cat-ic svg{width:26px;height:26px}
   .cat-name{font-size:13px}
