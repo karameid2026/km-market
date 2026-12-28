@@ -1,0 +1,347 @@
+/* KM — Karam Market | منطق الموقع المشترك */
+
+/* ---------- أيقونات ---------- */
+const ICONS = {
+  car: '<svg viewBox="0 0 24 24"><path d="M5 16.5V13l1.8-4.2A2 2 0 0 1 8.6 7.5h6.8a2 2 0 0 1 1.8 1.3L19 13v3.5"/><path d="M3.5 13h17"/><circle cx="7.5" cy="16.8" r="1.6"/><circle cx="16.5" cy="16.8" r="1.6"/></svg>',
+  phone: '<svg viewBox="0 0 24 24"><rect x="6.5" y="2.8" width="11" height="18.4" rx="2.6"/><path d="M10.5 5.6h3"/><circle cx="12" cy="18" r="0.9"/></svg>',
+  home: '<svg viewBox="0 0 24 24"><path d="M4 10.5 12 4l8 6.5"/><path d="M6 10v9.5h12V10"/><rect x="10" y="13.5" width="4" height="6"/></svg>',
+  tshirt: '<svg viewBox="0 0 24 24"><path d="M8.5 4 12 6l3.5-2 4 2.6-2 3.2-1.6-.8v9.5H8.1V9l-1.6.8-2-3.2z"/></svg>',
+  sofa: '<svg viewBox="0 0 24 24"><path d="M5 12V8.6A2.1 2.1 0 0 1 7.1 6.5h9.8A2.1 2.1 0 0 1 19 8.6V12"/><path d="M3.6 12.6a1.9 1.9 0 0 1 3.8 0V15h9.2v-2.4a1.9 1.9 0 0 1 3.8 0v4.2H3.6z"/><path d="M5.4 19v-2.2M18.6 19v-2.2"/></svg>',
+  search: '<svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="6.4"/><path d="m16 16 4 4"/></svg>',
+  pin: '<svg viewBox="0 0 24 24"><path d="M12 21s6.2-5.5 6.2-10.2A6.2 6.2 0 0 0 5.8 10.8C5.8 15.5 12 21 12 21z"/><circle cx="12" cy="10.6" r="2.2"/></svg>',
+  back: '<svg viewBox="0 0 24 24"><path d="m9 5 7 7-7 7"/></svg>',
+  home2: '<svg viewBox="0 0 24 24"><path d="M4 10.5 12 4l8 6.5"/><path d="M6 10v9.5h12V10"/></svg>',
+  grid: '<svg viewBox="0 0 24 24"><rect x="4" y="4" width="7" height="7" rx="1.6"/><rect x="13" y="4" width="7" height="7" rx="1.6"/><rect x="4" y="13" width="7" height="7" rx="1.6"/><rect x="13" y="13" width="7" height="7" rx="1.6"/></svg>',
+  plus: '<svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg>',
+  wa: '<svg viewBox="0 0 24 24"><path d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2zm5.2 14.1c-.2.6-1.2 1.2-1.7 1.2-.5.1-1 .1-1.7-.1-.4-.1-1-.3-1.7-.6-3-1.3-4.9-4.3-5-4.5-.2-.2-1.2-1.6-1.2-3 0-1.4.7-2.1 1-2.4.2-.3.5-.4.7-.4h.5c.2 0 .4 0 .6.5l.8 2c.1.2.1.3 0 .5l-.4.5-.3.3c-.1.2-.3.3-.1.6.2.3.8 1.3 1.7 2.1 1.2 1 2.1 1.4 2.4 1.5.2.1.4.1.6-.1l.8-.9c.2-.2.4-.2.6-.1l1.9.9c.3.1.4.2.5.3.1.2.1.7-.1 1.3z"/></svg>',
+  shield: '<svg viewBox="0 0 24 24"><path d="M12 3.5 19 6v5.5c0 4.2-2.9 7.4-7 9-4.1-1.6-7-4.8-7-9V6z"/><path d="m9 12 2.2 2.2L15.5 10"/></svg>',
+  check: '<svg viewBox="0 0 24 24"><path d="m5 12.5 4.5 4.5L19 7"/></svg>',
+  info: '<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.4"/><path d="M12 11v5M12 8.2v.1"/></svg>',
+  cam: '<svg viewBox="0 0 24 24"><path d="M4 8.6h3l1.4-2h7.2L17 8.6h3v10.4H4z"/><circle cx="12" cy="13.4" r="3.2"/></svg>',
+  share: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v11"/><path d="m8 8 4-4 4 4"/><path d="M5 14v5.5h14V14"/></svg>'
+};
+const I = (n) => ICONS[n] || '';
+
+/* ---------- أدوات ---------- */
+const esc = (s) => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const num = (n) => Number(n || 0).toLocaleString('en-US');
+const money = (n) => num(n) + ' <span>ج.م</span>';
+const catOf = (id) => CATEGORIES.find(c => c.id === id) || { id, name: id, icon: 'grid', enabled: false };
+const sellerOf = (k) => SELLERS[k] || { name: 'بائع', since: '2025' };
+const LS_KEY = 'km_ads_v1';
+
+function localAds() {
+  try { return JSON.parse(localStorage.getItem(LS_KEY) || '[]'); } catch (e) { return []; }
+}
+function saveLocalAd(ad) {
+  const all = localAds(); all.unshift(ad);
+  localStorage.setItem(LS_KEY, JSON.stringify(all));
+}
+function allAds() { return localAds().concat(SEED_ADS); }
+function adById(id) { return allAds().find(a => a.id === id); }
+
+function relDate(iso) {
+  const d = new Date(iso + 'T12:00:00');
+  const now = new Date();
+  const days = Math.round((new Date(now.getFullYear(), now.getMonth(), now.getDate()) - new Date(d.getFullYear(), d.getMonth(), d.getDate())) / 86400000);
+  if (days <= 0) return 'النهاردة';
+  if (days === 1) return 'امبارح';
+  if (days < 11) return 'منذ ' + days + ' أيام';
+  return d.toLocaleDateString('ar-EG', { day: 'numeric', month: 'short' });
+}
+
+function toast(msg) {
+  let t = document.querySelector('.toast');
+  if (!t) { t = document.createElement('div'); t.className = 'toast'; document.body.appendChild(t); }
+  t.textContent = msg; t.classList.add('show');
+  clearTimeout(t._h); t._h = setTimeout(() => t.classList.remove('show'), 2200);
+}
+
+/* ---------- كروت ---------- */
+function adCard(ad) {
+  const c = catOf(ad.cat);
+  return `<a class="card" href="ad.html?id=${encodeURIComponent(ad.id)}">
+    <div class="card-img">
+      <img src="${esc(ad.imgs[0])}" alt="${esc(ad.title)}" loading="lazy">
+      ${ad.featured ? '<span class="badge">مميز</span>' : (c.enabled ? '' : '<span class="badge soon-b">' + esc(c.name) + '</span>')}
+    </div>
+    <div class="card-body">
+      <div class="price">${money(ad.price)}</div>
+      <p class="card-title">${esc(ad.title)}</p>
+      <div class="meta">${I('pin')}<span>${esc(ad.city)}</span><i class="dot"></i><span>${relDate(ad.date)}</span></div>
+    </div>
+  </a>`;
+}
+
+/* ---------- الأقسام ---------- */
+function catCardsHTML() {
+  return CATEGORIES.map(c => {
+    const on = c.enabled;
+    return `<div class="cat ${on ? 'is-on' : 'is-off'}" data-cat="${c.id}" data-on="${on ? 1 : 0}"
+      role="link" tabindex="0" aria-label="${esc(c.name)}${on ? '' : ' — قريبًا'}">
+      ${on ? '' : '<span class="soon">قريبًا</span>'}
+      <span class="cat-ic">${I(c.icon)}</span>
+      <span class="cat-name">${esc(c.name)}</span>
+    </div>`;
+  }).join('');
+}
+
+function bindCats(root) {
+  root.querySelectorAll('.cat').forEach(el => {
+    const go = () => {
+      const on = el.dataset.on === '1';
+      if (on) location.href = 'listings.html?cat=' + el.dataset.cat;
+      else toast('قسم ' + catOf(el.dataset.cat).name + ' هيتفتح قريبًا');
+    };
+    el.addEventListener('click', go);
+    el.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); go(); } });
+  });
+}
+
+/* ---------- الصفحة الرئيسية ---------- */
+function initHome() {
+  const cats = document.getElementById('cats');
+  if (cats) { cats.innerHTML = catCardsHTML(); bindCats(cats); }
+
+  const ads = allAds();
+  const feat = ads.filter(a => a.featured).slice(0, 4);
+  const latest = ads.slice().sort((a, b) => b.date.localeCompare(a.date)).slice(0, 8);
+  const fEl = document.getElementById('featured');
+  const lEl = document.getElementById('latest');
+  if (fEl) fEl.innerHTML = feat.map(adCard).join('');
+  if (lEl) lEl.innerHTML = latest.map(adCard).join('');
+}
+
+/* ---------- صفحة الإعلانات ---------- */
+function initListings() {
+  const p = new URLSearchParams(location.search);
+  const q = (p.get('q') || '').trim();
+  const catId = p.get('cat') || (q ? '' : 'clothes');
+  const state = {
+    q,
+    cat: catId,
+    city: p.get('city') || '',
+    sort: p.get('sort') || 'new',
+    min: p.get('min') || '',
+    max: p.get('max') || ''
+  };
+
+  // عنوان الصفحة
+  const heading = document.getElementById('page-title');
+  const c = catId ? catOf(catId) : null;
+  if (q) heading.textContent = 'نتايج البحث';
+  else if (c) heading.textContent = c.name;
+  else heading.textContent = 'كل الإعلانات';
+
+  // شيبس الأقسام
+  const chips = document.getElementById('chips');
+  chips.innerHTML = CATEGORIES.map(x => {
+    if (!x.enabled) return `<button class="chip off" disabled>${esc(x.name)}</button>`;
+    return `<button class="chip ${x.id === state.cat ? 'on' : ''}" data-cat="${x.id}">${esc(x.name)}</button>`;
+  }).join('');
+  chips.querySelectorAll('.chip[data-cat]').forEach(b => b.addEventListener('click', () => {
+    state.cat = b.dataset.cat; state.q = '';
+    const u = new URL(location.href);
+    u.searchParams.set('cat', state.cat); u.searchParams.delete('q');
+    history.replaceState(null, '', u); render();
+  }));
+
+  // فلاتر
+  const citySel = document.getElementById('city');
+  citySel.innerHTML = '<option value="">كل المدن</option>' + CITIES.map(x => `<option ${x === state.city ? 'selected' : ''}>${esc(x)}</option>`).join('');
+  const sortSel = document.getElementById('sort');
+  sortSel.value = state.sort;
+  const minI = document.getElementById('min'), maxI = document.getElementById('max');
+  minI.value = state.min; maxI.value = state.max;
+  [citySel, sortSel].forEach(el => el.addEventListener('change', () => {
+    state.city = citySel.value; state.sort = sortSel.value; syncUrl(); render();
+  }));
+  let t;
+  [minI, maxI].forEach(el => el.addEventListener('input', () => {
+    clearTimeout(t);
+    t = setTimeout(() => { state.min = minI.value; state.max = maxI.value; syncUrl(); render(); }, 350);
+  }));
+
+  function syncUrl() {
+    const u = new URL(location.href);
+    ['city', 'sort', 'min', 'max'].forEach(k => { state[k] ? u.searchParams.set(k, state[k]) : u.searchParams.delete(k); });
+    history.replaceState(null, '', u);
+  }
+
+  const grid = document.getElementById('grid');
+  const count = document.getElementById('count');
+  const empty = document.getElementById('empty');
+
+  function render() {
+    let rows = allAds();
+    if (state.q) {
+      const needle = state.q.toLowerCase();
+      rows = rows.filter(a => (a.title + ' ' + a.desc + ' ' + catOf(a.cat).name + ' ' + a.city).toLowerCase().includes(needle));
+    }
+    if (state.cat) rows = rows.filter(a => a.cat === state.cat);
+    if (state.city) rows = rows.filter(a => a.city === state.city);
+    if (state.min) rows = rows.filter(a => a.price >= Number(state.min));
+    if (state.max) rows = rows.filter(a => a.price <= Number(state.max));
+    if (state.sort === 'cheap') rows.sort((a, b) => a.price - b.price);
+    else if (state.sort === 'expensive') rows.sort((a, b) => b.price - a.price);
+    else rows.sort((a, b) => b.date.localeCompare(a.date));
+
+    grid.innerHTML = rows.map(adCard).join('');
+    count.textContent = rows.length + ' إعلان';
+    empty.style.display = rows.length ? 'none' : 'block';
+    grid.style.display = rows.length ? 'grid' : 'none';
+  }
+  render();
+}
+
+/* ---------- صفحة الإعلان ---------- */
+function initAd() {
+  const id = new URLSearchParams(location.search).get('id');
+  const ad = adById(id);
+  const root = document.getElementById('ad-root');
+  if (!ad) {
+    root.innerHTML = `<div class="wrap" style="padding-top:24px"><div class="empty"><b>الإعلان مش موجود</b>يمكن صاحبه شاله أو اللينك قديم.<br><br><a class="btn btn-orange" href="index.html" style="max-width:220px;margin:0 auto">رجوع للرئيسية</a></div></div>`;
+    return;
+  }
+  const c = catOf(ad.cat), s = sellerOf(ad.seller);
+  document.title = ad.title + ' — كارم ماركت';
+  const url = location.origin + location.pathname + '?id=' + ad.id;
+  const waText = encodeURIComponent('السلام عليكم، شفت إعلانك على كارم ماركت: ' + ad.title + ' (' + num(ad.price) + ' ج.م)\n' + url);
+  const wa = 'https://wa.me/201094123335?text=' + waText;
+
+  root.innerHTML = `
+    <div class="gallery">
+      <div class="gal-main"><img id="gal-img" src="${esc(ad.imgs[0])}" alt="${esc(ad.title)}"></div>
+      ${ad.imgs.length > 1 ? `<div class="gal-thumbs">${ad.imgs.map((src, i) => `<button class="${i === 0 ? 'on' : ''}" data-src="${esc(src)}"><img src="${esc(src)}" alt=""></button>`).join('')}</div>` : ''}
+    </div>
+    <div class="detail">
+      <div class="d-price">${money(ad.price)}</div>
+      <h1 class="d-title">${esc(ad.title)}</h1>
+      <div class="tags">
+        <span class="tag">${I(c.icon)}${esc(c.name)}</span>
+        <span class="tag">${I('pin')}${esc(ad.city)}</span>
+        <span class="tag o">${relDate(ad.date)}</span>
+      </div>
+      <p class="desc">${esc(ad.desc)}</p>
+      <div class="seller">
+        <div class="avatar">${esc(s.name.slice(0, 1))}</div>
+        <div>
+          <div class="s-name">${esc(s.name)}</div>
+          <div class="s-sub">عضو من ${esc(s.since)} · بيبيع في ${esc(c.name)}</div>
+        </div>
+        <span class="verified">${I('check')}موثّق</span>
+      </div>
+      <div class="cta">
+        <a class="btn btn-wa" href="${wa}" target="_blank" rel="noopener">${I('wa')}كلم البائع على واتساب</a>
+        <button class="btn btn-ghost" id="share-btn">${I('share')}شارك الإعلان</button>
+      </div>
+      <div class="safety">${I('shield')}<span>خد حذرك: قابل البائع في مكان عام، واتأكد من المنتج قبل ما تدفع.</span></div>
+    </div>`;
+
+  root.querySelectorAll('.gal-thumbs button').forEach(b => b.addEventListener('click', () => {
+    document.getElementById('gal-img').src = b.dataset.src;
+    root.querySelectorAll('.gal-thumbs button').forEach(x => x.classList.remove('on'));
+    b.classList.add('on');
+  }));
+
+  const shareBtn = document.getElementById('share-btn');
+  shareBtn.addEventListener('click', async () => {
+    try {
+      if (navigator.share) { await navigator.share({ title: ad.title, url }); return; }
+      await navigator.clipboard.writeText(url); toast('اتنسخ لينك الإعلان');
+    } catch (e) { toast('لينك الإعلان: ' + url); }
+  });
+
+  // إعلانات تانية من نفس القسم
+  const more = allAds().filter(a => a.cat === ad.cat && a.id !== ad.id).slice(0, 4);
+  if (more.length) {
+    document.getElementById('more').innerHTML = more.map(adCard).join('');
+    document.getElementById('more-wrap').style.display = 'block';
+  }
+}
+
+/* ---------- إضافة إعلان ---------- */
+function initAdd() {
+  const form = document.getElementById('ad-form');
+  const catSel = document.getElementById('f-cat');
+  const citySel = document.getElementById('f-city');
+  const fileIn = document.getElementById('f-imgs');
+  const previews = document.getElementById('previews');
+  const pick = document.getElementById('pick');
+  let photos = [];
+
+  catSel.innerHTML = CATEGORIES.map(c => `<option value="${c.id}" ${c.enabled ? '' : 'disabled'}>${esc(c.name)}${c.enabled ? '' : ' (قريبًا)'}</option>`).join('');
+  catSel.value = CATEGORIES.find(c => c.enabled).id;
+  citySel.innerHTML = '<option value="">اختار المدينة</option>' + CITIES.map(c => `<option>${esc(c)}</option>`).join('');
+
+  pick.addEventListener('click', () => fileIn.click());
+
+  fileIn.addEventListener('change', async () => {
+    const files = Array.from(fileIn.files || []).slice(0, 4 - photos.length);
+    for (const f of files) {
+      if (!f.type.startsWith('image/')) continue;
+      photos.push(await shrink(f));
+    }
+    renderPreviews();
+    fileIn.value = '';
+  });
+
+  function renderPreviews() {
+    previews.innerHTML = photos.map((src, i) => `<div class="pv"><img src="${src}" alt=""><button type="button" data-i="${i}" aria-label="حذف الصورة">×</button></div>`).join('');
+    previews.querySelectorAll('button').forEach(b => b.addEventListener('click', () => { photos.splice(+b.dataset.i, 1); renderPreviews(); }));
+  }
+
+  function shrink(file) {
+    return new Promise(res => {
+      const r = new FileReader();
+      r.onload = () => {
+        const img = new Image();
+        img.onload = () => {
+          const max = 900, sc = Math.min(1, max / Math.max(img.width, img.height));
+          const cv = document.createElement('canvas');
+          cv.width = Math.round(img.width * sc); cv.height = Math.round(img.height * sc);
+          cv.getContext('2d').drawImage(img, 0, 0, cv.width, cv.height);
+          res(cv.toDataURL('image/jpeg', 0.72));
+        };
+        img.src = r.result;
+      };
+      r.readAsDataURL(file);
+    });
+  }
+
+  form.addEventListener('submit', e => {
+    e.preventDefault();
+    const title = document.getElementById('f-title').value.trim();
+    const price = Number(document.getElementById('f-price').value);
+    const city = citySel.value;
+    const cat = catSel.value;
+    const desc = document.getElementById('f-desc').value.trim();
+    if (!title) return toast('اكتب عنوان للإعلان');
+    if (!price || price <= 0) return toast('اكتب سعر صحيح');
+    if (!city) return toast('اختار المدينة');
+    if (!photos.length) return toast('ضيف صورة واحدة على الأقل');
+
+    const ad = {
+      id: 'u' + Date.now(),
+      title, price, cat, city, desc: desc || title,
+      date: new Date().toISOString().slice(0, 10),
+      featured: false, seller: 'ahmed', imgs: photos
+    };
+    try {
+      saveLocalAd(ad);
+      toast('تم نشر الإعلان');
+      setTimeout(() => location.href = 'ad.html?id=' + ad.id, 700);
+    } catch (err) {
+      toast('المساحة اتملت — جرّب صور أقل');
+    }
+  });
+}
+
+/* ---------- تشغيل ---------- */
+document.addEventListener('DOMContentLoaded', () => {
+  const page = document.body.dataset.page;
+  if (page === 'home') initHome();
+  if (page === 'listings') initListings();
+  if (page === 'ad') initAd();
+  if (page === 'add') initAdd();
+});

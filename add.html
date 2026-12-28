@@ -1,0 +1,100 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>أضف إعلان — كارم ماركت KM</title>
+<meta name="theme-color" content="#0B2A5B">
+<link rel="icon" href="img/logo.jpg">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/style.css">
+</head>
+<body data-page="add">
+
+<header class="hdr">
+  <div class="wrap hdr-in">
+    <a class="brand" href="index.html">
+      <img class="brand-logo" src="img/logo.jpg" alt="كارم ماركت KM">
+      <span class="brand-txt"><b>كارم ماركت</b><i>KM</i></span>
+    </a>
+    <a class="hdr-add" href="index.html">رجوع</a>
+  </div>
+</header>
+
+<main class="wrap">
+  <form class="form" id="ad-form" novalidate>
+    <h1>أضف إعلانك</h1>
+    <p class="sub">إعلانك هيظهر فورًا في قسم «ملابس».</p>
+
+    <div class="note">
+      <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.4"/><path d="M12 11v5M12 8.2v.1"/></svg>
+      <span>دي نسخة تجريبية: الإعلان بيتحفظ على جهازك بس، مش على سيرفر.</span>
+    </div>
+
+    <div class="group">
+      <label>صور الإعلان <i>*</i></label>
+      <div class="upload" id="pick" role="button" tabindex="0">
+        <svg viewBox="0 0 24 24"><path d="M4 8.6h3l1.4-2h7.2L17 8.6h3v10.4H4z"/><circle cx="12" cy="13.4" r="3.2"/></svg>
+        <b>اضغط عشان تضيف صور</b>
+        <span>لحد 4 صور — JPG أو PNG</span>
+      </div>
+      <input type="file" id="f-imgs" accept="image/*" multiple hidden>
+      <div class="previews" id="previews"></div>
+      <div class="hint">أول صورة هي اللي هتظهر في كارت الإعلان.</div>
+    </div>
+
+    <div class="group">
+      <label for="f-title">عنوان الإعلان <i>*</i></label>
+      <input id="f-title" type="text" placeholder="مثال: قميص رجالي مقاس L — حالة ممتازة" maxlength="80">
+    </div>
+
+    <div class="group">
+      <label for="f-price">السعر (ج.م) <i>*</i></label>
+      <input id="f-price" type="number" inputmode="numeric" placeholder="450" min="1">
+    </div>
+
+    <div class="group">
+      <label for="f-cat">القسم <i>*</i></label>
+      <select id="f-cat"></select>
+      <div class="hint">باقي الأقسام هتفتح قريبًا.</div>
+    </div>
+
+    <div class="group">
+      <label for="f-city">المدينة <i>*</i></label>
+      <select id="f-city"></select>
+    </div>
+
+    <div class="group">
+      <label for="f-desc">وصف الإعلان</label>
+      <textarea id="f-desc" placeholder="اكتب تفاصيل المنتج: المقاس، الحالة، سبب البيع، مكان الاستلام…" maxlength="600"></textarea>
+    </div>
+
+    <button class="btn btn-orange" type="submit">نشر الإعلان</button>
+  </form>
+
+  <div class="foot">
+    <b>كارم ماركت — Karam Market</b>
+    نسخة تجريبية للعرض
+  </div>
+</main>
+
+<nav class="tabbar">
+  <a class="tab" href="index.html">
+    <svg viewBox="0 0 24 24"><path d="M4 10.5 12 4l8 6.5"/><path d="M6 10v9.5h12V10"/></svg>
+    الرئيسية
+  </a>
+  <a class="tab-add" href="add.html" aria-label="أضف إعلان">
+    <svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg>
+  </a>
+  <a class="tab" href="index.html#categories">
+    <svg viewBox="0 0 24 24"><rect x="4" y="4" width="7" height="7" rx="1.6"/><rect x="13" y="4" width="7" height="7" rx="1.6"/><rect x="4" y="13" width="7" height="7" rx="1.6"/><rect x="13" y="13" width="7" height="7" rx="1.6"/></svg>
+    الأقسام
+  </a>
+</nav>
+
+<script src="assets/data.js"></script>
+<script src="assets/app.js"></script>
+</body>
+</html>
