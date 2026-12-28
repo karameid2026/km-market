@@ -313,3 +313,32 @@ button{font-family:inherit}
 /* تواصل مع الإدارة */
 .foot-contact{display:inline-block;margin-top:8px;font-size:12px;font-weight:800;color:var(--orange);text-decoration:none;border:1px solid rgba(245,130,32,.35);border-radius:10px;padding:7px 14px;background:#FFF8F1}
 .admin-contact{display:flex;align-items:center;justify-content:center;gap:6px;margin:16px auto 0;max-width:320px;font-size:12.5px;font-weight:800;color:#1E7B3D;background:#E7F6EC;border:1px solid #BFE5CC;border-radius:12px;padding:11px;text-decoration:none}
+
+/* ====== علامات الاشتراك ====== */
+.pl{display:inline-block;font-size:10px;font-weight:800;border-radius:6px;padding:2px 6px;margin-inline-start:5px;vertical-align:middle}
+.pl-basic{background:#EAF0FB;color:#123A78;border:1px solid #CFDCF3}
+.pl-premium{background:#FFF1E2;color:#B85C00;border:1px solid #FBD9A5}
+.c-seller{display:flex;align-items:center;gap:2px;font-size:11px;color:var(--muted);margin-top:5px;overflow:hidden;white-space:nowrap}
+.c-seller .pl{margin-inline-start:4px}
+
+/* ====== سطر الخطة في الفورم ====== */
+.plan-line{background:#F1F5FC;border:1px solid #DCE6F6;color:#123A78;font-size:11.5px;font-weight:700;border-radius:10px;padding:8px 11px;margin:0 0 12px;text-align:center}
+.plan-line b{font-weight:900}
+
+/* ====== عارض 360 ====== */
+.spin{position:relative;background:#0d0d0d;overflow:hidden;aspect-ratio:1/1;cursor:grab;touch-action:pan-y;user-select:none}
+.spin.grab{cursor:grabbing}
+.spin img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;pointer-events:none}
+.spin-b{opacity:0;transition:opacity .06s linear}
+.spin-tag{position:absolute;top:10px;inset-inline-start:10px;background:rgba(255,255,255,.92);color:var(--navy);font-size:11px;font-weight:900;border-radius:20px;padding:4px 9px;letter-spacing:.5px}
+.spin-hint{position:absolute;bottom:10px;inset-inline:0;margin:0 auto;width:max-content;max-width:88%;background:rgba(11,42,91,.82);color:#fff;font-size:11px;font-weight:700;border-radius:20px;padding:6px 12px}
+
+/* ====== قائمة الاشتراكات في الإدارة ====== */
+.tabs3{grid-template-columns:repeat(4,1fr)}
+.tabs3 button{font-size:10.5px}
+.sublist{display:flex;flex-direction:column;gap:8px}
+.subrow{display:flex;align-items:center;justify-content:space-between;gap:10px;background:#fff;border:1px solid var(--line);border-radius:12px;padding:10px 12px}
+.subname{min-width:0}
+.subname b{display:block;font-size:13px;color:var(--navy)}
+.subname span{font-size:11px;color:var(--muted)}
+.subrow select{font-family:inherit;font-size:12px;font-weight:800;color:var(--navy);border:1px solid var(--line);border-radius:9px;padding:8px 6px;background:#F7F9FC}

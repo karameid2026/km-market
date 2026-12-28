@@ -10,7 +10,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800;900&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="assets/style.css?v=12">
+<link rel="stylesheet" href="assets/style.css?v=13">
 </head>
 <body data-page="admin">
 
@@ -38,8 +38,10 @@
       <button type="button" data-tab="pending" class="on">مستنية الموافقة <b id="c-pending">0</b></button>
       <button type="button" data-tab="approved">موافق عليها <b id="c-approved">0</b></button>
       <button type="button" data-tab="rejected">مرفوضة <b id="c-rejected">0</b></button>
+      <button type="button" data-tab="subs">الاشتراكات</button>
     </div>
     <div class="alist" id="list"></div>
+    <div class="sublist" id="subs" style="display:none"></div>
     <div class="empty" id="aempty" style="display:none">مفيش إعلانات هنا</div>
     <button class="logout" id="logout" type="button">خروج من الإدارة</button>
   </div>

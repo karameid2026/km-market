@@ -6,7 +6,22 @@ window.KM_CONFIG = {
   /* كود دخول صفحة الإدارة (admin.html) */
   adminCode: '2468',
 
-  /* عدد الإعلانات اللي تظهر في الرئيسية */
+  /* الرئيسية */
   homeFeatured: 4,
-  homeLatest: 8
+  homeLatest: 8,
+
+  /* خطط الاشتراك
+     maxAds: أقصى عدد إعلانات   |   maxPhotos: أقصى عدد صور   |   badge: العلامة جنب الاسم */
+  plans: {
+    free:    { label: 'مجاني',     maxAds: 1,    maxPhotos: 2,  badge: '' },
+    basic:   { label: 'مشترك',     maxAds: 5,    maxPhotos: 6,  badge: 'مشترك' },
+    premium: { label: 'مشترك عام', maxAds: 9999, maxPhotos: 12, badge: 'مشترك عام' }
+  },
+
+  /* اشتراكات بتتحط من الأول عشان العلامات تبان من غير ما حد يعمل حاجة.
+     تقدر تغيّرها أو تشيلها من صفحة الإدارة. */
+  seedSubs: {
+    'كريم فؤاد': 'premium',
+    'منى عبد الله': 'basic'
+  }
 };

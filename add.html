@@ -10,7 +10,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800;900&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="assets/style.css?v=12">
+<link rel="stylesheet" href="assets/style.css?v=13">
 </head>
 <body data-page="add">
 
@@ -28,6 +28,7 @@
   <form class="form" id="ad-form" novalidate>
     <h1>أضف إعلانك</h1>
     <p class="sub">إعلانك بيروح للإدارة الأول، وبيظهر للناس بعد الموافقة.</p>
+    <div class="plan-line" id="plan-line"></div>
 
     <div class="note">
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="8.4"/><path d="M12 11v5M12 8.2v.1"/></svg>
@@ -39,11 +40,11 @@
       <div class="upload" id="pick" role="button" tabindex="0">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M4 8.6h3l1.4-2h7.2L17 8.6h3v10.4H4z"/><circle cx="12" cy="13.4" r="3.2"/></svg>
         <b>اضغط عشان تضيف صور</b>
-        <span>لحد 4 صور — JPG أو PNG</span>
+        <span id="ph-limit">لحد 2 صورة · JPG أو PNG</span>
       </div>
       <input type="file" id="f-imgs" accept="image/*" multiple hidden>
       <div class="previews" id="previews"></div>
-      <div class="hint">أول صورة هي اللي هتظهر في كارت الإعلان.</div>
+      <div class="hint">ارفع صور المنتج من كل الزوايا (٦ صور على الأقل) عشان المنتج يلف 360. أول صورة هي اللي تظهر في كارت الإعلان.</div>
     </div>
 
     <div class="group">

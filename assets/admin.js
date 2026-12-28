@@ -1,4 +1,4 @@
-/* KM — صفحة الإدارة (مراجعة الإعلانات) */
+/* KM — صفحة الإدارة (مراجعة الإعلانات + الاشتراكات) */
 (function () {
   const esc = (s) => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
   const num = (n) => Number(n || 0).toLocaleString('en-US');
@@ -6,11 +6,12 @@
     const d = new Date(iso + 'T12:00:00');
     return isNaN(d) ? '' : d.toLocaleDateString('ar-EG', { day: 'numeric', month: 'long', year: 'numeric' });
   };
-  const sellerName = (a) => a.sellerName || (typeof SELLERS !== 'undefined' && SELLERS[a.seller] && SELLERS[a.seller].name) || 'مستخدم KM';
+  const PLANS = (window.KM_CONFIG && KM_CONFIG.plans) || {};
 
   const gate = document.getElementById('gate');
   const panel = document.getElementById('panel');
   const list = document.getElementById('list');
+  const subsBox = document.getElementById('subs');
   const emptyEl = document.getElementById('aempty');
   const errEl = document.getElementById('err');
   const codeIn = document.getElementById('code');
@@ -32,9 +33,16 @@
     if (on) render(); else codeIn.value = '';
   }
 
+  function planChip(name) {
+    const p = KMStore.planOf(name);
+    if (!p.badge) return '';
+    return `<span class="pl pl-${p.tier}">${esc(p.badge)}</span>`;
+  }
+
   function rowHTML(a) {
     const st = a.status || KMStore.PENDING;
     const badge = st === KMStore.APPROVED ? 'منشور' : st === KMStore.REJECTED ? 'مرفوض' : 'مستني الموافقة';
+    const owner = KMStore.ownerName(a);
     return `<article class="arow">
       <img src="${esc((a.imgs && a.imgs[0]) || 'img/logo.jpg')}" alt="">
       <div class="ainfo">
@@ -43,7 +51,7 @@
           <span class="st st-${st}">${badge}</span>
         </div>
         <div class="atitle">${esc(a.title)}</div>
-        <div class="ameta">${esc(sellerName(a))} · ${esc(a.area ? a.area + '، ' + a.city : a.city)} · ${esc(fullDate(a.date))}</div>
+        <div class="ameta">${esc(owner)}${planChip(owner)} · ${esc(a.area ? a.area + '، ' + a.city : a.city)} · ${esc(fullDate(a.date))}</div>
         <div class="aacts">
           ${st !== KMStore.APPROVED ? `<button class="ab ok" data-ok="${esc(a.id)}">موافقة</button>` : ''}
           ${st !== KMStore.REJECTED ? `<button class="ab no" data-no="${esc(a.id)}">رفض</button>` : ''}
@@ -54,12 +62,38 @@
     </article>`;
   }
 
+  function renderSubs() {
+    const rows = KMStore.sellersList().sort((a, b) => b.ads - a.ads || a.name.localeCompare(b.name, 'ar'));
+    if (!rows.length) {
+      subsBox.innerHTML = '<div class="empty">مفيش مستخدمين لسه</div>';
+      return;
+    }
+    subsBox.innerHTML = rows.map(r => {
+      const p = KMStore.planOf(r.name);
+      return `<div class="subrow">
+        <div class="subname">
+          <b>${esc(r.name)}</b>
+          <span>${r.ads} إعلان · ${esc(p.label)} · لحد ${p.maxPhotos} صور</span>
+        </div>
+        <select data-sub="${esc(r.name)}">
+          ${Object.keys(PLANS).map(k => `<option value="${k}" ${k === r.tier ? 'selected' : ''}>${esc(PLANS[k].label)}</option>`).join('')}
+        </select>
+      </div>`;
+    }).join('');
+  }
+
   function render() {
     const c = KMStore.counts();
     document.getElementById('c-pending').textContent = c.pending;
     document.getElementById('c-approved').textContent = c.approved;
     document.getElementById('c-rejected').textContent = c.rejected;
     document.querySelectorAll('#tabs button').forEach(b => b.classList.toggle('on', b.dataset.tab === tab));
+
+    const isSubs = tab === 'subs';
+    subsBox.style.display = isSubs ? 'block' : 'none';
+    list.style.display = isSubs ? 'none' : 'flex';
+
+    if (isSubs) { emptyEl.style.display = 'none'; renderSubs(); return; }
 
     const rows = KMStore.byStatus(tab).sort((a, b) => String(b.date).localeCompare(String(a.date)));
     list.innerHTML = rows.map(rowHTML).join('');
@@ -89,6 +123,14 @@
       toast('الإعلان اتحذف');
       render();
     }
+  });
+
+  subsBox.addEventListener('change', (e) => {
+    const sel = e.target.closest('[data-sub]');
+    if (!sel) return;
+    KMStore.setTier(sel.dataset.sub, sel.value);
+    toast('اتغير اشتراك ' + sel.dataset.sub);
+    renderSubs();
   });
 
   show();

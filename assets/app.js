@@ -37,6 +37,11 @@ const adById = (id) => KMStore.byId(id);    /* أي إعلان (عشان صاح�
 const isFav = (id) => KMStore.isFav(id);
 const toggleFav = (id) => KMStore.toggleFav(id);
 
+function planChip(ad) {
+  const p = KMStore.planOf(KMStore.ownerName(ad));
+  return p.badge ? `<span class="pl pl-${p.tier}">${esc(p.badge)}</span>` : '';
+}
+
 function statusChip(ad) {
   const s = ad.status || KMStore.PENDING;
   const label = s === KMStore.APPROVED ? 'منشور' : s === KMStore.REJECTED ? 'مرفوض' : 'مستني الموافقة';
@@ -75,6 +80,7 @@ function adCard(ad, opts) {
     <div class="card-body">
       <div class="price">${money(ad.price)}</div>
       <p class="card-title">${esc(ad.title)}</p>
+      <div class="c-seller">${esc(KMStore.ownerName(ad))}${planChip(ad)}</div>
       <div class="meta">${I('pin')}<span class="m-place">${esc(ad.area || ad.city)}</span><i class="dot"></i><span>${relDate(ad.date)}</span></div>
       ${opts.status ? statusChip(ad) : ''}
       ${opts.del ? `<span class="del" role="button" tabindex="0" data-del="${esc(ad.id)}">${I('trash')}حذف الإعلان</span>` : ''}
@@ -143,7 +149,8 @@ function initHome() {
   const cats = document.getElementById('cats');
   if (cats) { cats.innerHTML = catCardsHTML(); bindCats(cats); }
   const ads = allAds();
-  const feat = ads.filter(a => a.featured).slice(0, 4);
+  const isPrem = (a) => KMStore.tierOf(KMStore.ownerName(a)) === 'premium';
+  const feat = ads.filter(a => a.featured || isPrem(a)).slice(0, 4);
   const latest = ads.slice().sort((a, b) => b.date.localeCompare(a.date)).slice(0, 8);
   const fEl = document.getElementById('featured'), lEl = document.getElementById('latest');
   if (fEl) fEl.innerHTML = feat.map(a => adCard(a)).join('');
@@ -267,8 +274,14 @@ function initAd() {
 
   root.innerHTML = `
     <div class="gallery">
-      <div class="gal-main"><img id="gal-img" src="${esc(ad.imgs[0])}" alt="${esc(ad.title)}"></div>
-      ${ad.imgs.length > 1 ? `<div class="gal-thumbs">${ad.imgs.map((src, i) => `<button class="${i === 0 ? 'on' : ''}" data-src="${esc(src)}"><img src="${esc(src)}" alt=""></button>`).join('')}</div>` : ''}
+      ${ad.imgs.length > 1 ? `
+      <div class="spin" id="spin">
+        <img class="spin-a" id="spin-a" src="${esc(ad.imgs[0])}" alt="${esc(ad.title)}" draggable="false">
+        <img class="spin-b" id="spin-b" src="${esc(ad.imgs[1] || ad.imgs[0])}" alt="" draggable="false">
+        <span class="spin-tag">360°</span>
+        <span class="spin-hint">امسك الصورة واسحب عشان تلف المنتج</span>
+      </div>` : `<div class="gal-main"><img id="gal-img" src="${esc(ad.imgs[0])}" alt="${esc(ad.title)}"></div>`}
+      ${ad.imgs.length > 1 ? `<div class="gal-thumbs">${ad.imgs.map((src, i) => `<button class="${i === 0 ? 'on' : ''}" data-i="${i}"><img src="${esc(src)}" alt=""></button>`).join('')}</div>` : ''}
     </div>
     <div class="detail">
       ${ad.status && ad.status !== 'approved' ? `<div class="owner-note">${ad.status === 'rejected' ? 'الإعلان ده مرفوض ومش ظاهر للناس.' : 'الإعلان ده مستني موافقة الإدارة ومش ظاهر للناس.'}</div>` : ''}
@@ -311,11 +324,51 @@ function initAd() {
       </details>
     </div>`;
 
-  root.querySelectorAll('.gal-thumbs button').forEach(b => b.addEventListener('click', () => {
-    document.getElementById('gal-img').src = b.dataset.src;
-    root.querySelectorAll('.gal-thumbs button').forEach(x => x.classList.remove('on'));
-    b.classList.add('on');
-  }));
+  /* ---------- عارض 360: اسحب الصورة تلف ---------- */
+  (function initSpin() {
+    const spin = document.getElementById('spin');
+    if (!spin) return;
+    const frames = ad.imgs, n = frames.length;
+    const imgA = document.getElementById('spin-a'), imgB = document.getElementById('spin-b');
+    const thumbs = Array.prototype.slice.call(root.querySelectorAll('.gal-thumbs button'));
+    let pos = 0, dragging = false, startX = 0, startPos = 0;
+    const step = n > 2 ? Math.max(9, 220 / (n - 1)) : 190;   /* بكسل لكل فريم */
+    const norm = (v) => ((v % n) + n) % n;
+
+    function paint() {
+      const p = norm(pos), i = Math.floor(p), frac = p - i;
+      const f1 = frames[i], f2 = frames[(i + 1) % n];
+      if (imgA.getAttribute('src') !== f1) imgA.setAttribute('src', f1);
+      if (imgB.getAttribute('src') !== f2) imgB.setAttribute('src', f2);
+      imgB.style.opacity = frac.toFixed(3);
+      const near = Math.round(p) % n;
+      thumbs.forEach((t, k) => t.classList.toggle('on', k === near));
+    }
+    function down(e) {
+      dragging = true;
+      startX = e.touches ? e.touches[0].clientX : e.clientX;
+      startPos = pos;
+      spin.classList.add('grab');
+    }
+    function move(e) {
+      if (!dragging) return;
+      const x = e.touches ? e.touches[0].clientX : e.clientX;
+      pos = startPos + (x - startX) / step;
+      paint();
+      if (e.cancelable) e.preventDefault();
+    }
+    function up() { dragging = false; spin.classList.remove('grab'); }
+
+    spin.addEventListener('mousedown', down);
+    window.addEventListener('mousemove', move);
+    window.addEventListener('mouseup', up);
+    spin.addEventListener('touchstart', down, { passive: true });
+    spin.addEventListener('touchmove', move, { passive: false });
+    spin.addEventListener('touchend', up);
+    spin.addEventListener('touchcancel', up);
+    thumbs.forEach((t, k) => t.addEventListener('click', () => { pos = k; paint(); }));
+    paint();
+  })();
 
   document.getElementById('share-btn').addEventListener('click', async () => {
     try {
@@ -340,7 +393,21 @@ function initAdd() {
   const fileIn = document.getElementById('f-imgs');
   const previews = document.getElementById('previews');
   const pick = document.getElementById('pick');
+  const nameIn = document.getElementById('f-name');
+  const planLine = document.getElementById('plan-line');
+  const phLimit = document.getElementById('ph-limit');
   let photos = [];
+
+  nameIn.value = KMStore.myName() || '';
+  function currentName() { return (nameIn.value || '').trim() || KMStore.myName() || 'مستخدم KM'; }
+  function refreshPlan() {
+    const q = KMStore.quota(currentName());
+    if (planLine) planLine.innerHTML = 'خطتك الحالية: <b>' + esc(q.plan.label) + '</b> · استخدمت ' + q.used + ' من ' + (q.plan.maxAds > 900 ? '∞' : q.plan.maxAds) + ' إعلان · لحد ' + q.plan.maxPhotos + ' صورة';
+    if (phLimit) phLimit.textContent = 'لحد ' + q.plan.maxPhotos + ' صورة';
+    return q;
+  }
+  nameIn.addEventListener('input', refreshPlan);
+  refreshPlan();
 
   catSel.innerHTML = CATEGORIES.map(c => `<option value="${c.id}" ${c.enabled ? '' : 'disabled'}>${esc(c.name)}${c.enabled ? '' : ' (قريبًا)'}</option>`).join('');
   catSel.value = CATEGORIES.find(c => c.enabled).id;
@@ -356,7 +423,9 @@ function initAdd() {
 
   pick.addEventListener('click', () => fileIn.click());
   fileIn.addEventListener('change', async () => {
-    const files = Array.from(fileIn.files || []).slice(0, 4 - photos.length);
+    const room = KMStore.planOf(currentName()).maxPhotos - photos.length;
+    if (room <= 0) { toast('وصلت لأقصى عدد صور في خطتك'); return; }
+    const files = Array.from(fileIn.files || []).slice(0, room);
     for (const f of files) {
       if (!f.type.startsWith('image/')) continue;
       photos.push(await shrink(f));
@@ -400,12 +469,21 @@ function initAdd() {
     if (!city) return toast('اختار المحافظة');
     if (!photos.length) return toast('ضيف صورة واحدة على الأقل');
 
+    const nm = currentName();
+    const q = KMStore.quota(nm);
+    if (!q.ok) {
+      return toast(q.plan.tier === 'free'
+        ? 'وصلت لحد الإعلانات المجانية. للترقية تواصل مع الإدارة'
+        : 'وصلت لحد إعلانات خطتك (' + q.plan.maxAds + '). للترقية تواصل مع الإدارة');
+    }
+    KMStore.setMyName(nm);
+
     const ad = {
       id: 'u' + Date.now(), title, price, cat, city, area,
       desc: desc || title,
       date: new Date().toISOString().slice(0, 10),
       featured: false,
-      sellerName: (document.getElementById('f-name').value || '').trim() || 'مستخدم KM',
+      sellerName: nm,
       imgs: photos
     };
     try {
