@@ -36,8 +36,8 @@ button{font-family:inherit}
 .brand{display:flex;align-items:center;gap:10px;min-width:0}
 .brand-logo{width:42px;height:42px;border-radius:11px;object-fit:cover;box-shadow:0 2px 8px rgba(0,0,0,.25);background:#fff}
 .brand-mark{display:flex;direction:ltr;align-items:baseline;line-height:1;font-weight:900;font-size:30px;letter-spacing:-2.6px;color:#fff;text-shadow:0 2px 6px rgba(0,0,0,.28);transform:translateY(1px)}
-.brand-mark .bm-k{color:#fff}
-.brand-mark .bm-m{color:var(--orange-2);margin-inline-start:-1px}
+.brand-mark .bm-k{color:#F0B429}
+.brand-mark .bm-m{color:#F0B429;margin-inline-start:-1px}
 .hdr-add{background:var(--orange);color:#fff;font-weight:700;font-size:13px;padding:9px 14px;border-radius:11px;white-space:nowrap;box-shadow:0 4px 12px rgba(245,130,32,.35)}
 .hdr-add:active{transform:translateY(1px)}
 
@@ -311,7 +311,9 @@ button{font-family:inherit}
 .atoast.show{opacity:1}
 
 /* تواصل مع الإدارة */
-.foot-contact{display:inline-block;margin-top:8px;font-size:12px;font-weight:800;color:var(--orange);text-decoration:none;border:1px solid rgba(245,130,32,.35);border-radius:10px;padding:7px 14px;background:#FFF8F1}
+.foot-links{display:flex;align-items:center;justify-content:center;gap:8px;flex-wrap:wrap;margin-top:8px}
+.foot-contact{display:inline-block;margin-top:0;font-size:12px;font-weight:800;color:var(--orange);text-decoration:none;border:1px solid rgba(245,130,32,.35);border-radius:10px;padding:7px 14px;background:#FFF8F1}
+.foot-admin{display:inline-block;font-size:12px;font-weight:800;color:var(--navy);text-decoration:none;border:1px solid rgba(11,42,91,.22);border-radius:10px;padding:7px 14px;background:#F4F7FC}
 .admin-contact{display:flex;align-items:center;justify-content:center;gap:6px;margin:16px auto 0;max-width:320px;font-size:12.5px;font-weight:800;color:#1E7B3D;background:#E7F6EC;border:1px solid #BFE5CC;border-radius:12px;padding:11px;text-decoration:none}
 
 /* ====== علامات الاشتراك ====== */
@@ -348,10 +350,9 @@ button{font-family:inherit}
    ============================================================ */
 :root{--gold-1:#C98F1F;--gold-2:#F0B429;--gold-3:#FFE9A8;--gold-4:#F5C452}
 
-/* KM في الهيدر: K ذهبي متدرج + M برتقالي، بلمعة هادية بتعدي عليهم */
+/* KM في الهيدر: لون واحد ذهبي متدرج على الكحلي، بلمعة هادية بتعدي عليه */
 .brand-mark{position:relative;overflow:hidden;text-shadow:none}
-.brand-mark .bm-k{background:linear-gradient(100deg,#E8A81E 0%,#FFEFC0 28%,#F5C452 52%,#D99A28 76%,#FFEFC0 100%);background-size:220% 100%;-webkit-background-clip:text;background-clip:text;color:transparent;-webkit-text-fill-color:transparent;animation:kmShine 6.5s linear infinite}
-.brand-mark .bm-m{background:linear-gradient(100deg,#F58220 0%,#FFC79A 40%,#F58220 75%,#FFC79A 100%);background-size:220% 100%;-webkit-background-clip:text;background-clip:text;color:transparent;-webkit-text-fill-color:transparent;animation:kmShine 6.5s linear infinite;animation-delay:.2s}
+.brand-mark .bm-k,.brand-mark .bm-m{background:linear-gradient(100deg,#D99A28 0%,#F5C452 22%,#FFF3C4 42%,#F0B429 60%,#C98F1F 82%,#FFE9A8 100%);background-size:220% 100%;-webkit-background-clip:text;background-clip:text;color:transparent;-webkit-text-fill-color:transparent;animation:kmShine 6.5s linear infinite}
 .brand-mark::after{content:'';position:absolute;top:-45%;bottom:-45%;width:34%;left:-70%;background:linear-gradient(100deg,transparent,rgba(255,255,255,.6),transparent);transform:skewX(-18deg);animation:kmSweep 6s ease-in-out infinite;pointer-events:none}
 @keyframes kmShine{0%{background-position:0% 0}100%{background-position:220% 0}}
 @keyframes kmSweep{0%,70%{left:-70%}100%{left:135%}}
