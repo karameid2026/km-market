@@ -55,7 +55,7 @@ const SEED_ADS = [
     imgs: ['img/car_logan.jpg'] },
   { id: 'p1', title: 'آيفون 13 برو 256 جيجا، بطارية 88%', price: 38000, cat: 'phones', city: 'القاهرة', area: 'المعادي', date: '2026-12-27', featured: true, seller: 'mona',
     desc: 'آيفون 13 برو 256 جيجا، لون أزرق، بطارية 88%، مفيش خدوش، معاه العلبة والشاحن، فاتورة من سنة.',
-    imgs: ['img/spin_iphone_0.jpg', 'img/spin_iphone_1.jpg', 'img/spin_iphone_2.jpg', 'img/spin_iphone_3.jpg', 'img/spin_iphone_4.jpg', 'img/spin_iphone_5.jpg', 'img/spin_iphone_6.jpg', 'img/spin_iphone_7.jpg'] },
+    imgs: ['img/spin_iphone_0.jpg', 'img/spin_iphone_1.jpg', 'img/spin_iphone_2.jpg', 'img/spin_iphone_3.jpg'] },
   { id: 'p2', title: 'آيفون X 64 جيجا، حالة نضيفة', price: 9500, cat: 'phones', city: 'الجيزة', area: 'الدقي', date: '2026-12-26', featured: false, seller: 'ahmed',
     desc: 'آيفون X 64 جيجا، بطارية 79%، الشاشة سليمة، مفيش مشاكل، ممكن المعاينة في الدقي.',
     imgs: ['img/ph_iphonex.jpg'] },

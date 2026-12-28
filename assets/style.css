@@ -342,3 +342,39 @@ button{font-family:inherit}
 .subname b{display:block;font-size:13px;color:var(--navy)}
 .subname span{font-size:11px;color:var(--muted)}
 .subrow select{font-family:inherit;font-size:12px;font-weight:800;color:var(--navy);border:1px solid var(--line);border-radius:9px;padding:8px 6px;background:#F7F9FC}
+
+/* ============================================================
+   الهوية الذهبية (إضافة فخمة فوق الكحلي والبرتقالي)
+   ============================================================ */
+:root{--gold-1:#C98F1F;--gold-2:#F0B429;--gold-3:#FFE9A8;--gold-4:#F5C452}
+
+/* KM في الهيدر: K ذهبي متدرج + M برتقالي، بلمعة هادية بتعدي عليهم */
+.brand-mark{position:relative;overflow:hidden;text-shadow:none}
+.brand-mark .bm-k{background:linear-gradient(100deg,#E8A81E 0%,#FFEFC0 28%,#F5C452 52%,#D99A28 76%,#FFEFC0 100%);background-size:220% 100%;-webkit-background-clip:text;background-clip:text;color:transparent;-webkit-text-fill-color:transparent;animation:kmShine 6.5s linear infinite}
+.brand-mark .bm-m{background:linear-gradient(100deg,#F58220 0%,#FFC79A 40%,#F58220 75%,#FFC79A 100%);background-size:220% 100%;-webkit-background-clip:text;background-clip:text;color:transparent;-webkit-text-fill-color:transparent;animation:kmShine 6.5s linear infinite;animation-delay:.2s}
+.brand-mark::after{content:'';position:absolute;top:-45%;bottom:-45%;width:34%;left:-70%;background:linear-gradient(100deg,transparent,rgba(255,255,255,.6),transparent);transform:skewX(-18deg);animation:kmSweep 6s ease-in-out infinite;pointer-events:none}
+@keyframes kmShine{0%{background-position:0% 0}100%{background-position:220% 0}}
+@keyframes kmSweep{0%,70%{left:-70%}100%{left:135%}}
+
+/* الزراير الأساسية: طابع ذهبي لامع */
+.hdr-add,.btn-orange,.btn-wa,.btn-call,.ab.ok,.tab-add{
+  position:relative;overflow:hidden;color:#3A2400 !important;
+  background:linear-gradient(115deg,#C98F1F 0%,#F0B429 20%,#FFE9A8 44%,#F5C452 62%,#C98F1F 100%);
+  background-size:240% 100%;
+  border:1px solid #D9A03A !important;
+  box-shadow:0 6px 16px rgba(201,143,31,.30), inset 0 1px 0 rgba(255,255,255,.6);
+  animation:goldFlow 8s linear infinite;
+}
+.hdr-add::after,.btn-orange::after,.btn-wa::after,.btn-call::after,.ab.ok::after,.tab-add::after{
+  content:'';position:absolute;top:-60%;bottom:-60%;width:30%;left:-70%;
+  background:linear-gradient(100deg,transparent,rgba(255,255,255,.7),transparent);
+  transform:skewX(-20deg);animation:goldSweep 5s ease-in-out infinite;pointer-events:none;
+}
+@keyframes goldFlow{0%{background-position:0% 0}100%{background-position:240% 0}}
+@keyframes goldSweep{0%,66%{left:-70%}100%{left:140%}}
+.tab-add svg{stroke:#3A2400}
+.btn-call svg{stroke:#3A2400}
+.hdr-add:active,.btn-orange:active,.btn-wa:active,.btn-call:active{transform:translateY(1px)}
+@media (prefers-reduced-motion: reduce){
+  .brand-mark .bm-k,.brand-mark .bm-m,.brand-mark::after,.hdr-add,.btn-orange,.btn-wa,.btn-call,.ab.ok,.tab-add,.hdr-add::after,.btn-orange::after,.btn-wa::after,.btn-call::after,.ab.ok::after,.tab-add::after{animation:none}
+}
