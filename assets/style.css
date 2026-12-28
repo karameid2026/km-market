@@ -309,3 +309,7 @@ button{font-family:inherit}
 .logout{display:block;margin:18px auto 0;font-family:inherit;font-size:12px;font-weight:800;color:var(--muted);background:none;border:0;cursor:pointer}
 .atoast{position:fixed;inset-inline:0;bottom:26px;margin:0 auto;width:max-content;max-width:80%;background:var(--navy);color:#fff;font-size:12.5px;font-weight:800;padding:9px 16px;border-radius:20px;opacity:0;pointer-events:none;transition:opacity .2s;z-index:60}
 .atoast.show{opacity:1}
+
+/* تواصل مع الإدارة */
+.foot-contact{display:inline-block;margin-top:8px;font-size:12px;font-weight:800;color:var(--orange);text-decoration:none;border:1px solid rgba(245,130,32,.35);border-radius:10px;padding:7px 14px;background:#FFF8F1}
+.admin-contact{display:flex;align-items:center;justify-content:center;gap:6px;margin:16px auto 0;max-width:320px;font-size:12.5px;font-weight:800;color:#1E7B3D;background:#E7F6EC;border:1px solid #BFE5CC;border-radius:12px;padding:11px;text-decoration:none}
