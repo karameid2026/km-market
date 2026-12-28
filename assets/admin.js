@@ -1,4 +1,6 @@
 /* KM — صفحة الإدارة (مراجعة الإعلانات + الاشتراكات) */
+const pluralAds = (n) => n === 1 ? 'إعلان واحد' : n === 2 ? 'إعلانين' : (n >= 3 && n <= 10) ? n + ' إعلانات' : n + ' إعلان';
+
 (function () {
   const esc = (s) => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
   const num = (n) => Number(n || 0).toLocaleString('en-US');
@@ -73,7 +75,7 @@
       return `<div class="subrow">
         <div class="subname">
           <b>${esc(r.name)}</b>
-          <span>${r.ads} إعلان · ${esc(p.label)} · لحد ${p.maxPhotos} صور</span>
+          <span>${pluralAds(r.ads)} · ${esc(p.label)} · لحد ${p.maxPhotos} صور</span>
         </div>
         <select data-sub="${esc(r.name)}">
           ${Object.keys(PLANS).map(k => `<option value="${k}" ${k === r.tier ? 'selected' : ''}>${esc(PLANS[k].label)}</option>`).join('')}

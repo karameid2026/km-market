@@ -33,6 +33,7 @@ const sellerOf = (k) => SELLERS[k] || { name: 'بائع', since: '2025' };
 /* التخزين كله في assets/storage.js — الدوال دي مجرد اختصارات */
 const localAds = () => KMStore.myAds();
 const allAds = () => KMStore.publicAds();   /* اللي بيظهر للناس: الموافق عليه بس */
+const pluralAds = (n) => n === 1 ? 'إعلان واحد' : n === 2 ? 'إعلانين' : (n >= 3 && n <= 10) ? n + ' إعلانات' : n + ' إعلان';
 const adById = (id) => KMStore.byId(id);    /* أي إعلان (عشان صاحبه يشوف حالته) */
 const isFav = (id) => KMStore.isFav(id);
 const toggleFav = (id) => KMStore.toggleFav(id);
@@ -103,7 +104,7 @@ document.addEventListener('click', (e) => {
     if (document.body.dataset.page === 'favorites' && !on) {
       const card = f.closest('.card'); if (card) card.remove();
       const left = document.querySelectorAll('#grid .card').length;
-      document.getElementById('count').textContent = left + ' إعلان';
+      document.getElementById('count').textContent = pluralAds(left);
       if (!left) location.reload();
     }
     return;
@@ -115,7 +116,7 @@ document.addEventListener('click', (e) => {
     KMStore.remove(d.dataset.del);
     const card = d.closest('.card'); if (card) card.remove();
     const left = document.querySelectorAll('#grid .card').length;
-    const cnt = document.getElementById('count'); if (cnt) cnt.textContent = left + ' إعلان';
+    const cnt = document.getElementById('count'); if (cnt) cnt.textContent = pluralAds(left);
     if (!left) location.reload();
   }
 });
@@ -249,7 +250,7 @@ function initListings() {
     else rows.sort((a, b) => b.date.localeCompare(a.date));
 
     grid.innerHTML = rows.map(a => adCard(a)).join('');
-    count.textContent = rows.length + ' إعلان';
+    count.textContent = pluralAds(rows.length);
     empty.style.display = rows.length ? 'none' : 'block';
     grid.style.display = rows.length ? 'grid' : 'none';
   }
