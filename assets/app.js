@@ -1,4 +1,4 @@
-/* KM — Karam Market | منطق الموقع المشترك */
+/* KM — منطق الموقع المشترك */
 
 /* ---------- أيقونات ---------- */
 const ICONS = {
@@ -7,18 +7,20 @@ const ICONS = {
   home: '<svg viewBox="0 0 24 24"><path d="M4 10.5 12 4l8 6.5"/><path d="M6 10v9.5h12V10"/><rect x="10" y="13.5" width="4" height="6"/></svg>',
   tshirt: '<svg viewBox="0 0 24 24"><path d="M8.5 4 12 6l3.5-2 4 2.6-2 3.2-1.6-.8v9.5H8.1V9l-1.6.8-2-3.2z"/></svg>',
   sofa: '<svg viewBox="0 0 24 24"><path d="M5 12V8.6A2.1 2.1 0 0 1 7.1 6.5h9.8A2.1 2.1 0 0 1 19 8.6V12"/><path d="M3.6 12.6a1.9 1.9 0 0 1 3.8 0V15h9.2v-2.4a1.9 1.9 0 0 1 3.8 0v4.2H3.6z"/><path d="M5.4 19v-2.2M18.6 19v-2.2"/></svg>',
-  search: '<svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="6.4"/><path d="m16 16 4 4"/></svg>',
   pin: '<svg viewBox="0 0 24 24"><path d="M12 21s6.2-5.5 6.2-10.2A6.2 6.2 0 0 0 5.8 10.8C5.8 15.5 12 21 12 21z"/><circle cx="12" cy="10.6" r="2.2"/></svg>',
   back: '<svg viewBox="0 0 24 24"><path d="m9 5 7 7-7 7"/></svg>',
-  home2: '<svg viewBox="0 0 24 24"><path d="M4 10.5 12 4l8 6.5"/><path d="M6 10v9.5h12V10"/></svg>',
-  grid: '<svg viewBox="0 0 24 24"><rect x="4" y="4" width="7" height="7" rx="1.6"/><rect x="13" y="4" width="7" height="7" rx="1.6"/><rect x="4" y="13" width="7" height="7" rx="1.6"/><rect x="13" y="13" width="7" height="7" rx="1.6"/></svg>',
-  plus: '<svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg>',
-  wa: '<svg viewBox="0 0 24 24"><path d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2zm5.2 14.1c-.2.6-1.2 1.2-1.7 1.2-.5.1-1 .1-1.7-.1-.4-.1-1-.3-1.7-.6-3-1.3-4.9-4.3-5-4.5-.2-.2-1.2-1.6-1.2-3 0-1.4.7-2.1 1-2.4.2-.3.5-.4.7-.4h.5c.2 0 .4 0 .6.5l.8 2c.1.2.1.3 0 .5l-.4.5-.3.3c-.1.2-.3.3-.1.6.2.3.8 1.3 1.7 2.1 1.2 1 2.1 1.4 2.4 1.5.2.1.4.1.6-.1l.8-.9c.2-.2.4-.2.6-.1l1.9.9c.3.1.4.2.5.3.1.2.1.7-.1 1.3z"/></svg>',
-  shield: '<svg viewBox="0 0 24 24"><path d="M12 3.5 19 6v5.5c0 4.2-2.9 7.4-7 9-4.1-1.6-7-4.8-7-9V6z"/><path d="m9 12 2.2 2.2L15.5 10"/></svg>',
-  check: '<svg viewBox="0 0 24 24"><path d="m5 12.5 4.5 4.5L19 7"/></svg>',
-  info: '<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.4"/><path d="M12 11v5M12 8.2v.1"/></svg>',
-  cam: '<svg viewBox="0 0 24 24"><path d="M4 8.6h3l1.4-2h7.2L17 8.6h3v10.4H4z"/><circle cx="12" cy="13.4" r="3.2"/></svg>',
-  share: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v11"/><path d="m8 8 4-4 4 4"/><path d="M5 14v5.5h14V14"/></svg>'
+  heart: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20s-7-4.4-7-9.2A4 4 0 0 1 12 7.6a4 4 0 0 1 7 3.2C19 15.6 12 20 12 20z"/></svg>',
+  heartFill: '<svg viewBox="0 0 24 24" fill="currentColor" stroke="currentColor" stroke-width="1.2"><path d="M12 20s-7-4.4-7-9.2A4 4 0 0 1 12 7.6a4 4 0 0 1 7 3.2C19 15.6 12 20 12 20z"/></svg>',
+  call: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M6.5 3.5h3l1.5 4-2 1.5a12 12 0 0 0 5.5 5.5l1.5-2 4 1.5v3a2 2 0 0 1-2.2 2A16.5 16.5 0 0 1 4.5 5.7a2 2 0 0 1 2-2.2z"/></svg>',
+  wa: '<svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2zm5.2 14.1c-.2.6-1.2 1.2-1.7 1.2-.5.1-1 .1-1.7-.1-.4-.1-1-.3-1.7-.6-3-1.3-4.9-4.3-5-4.5-.2-.2-1.2-1.6-1.2-3 0-1.4.7-2.1 1-2.4.2-.3.5-.4.7-.4h.5c.2 0 .4 0 .6.5l.8 2c.1.2.1.3 0 .5l-.4.5-.3.3c-.1.2-.3.3-.1.6.2.3.8 1.3 1.7 2.1 1.2 1 2.1 1.4 2.4 1.5.2.1.4.1.6-.1l.8-.9c.2-.2.4-.2.6-.1l1.9.9c.3.1.4.2.5.3.1.2.1.7-.1 1.3z"/></svg>',
+  trash: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M4.5 7h15M9.5 7V4.8h5V7M6.5 7l.8 12.2h9.4L17.5 7"/></svg>',
+  check: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="m5 12.5 4.5 4.5L19 7"/></svg>',
+  info: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="12" cy="12" r="8.4"/><path d="M12 11v5M12 8.2v.1"/></svg>',
+  cam: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M4 8.6h3l1.4-2h7.2L17 8.6h3v10.4H4z"/><circle cx="12" cy="13.4" r="3.2"/></svg>',
+  share: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v11"/><path d="m8 8 4-4 4 4"/><path d="M5 14v5.5h14V14"/></svg>',
+  grid: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="4" y="4" width="7" height="7" rx="1.6"/><rect x="13" y="4" width="7" height="7" rx="1.6"/><rect x="4" y="13" width="7" height="7" rx="1.6"/><rect x="13" y="13" width="7" height="7" rx="1.6"/></svg>',
+  plus: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>',
+  user: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="12" cy="8.5" r="3.6"/><path d="M4.8 20c.9-3.6 3.8-5.6 7.2-5.6s6.3 2 7.2 5.6"/></svg>'
 };
 const I = (n) => ICONS[n] || '';
 
@@ -28,17 +30,23 @@ const num = (n) => Number(n || 0).toLocaleString('en-US');
 const money = (n) => num(n) + ' <span>ج.م</span>';
 const catOf = (id) => CATEGORIES.find(c => c.id === id) || { id, name: id, icon: 'grid', enabled: false };
 const sellerOf = (k) => SELLERS[k] || { name: 'بائع', since: '2025' };
-const LS_KEY = 'km_ads_v1';
+const ADS_KEY = 'km_ads_v1';
+const FAV_KEY = 'km_favs_v1';
 
-function localAds() {
-  try { return JSON.parse(localStorage.getItem(LS_KEY) || '[]'); } catch (e) { return []; }
-}
-function saveLocalAd(ad) {
-  const all = localAds(); all.unshift(ad);
-  localStorage.setItem(LS_KEY, JSON.stringify(all));
-}
+function localAds() { try { return JSON.parse(localStorage.getItem(ADS_KEY) || '[]'); } catch (e) { return []; } }
+function saveLocalAd(ad) { const a = localAds(); a.unshift(ad); localStorage.setItem(ADS_KEY, JSON.stringify(a)); }
+function deleteLocalAd(id) { localStorage.setItem(ADS_KEY, JSON.stringify(localAds().filter(a => a.id !== id))); }
 function allAds() { return localAds().concat(SEED_ADS); }
 function adById(id) { return allAds().find(a => a.id === id); }
+
+function favs() { try { return JSON.parse(localStorage.getItem(FAV_KEY) || '[]'); } catch (e) { return []; } }
+function isFav(id) { return favs().indexOf(id) >= 0; }
+function toggleFav(id) {
+  const f = favs(); const i = f.indexOf(id);
+  if (i >= 0) f.splice(i, 1); else f.push(id);
+  try { localStorage.setItem(FAV_KEY, JSON.stringify(f)); } catch (e) {}
+  return i < 0;
+}
 
 function relDate(iso) {
   const d = new Date(iso + 'T12:00:00');
@@ -58,20 +66,57 @@ function toast(msg) {
 }
 
 /* ---------- كروت ---------- */
-function adCard(ad) {
+function adCard(ad, opts) {
+  opts = opts || {};
   const c = catOf(ad.cat);
+  const badge = ad.featured ? '<span class="badge">مميز</span>'
+    : (c.enabled ? '' : '<span class="badge soon-b">' + esc(c.name) + '</span>');
   return `<a class="card" href="ad.html?id=${encodeURIComponent(ad.id)}">
     <div class="card-img">
       <img src="${esc(ad.imgs[0])}" alt="${esc(ad.title)}" loading="lazy">
-      ${ad.featured ? '<span class="badge">مميز</span>' : (c.enabled ? '' : '<span class="badge soon-b">' + esc(c.name) + '</span>')}
+      ${badge}
+      <span class="fav ${isFav(ad.id) ? 'on' : ''}" role="button" tabindex="0" data-fav="${esc(ad.id)}" aria-label="حفظ في المفضلة">${isFav(ad.id) ? I('heartFill') : I('heart')}</span>
     </div>
     <div class="card-body">
       <div class="price">${money(ad.price)}</div>
       <p class="card-title">${esc(ad.title)}</p>
-      <div class="meta">${I('pin')}<span>${esc(ad.city)}</span><i class="dot"></i><span>${relDate(ad.date)}</span></div>
+      <div class="meta">${I('pin')}<span>${esc(ad.area || ad.city)}</span><i class="dot"></i><span>${esc(ad.city)}</span><i class="dot"></i><span>${relDate(ad.date)}</span></div>
+      ${opts.del ? `<span class="del" role="button" tabindex="0" data-del="${esc(ad.id)}">${I('trash')}حذف الإعلان</span>` : ''}
     </div>
   </a>`;
 }
+
+/* مفضلة + حذف (تفويض على مستوى الصفحة) */
+document.addEventListener('click', (e) => {
+  const f = e.target.closest('[data-fav]');
+  if (f) {
+    e.preventDefault(); e.stopPropagation();
+    const id = f.dataset.fav;
+    const on = toggleFav(id);
+    document.querySelectorAll('[data-fav="' + id + '"]').forEach(el => {
+      el.classList.toggle('on', on);
+      el.innerHTML = on ? I('heartFill') : I('heart');
+    });
+    toast(on ? 'اتحفظ في المفضلة' : 'اتشال من المفضلة');
+    if (document.body.dataset.page === 'favorites' && !on) {
+      const card = f.closest('.card'); if (card) card.remove();
+      const left = document.querySelectorAll('#grid .card').length;
+      document.getElementById('count').textContent = left + ' إعلان';
+      if (!left) location.reload();
+    }
+    return;
+  }
+  const d = e.target.closest('[data-del]');
+  if (d) {
+    e.preventDefault(); e.stopPropagation();
+    if (!confirm('تحذف الإعلان ده؟')) return;
+    deleteLocalAd(d.dataset.del);
+    const card = d.closest('.card'); if (card) card.remove();
+    const left = document.querySelectorAll('#grid .card').length;
+    const cnt = document.getElementById('count'); if (cnt) cnt.textContent = left + ' إعلان';
+    if (!left) location.reload();
+  }
+});
 
 /* ---------- الأقسام ---------- */
 function catCardsHTML() {
@@ -89,8 +134,7 @@ function catCardsHTML() {
 function bindCats(root) {
   root.querySelectorAll('.cat').forEach(el => {
     const go = () => {
-      const on = el.dataset.on === '1';
-      if (on) location.href = 'listings.html?cat=' + el.dataset.cat;
+      if (el.dataset.on === '1') location.href = 'listings.html?cat=' + el.dataset.cat;
       else toast('قسم ' + catOf(el.dataset.cat).name + ' هيتفتح قريبًا');
     };
     el.addEventListener('click', go);
@@ -98,75 +142,89 @@ function bindCats(root) {
   });
 }
 
-/* ---------- الصفحة الرئيسية ---------- */
+/* ---------- الرئيسية ---------- */
 function initHome() {
   const cats = document.getElementById('cats');
   if (cats) { cats.innerHTML = catCardsHTML(); bindCats(cats); }
-
   const ads = allAds();
   const feat = ads.filter(a => a.featured).slice(0, 4);
   const latest = ads.slice().sort((a, b) => b.date.localeCompare(a.date)).slice(0, 8);
-  const fEl = document.getElementById('featured');
-  const lEl = document.getElementById('latest');
-  if (fEl) fEl.innerHTML = feat.map(adCard).join('');
-  if (lEl) lEl.innerHTML = latest.map(adCard).join('');
+  const fEl = document.getElementById('featured'), lEl = document.getElementById('latest');
+  if (fEl) fEl.innerHTML = feat.map(a => adCard(a)).join('');
+  if (lEl) lEl.innerHTML = latest.map(a => adCard(a)).join('');
 }
 
-/* ---------- صفحة الإعلانات ---------- */
+/* ---------- الإعلانات + الفلاتر ---------- */
 function initListings() {
   const p = new URLSearchParams(location.search);
   const q = (p.get('q') || '').trim();
   const catId = p.get('cat') || (q ? '' : 'clothes');
   const state = {
-    q,
-    cat: catId,
+    q, cat: catId,
     city: p.get('city') || '',
+    area: p.get('area') || '',
     sort: p.get('sort') || 'new',
     min: p.get('min') || '',
     max: p.get('max') || ''
   };
 
-  // عنوان الصفحة
   const heading = document.getElementById('page-title');
   const c = catId ? catOf(catId) : null;
-  if (q) heading.textContent = 'نتايج البحث';
-  else if (c) heading.textContent = c.name;
-  else heading.textContent = 'كل الإعلانات';
+  heading.textContent = q ? 'نتايج البحث' : (c ? c.name : 'كل الإعلانات');
 
-  // شيبس الأقسام
   const chips = document.getElementById('chips');
-  chips.innerHTML = CATEGORIES.map(x => {
-    if (!x.enabled) return `<button class="chip off" disabled>${esc(x.name)}</button>`;
-    return `<button class="chip ${x.id === state.cat ? 'on' : ''}" data-cat="${x.id}">${esc(x.name)}</button>`;
-  }).join('');
+  chips.innerHTML = CATEGORIES.map(x => x.enabled
+    ? `<button class="chip ${x.id === state.cat ? 'on' : ''}" data-cat="${x.id}">${esc(x.name)}</button>`
+    : `<button class="chip off" disabled>${esc(x.name)}</button>`).join('');
   chips.querySelectorAll('.chip[data-cat]').forEach(b => b.addEventListener('click', () => {
     state.cat = b.dataset.cat; state.q = '';
     const u = new URL(location.href);
     u.searchParams.set('cat', state.cat); u.searchParams.delete('q');
-    history.replaceState(null, '', u); render();
+    history.replaceState(null, '', u);
+    chips.querySelectorAll('.chip').forEach(x => x.classList.remove('on'));
+    b.classList.add('on');
+    render();
   }));
 
-  // فلاتر
   const citySel = document.getElementById('city');
-  citySel.innerHTML = '<option value="">كل المدن</option>' + CITIES.map(x => `<option ${x === state.city ? 'selected' : ''}>${esc(x)}</option>`).join('');
+  const areaSel = document.getElementById('area');
   const sortSel = document.getElementById('sort');
-  sortSel.value = state.sort;
   const minI = document.getElementById('min'), maxI = document.getElementById('max');
+
+  citySel.innerHTML = '<option value="">كل المحافظات</option>' + CITIES.map(x => `<option ${x === state.city ? 'selected' : ''}>${esc(x)}</option>`).join('');
+  function fillAreas() {
+    const list = state.city ? (AREAS[state.city] || []) : [].concat.apply([], Object.values(AREAS));
+    areaSel.innerHTML = '<option value="">كل المناطق</option>' + list.map(x => `<option ${x === state.area ? 'selected' : ''}>${esc(x)}</option>`).join('');
+  }
+  fillAreas();
+  sortSel.value = state.sort;
   minI.value = state.min; maxI.value = state.max;
-  [citySel, sortSel].forEach(el => el.addEventListener('change', () => {
-    state.city = citySel.value; state.sort = sortSel.value; syncUrl(); render();
-  }));
+
+  citySel.addEventListener('change', () => { state.city = citySel.value; state.area = ''; fillAreas(); sync(); render(); });
+  areaSel.addEventListener('change', () => { state.area = areaSel.value; sync(); render(); });
+  sortSel.addEventListener('change', () => { state.sort = sortSel.value; sync(); render(); });
   let t;
   [minI, maxI].forEach(el => el.addEventListener('input', () => {
     clearTimeout(t);
-    t = setTimeout(() => { state.min = minI.value; state.max = maxI.value; syncUrl(); render(); }, 350);
+    t = setTimeout(() => { state.min = minI.value; state.max = maxI.value; sync(); render(); }, 350);
   }));
 
-  function syncUrl() {
+  const resetBtn = document.getElementById('reset');
+  resetBtn.addEventListener('click', () => {
+    state.city = ''; state.area = ''; state.min = ''; state.max = ''; state.sort = 'new'; state.q = '';
+    citySel.value = ''; fillAreas(); sortSel.value = 'new'; minI.value = ''; maxI.value = '';
+    sync(); render();
+  });
+
+  function sync() {
     const u = new URL(location.href);
-    ['city', 'sort', 'min', 'max'].forEach(k => { state[k] ? u.searchParams.set(k, state[k]) : u.searchParams.delete(k); });
+    ['city', 'area', 'sort', 'min', 'max'].forEach(k => { state[k] ? u.searchParams.set(k, state[k]) : u.searchParams.delete(k); });
+    state.q ? u.searchParams.set('q', state.q) : u.searchParams.delete('q');
     history.replaceState(null, '', u);
+    const anyFilter = state.city || state.area || state.min || state.max || state.sort !== 'new' || state.q;
+    resetBtn.style.display = anyFilter ? 'inline-flex' : 'none';
   }
+  sync();
 
   const grid = document.getElementById('grid');
   const count = document.getElementById('count');
@@ -175,18 +233,19 @@ function initListings() {
   function render() {
     let rows = allAds();
     if (state.q) {
-      const needle = state.q.toLowerCase();
-      rows = rows.filter(a => (a.title + ' ' + a.desc + ' ' + catOf(a.cat).name + ' ' + a.city).toLowerCase().includes(needle));
+      const n = state.q.toLowerCase();
+      rows = rows.filter(a => (a.title + ' ' + a.desc + ' ' + catOf(a.cat).name + ' ' + a.city + ' ' + (a.area || '')).toLowerCase().includes(n));
     }
     if (state.cat) rows = rows.filter(a => a.cat === state.cat);
     if (state.city) rows = rows.filter(a => a.city === state.city);
+    if (state.area) rows = rows.filter(a => a.area === state.area);
     if (state.min) rows = rows.filter(a => a.price >= Number(state.min));
     if (state.max) rows = rows.filter(a => a.price <= Number(state.max));
     if (state.sort === 'cheap') rows.sort((a, b) => a.price - b.price);
     else if (state.sort === 'expensive') rows.sort((a, b) => b.price - a.price);
     else rows.sort((a, b) => b.date.localeCompare(a.date));
 
-    grid.innerHTML = rows.map(adCard).join('');
+    grid.innerHTML = rows.map(a => adCard(a)).join('');
     count.textContent = rows.length + ' إعلان';
     empty.style.display = rows.length ? 'none' : 'block';
     grid.style.display = rows.length ? 'grid' : 'none';
@@ -204,9 +263,9 @@ function initAd() {
     return;
   }
   const c = catOf(ad.cat), s = sellerOf(ad.seller);
-  document.title = ad.title + ' — كارم ماركت';
+  document.title = ad.title + ' — KM';
   const url = location.origin + location.pathname + '?id=' + ad.id;
-  const waText = encodeURIComponent('السلام عليكم، شفت إعلانك على كارم ماركت: ' + ad.title + ' (' + num(ad.price) + ' ج.م)\n' + url);
+  const waText = encodeURIComponent('السلام عليكم، شفت إعلانك على KM: ' + ad.title + ' (' + num(ad.price) + ' ج.م)\n' + url);
   const wa = 'https://wa.me/201094123335?text=' + waText;
 
   root.innerHTML = `
@@ -215,11 +274,14 @@ function initAd() {
       ${ad.imgs.length > 1 ? `<div class="gal-thumbs">${ad.imgs.map((src, i) => `<button class="${i === 0 ? 'on' : ''}" data-src="${esc(src)}"><img src="${esc(src)}" alt=""></button>`).join('')}</div>` : ''}
     </div>
     <div class="detail">
-      <div class="d-price">${money(ad.price)}</div>
+      <div class="d-head">
+        <div class="d-price">${money(ad.price)}</div>
+        <span class="fav big ${isFav(ad.id) ? 'on' : ''}" role="button" tabindex="0" data-fav="${esc(ad.id)}" aria-label="حفظ في المفضلة">${isFav(ad.id) ? I('heartFill') : I('heart')}</span>
+      </div>
       <h1 class="d-title">${esc(ad.title)}</h1>
       <div class="tags">
         <span class="tag">${I(c.icon)}${esc(c.name)}</span>
-        <span class="tag">${I('pin')}${esc(ad.city)}</span>
+        <span class="tag">${I('pin')}${esc(ad.area ? ad.area + '، ' + ad.city : ad.city)}</span>
         <span class="tag o">${relDate(ad.date)}</span>
       </div>
       <p class="desc">${esc(ad.desc)}</p>
@@ -232,10 +294,14 @@ function initAd() {
         <span class="verified">${I('check')}موثّق</span>
       </div>
       <div class="cta">
-        <a class="btn btn-wa" href="${wa}" target="_blank" rel="noopener">${I('wa')}كلم البائع على واتساب</a>
-        <button class="btn btn-ghost" id="share-btn">${I('share')}شارك الإعلان</button>
+        <a class="btn btn-wa" href="${wa}" target="_blank" rel="noopener">${I('wa')}واتساب</a>
+        <a class="btn btn-call" href="tel:+201094123335">${I('call')}اتصال</a>
       </div>
-      <div class="safety">${I('shield')}<span>خد حذرك: قابل البائع في مكان عام، واتأكد من المنتج قبل ما تدفع.</span></div>
+      <div class="cta-row">
+        <button class="btn btn-ghost" id="share-btn">${I('share')}شارك</button>
+        <a class="btn btn-ghost" href="listings.html?cat=${encodeURIComponent(ad.cat)}">${I('grid')}نفس القسم</a>
+      </div>
+      <p class="safety-line">${I('info')}اتقابل في مكان عام، واتأكد من الحاجة قبل ما تدفع.</p>
     </div>`;
 
   root.querySelectorAll('.gal-thumbs button').forEach(b => b.addEventListener('click', () => {
@@ -244,18 +310,16 @@ function initAd() {
     b.classList.add('on');
   }));
 
-  const shareBtn = document.getElementById('share-btn');
-  shareBtn.addEventListener('click', async () => {
+  document.getElementById('share-btn').addEventListener('click', async () => {
     try {
       if (navigator.share) { await navigator.share({ title: ad.title, url }); return; }
       await navigator.clipboard.writeText(url); toast('اتنسخ لينك الإعلان');
     } catch (e) { toast('لينك الإعلان: ' + url); }
   });
 
-  // إعلانات تانية من نفس القسم
   const more = allAds().filter(a => a.cat === ad.cat && a.id !== ad.id).slice(0, 4);
   if (more.length) {
-    document.getElementById('more').innerHTML = more.map(adCard).join('');
+    document.getElementById('more').innerHTML = more.map(a => adCard(a)).join('');
     document.getElementById('more-wrap').style.display = 'block';
   }
 }
@@ -265,6 +329,7 @@ function initAdd() {
   const form = document.getElementById('ad-form');
   const catSel = document.getElementById('f-cat');
   const citySel = document.getElementById('f-city');
+  const areaSel = document.getElementById('f-area');
   const fileIn = document.getElementById('f-imgs');
   const previews = document.getElementById('previews');
   const pick = document.getElementById('pick');
@@ -272,18 +337,24 @@ function initAdd() {
 
   catSel.innerHTML = CATEGORIES.map(c => `<option value="${c.id}" ${c.enabled ? '' : 'disabled'}>${esc(c.name)}${c.enabled ? '' : ' (قريبًا)'}</option>`).join('');
   catSel.value = CATEGORIES.find(c => c.enabled).id;
-  citySel.innerHTML = '<option value="">اختار المدينة</option>' + CITIES.map(c => `<option>${esc(c)}</option>`).join('');
+  citySel.innerHTML = '<option value="">اختار المحافظة</option>' + CITIES.map(c => `<option>${esc(c)}</option>`).join('');
+  areaSel.innerHTML = '<option value="">اختار المحافظة الأول</option>';
+
+  citySel.addEventListener('change', () => {
+    const list = AREAS[citySel.value] || [];
+    areaSel.innerHTML = list.length
+      ? '<option value="">اختار المنطقة</option>' + list.map(a => `<option>${esc(a)}</option>`).join('')
+      : '<option value="">اختار المحافظة الأول</option>';
+  });
 
   pick.addEventListener('click', () => fileIn.click());
-
   fileIn.addEventListener('change', async () => {
     const files = Array.from(fileIn.files || []).slice(0, 4 - photos.length);
     for (const f of files) {
       if (!f.type.startsWith('image/')) continue;
       photos.push(await shrink(f));
     }
-    renderPreviews();
-    fileIn.value = '';
+    renderPreviews(); fileIn.value = '';
   });
 
   function renderPreviews() {
@@ -314,16 +385,17 @@ function initAdd() {
     const title = document.getElementById('f-title').value.trim();
     const price = Number(document.getElementById('f-price').value);
     const city = citySel.value;
+    const area = areaSel.value;
     const cat = catSel.value;
     const desc = document.getElementById('f-desc').value.trim();
     if (!title) return toast('اكتب عنوان للإعلان');
     if (!price || price <= 0) return toast('اكتب سعر صحيح');
-    if (!city) return toast('اختار المدينة');
+    if (!city) return toast('اختار المحافظة');
     if (!photos.length) return toast('ضيف صورة واحدة على الأقل');
 
     const ad = {
-      id: 'u' + Date.now(),
-      title, price, cat, city, desc: desc || title,
+      id: 'u' + Date.now(), title, price, cat, city, area,
+      desc: desc || title,
       date: new Date().toISOString().slice(0, 10),
       featured: false, seller: 'ahmed', imgs: photos
     };
@@ -331,10 +403,28 @@ function initAdd() {
       saveLocalAd(ad);
       toast('تم نشر الإعلان');
       setTimeout(() => location.href = 'ad.html?id=' + ad.id, 700);
-    } catch (err) {
-      toast('المساحة اتملت — جرّب صور أقل');
-    }
+    } catch (err) { toast('المساحة اتملت — جرّب صور أقل'); }
   });
+}
+
+/* ---------- المفضلة ---------- */
+function initFavorites() {
+  const rows = allAds().filter(a => isFav(a.id));
+  const grid = document.getElementById('grid');
+  const empty = document.getElementById('empty');
+  document.getElementById('count').textContent = rows.length + ' إعلان';
+  if (!rows.length) { grid.style.display = 'none'; empty.style.display = 'block'; return; }
+  grid.innerHTML = rows.map(a => adCard(a)).join('');
+}
+
+/* ---------- إعلاناتي ---------- */
+function initMyAds() {
+  const rows = localAds();
+  const grid = document.getElementById('grid');
+  const empty = document.getElementById('empty');
+  document.getElementById('count').textContent = rows.length + ' إعلان';
+  if (!rows.length) { grid.style.display = 'none'; empty.style.display = 'block'; return; }
+  grid.innerHTML = rows.map(a => adCard(a, { del: true })).join('');
 }
 
 /* ---------- تشغيل ---------- */
@@ -344,4 +434,6 @@ document.addEventListener('DOMContentLoaded', () => {
   if (page === 'listings') initListings();
   if (page === 'ad') initAd();
   if (page === 'add') initAdd();
+  if (page === 'favorites') initFavorites();
+  if (page === 'myads') initMyAds();
 });

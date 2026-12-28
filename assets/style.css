@@ -219,3 +219,33 @@ button{font-family:inherit}
   .page-top{top:var(--hdr-h)}
   .toast{bottom:30px}
 }
+
+/* ---------- إضافات: مفضلة، إعلاناتي، تواصل ---------- */
+.fav{position:absolute;top:8px;inset-inline-end:8px;width:30px;height:30px;border-radius:50%;background:rgba(255,255,255,.94);display:grid;place-items:center;color:#5A6A80;box-shadow:0 2px 8px rgba(11,42,91,.18);z-index:2;cursor:pointer}
+.fav svg{width:17px;height:17px}
+.fav.on{color:#E8503A}
+.fav.big{position:static;width:42px;height:42px;border:1px solid var(--line);background:#fff;box-shadow:none}
+.fav.big svg{width:21px;height:21px}
+.d-head{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.card-body{position:relative}
+.del{margin-top:9px;display:inline-flex;align-items:center;gap:5px;font-size:11px;font-weight:800;color:#B4362A;background:#FDEDEA;border-radius:8px;padding:6px 10px;align-self:flex-start}
+.del svg{width:13px;height:13px}
+.cta{grid-template-columns:1.35fr 1fr}
+.btn-call{background:#fff;color:var(--navy);border:1.5px solid var(--navy)}
+.btn-call svg{fill:none;stroke:currentColor;stroke-width:1.9}
+.cta-row{display:grid;grid-template-columns:1fr 1fr;gap:9px;margin-top:9px}
+.cta-row .btn-ghost{font-size:12.5px;padding:11px}
+.cta-row .btn-ghost svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:1.8}
+.safety-line{display:flex;align-items:center;gap:7px;color:var(--muted);font-size:11.5px;margin:14px 0 0;line-height:1.6}
+.safety-line svg{width:14px;height:14px;stroke:var(--muted);flex:0 0 auto}
+.filters .reset{border:0;background:none;color:var(--navy);font-size:11px;font-weight:800;text-decoration:underline;padding:6px 2px;cursor:pointer;align-self:center}
+.tab{font-size:9.5px}
+@media(min-width:768px){
+  .cta{grid-template-columns:1fr 1fr;max-width:560px}
+  .cta-row{max-width:560px}
+  .card-body{min-height:112px}
+}
+
+.f-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px;align-items:end}
+.f-grid .span2{grid-column:1/-1}
+@media(min-width:768px){.f-grid{grid-template-columns:repeat(3,minmax(0,1fr))}}
