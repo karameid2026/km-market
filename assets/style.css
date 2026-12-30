@@ -379,3 +379,100 @@ button{font-family:inherit}
 @media (prefers-reduced-motion: reduce){
   .brand-mark .bm-k,.brand-mark .bm-m,.brand-mark::after,.hdr-add,.btn-orange,.btn-wa,.btn-call,.ab.ok,.tab-add,.hdr-add::after,.btn-orange::after,.btn-wa::after,.btn-call::after,.ab.ok::after,.tab-add::after{animation:none}
 }
+
+/* ============================================================
+   كرم ميديا — إضافات النسخة 18
+   (اسم الهيدر، البحث والاقتراحات، الإعلان المميز، الحالة، صفحة البائع)
+   ============================================================ */
+
+/* اسم الموقع جنب اللوجو */
+.brand-name{color:#fff;font-weight:800;font-size:13px;letter-spacing:0;opacity:.95;white-space:nowrap}
+@media(min-width:768px){.brand-name{font-size:16px}}
+
+/* شريط البحث في صفحة الإعلانات (خلفية بيضا) */
+.search-line{border:1.5px solid var(--line);box-shadow:none;background:#FCFDFF}
+.search-line input{font-size:13px}
+@media(min-width:768px){.search-line{max-width:none;flex:1 1 100%}}
+
+/* قائمة الاقتراحات أثناء الكتابة */
+.sug{position:absolute;top:calc(100% + 7px);inset-inline:0;background:#fff;border-radius:14px;box-shadow:0 16px 40px rgba(11,42,91,.18);border:1px solid var(--line);z-index:70;overflow:hidden auto;max-height:min(62vh,420px);text-align:start}
+.sug-h{font-size:10px;font-weight:800;color:#8A96A8;padding:9px 12px 5px;background:#FBFCFE}
+.sug-i{display:flex;align-items:center;gap:9px;padding:8px 12px;border-top:1px solid #F1F4F9;font-size:12.5px;color:var(--ink)}
+.sug-i:active{background:#F4F7FC}
+.sug-i img{width:34px;height:34px;border-radius:8px;object-fit:cover;background:#EEF1F7;flex:0 0 auto}
+.sug-ic{width:30px;height:30px;border-radius:9px;background:var(--orange-soft);display:grid;place-items:center;flex:0 0 auto}
+.sug-ic svg{width:17px;height:17px;stroke:var(--orange);fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.sug-t{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-weight:600}
+.sug-p{font-weight:800;color:var(--navy);font-size:12px;flex:0 0 auto}
+.sug-all{display:flex;align-items:center;justify-content:center;gap:6px;padding:11px;border-top:1px solid #F1F4F9;background:var(--orange-soft);color:#B85C00;font-size:12.5px;font-weight:800}
+.sug-all svg{width:15px;height:15px;stroke:#B85C00;fill:none;stroke-width:2}
+.sug-empty{padding:13px 12px;font-size:12px;color:var(--muted);line-height:1.6}
+
+/* الإعلان المميز */
+.card.feat{border:1.5px solid #FBD9A5;box-shadow:0 8px 22px rgba(245,130,32,.14)}
+.card.feat .badge{background:linear-gradient(135deg,var(--orange),var(--orange-2));box-shadow:0 3px 10px rgba(245,130,32,.45)}
+
+/* شريحة الحالة (جديد / مستعمل) */
+.cond{font-size:9.5px;font-weight:800;border-radius:5px;padding:1px 5px;line-height:1.6;white-space:nowrap}
+.cond-new{background:#E7F6EC;color:#1E7B3D}
+.cond-used{background:#F1F4F9;color:#6C7A90}
+.tag.g{background:#E7F6EC;color:#1E7B3D}
+
+/* حالة فاضية أذكى */
+.empty-acts{margin:14px 0 10px}
+.empty-acts .btn{max-width:260px;margin:0 auto}
+.empty-cats{display:flex;flex-wrap:wrap;gap:6px;justify-content:center}
+
+/* رابط صفحة البائع */
+.seller{color:inherit}
+.seller:active{transform:scale(.995)}
+.seller .pl{margin-inline-start:5px}
+.seller-link-row{margin:-6px 0 14px}
+.seller-link-row a{font-size:12px;font-weight:800;color:var(--navy)}
+.share-row #share-btn{grid-column:1/-1}
+
+/* صفحة البائع */
+.seller-page{padding-bottom:6px}
+.seller-head{display:flex;gap:12px;align-items:center;background:#fff;border:1px solid var(--line);border-radius:16px;padding:14px;box-shadow:var(--shadow)}
+.avatar.big{width:56px;height:56px;font-size:20px}
+.sh-main{min-width:0}
+.sh-main h1{font-size:16px;margin:0 0 3px;font-weight:800;line-height:1.4}
+.sh-sub{font-size:11.5px;color:var(--muted)}
+.sh-stats{display:flex;gap:12px;margin-top:7px;font-size:11px;color:#41506A;font-weight:700}
+.sh-stats b{color:var(--navy);font-size:13px}
+.sh-acts{display:grid;grid-template-columns:1.3fr 1fr;gap:9px;margin:12px 0}
+.sh-acts .btn{font-size:13px;padding:12px}
+.sh-note{margin:0 0 14px}
+.sec-head .cnt{font-size:11.5px;color:var(--muted);font-weight:700}
+
+/* تابات الإدارة أربعة */
+.tabs3{grid-template-columns:repeat(2,1fr)}
+
+/* صف السعر + الحالة في الكارت */
+.p-row{display:flex;align-items:center;justify-content:space-between;gap:6px}
+.meta{overflow:hidden;white-space:nowrap}
+.meta .m-place{overflow:hidden;text-overflow:ellipsis}
+
+/* فلاتر قابلة للفتح على الموبايل */
+.f-toggle{display:flex;align-items:center;gap:7px;width:100%;background:#fff;border:1px solid var(--line);border-radius:11px;padding:9px 12px;font-family:inherit;font-size:12px;font-weight:800;color:var(--navy);cursor:pointer}
+.f-toggle svg{width:17px;height:17px;stroke:var(--navy);fill:none}
+.f-toggle b{background:var(--orange);color:#fff;font-size:10px;font-weight:800;border-radius:20px;padding:1px 6px;min-width:16px;text-align:center}
+.f-toggle .f-arrow{margin-inline-start:auto;width:7px;height:7px;border-right:1.8px solid #8A96A8;border-bottom:1.8px solid #8A96A8;transform:rotate(45deg);transition:transform .2s}
+.f-toggle[aria-expanded="true"] .f-arrow{transform:rotate(-135deg)}
+.f-panel{display:none;margin-top:9px}
+.f-panel.open{display:block}
+@media(min-width:768px){
+  .f-toggle{display:none}
+  .f-panel{display:block;margin-top:0}
+}
+
+/* تخطيط صفحة الإعلانات على الشاشات الكبيرة */
+@media(min-width:768px){
+  .page-top .wrap{display:grid;grid-template-columns:1fr;gap:10px}
+  .f-panel .f-grid{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:10px;align-items:end}
+  .f-grid .span2{grid-column:auto}
+  .f-grid .reset{grid-column:1/-1;justify-self:start}
+  .search-line{max-width:none}
+}
+.tag.star{background:linear-gradient(135deg,var(--orange),var(--orange-2));color:#fff}
+.tag.star svg{width:12px;height:12px;fill:#fff;stroke:none}
