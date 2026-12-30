@@ -1,4 +1,4 @@
-/* KM — منطق الموقع المشترك */
+/* كرم ميديا — منطق الموقع المشترك */
 
 /* ---------- أيقونات ---------- */
 const ICONS = {
@@ -18,6 +18,9 @@ const ICONS = {
   info: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="12" cy="12" r="8.4"/><path d="M12 11v5M12 8.2v.1"/></svg>',
   cam: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M4 8.6h3l1.4-2h7.2L17 8.6h3v10.4H4z"/><circle cx="12" cy="13.4" r="3.2"/></svg>',
   share: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v11"/><path d="m8 8 4-4 4 4"/><path d="M5 14v5.5h14V14"/></svg>',
+  copy: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="4" width="11" height="11" rx="2.2"/><path d="M9 20h9a2 2 0 0 0 2-2V9"/></svg>',
+  star: '<svg viewBox="0 0 24 24" fill="currentColor"><path d="m12 3.6 2.6 5.3 5.9.9-4.3 4.1 1 5.8L12 17l-5.2 2.7 1-5.8L3.5 9.8l5.9-.9z"/></svg>',
+  search: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="11" cy="11" r="6.4"/><path d="m16 16 4 4"/></svg>',
   grid: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="4" y="4" width="7" height="7" rx="1.6"/><rect x="13" y="4" width="7" height="7" rx="1.6"/><rect x="4" y="13" width="7" height="7" rx="1.6"/><rect x="13" y="13" width="7" height="7" rx="1.6"/></svg>',
   plus: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>',
   user: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="12" cy="8.5" r="3.6"/><path d="M4.8 20c.9-3.6 3.8-5.6 7.2-5.6s6.3 2 7.2 5.6"/></svg>'
@@ -29,7 +32,7 @@ const esc = (s) => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({'&':'&a
 const num = (n) => Number(n || 0).toLocaleString('en-US');
 const money = (n) => num(n) + ' <span>ج.م</span>';
 const catOf = (id) => CATEGORIES.find(c => c.id === id) || { id, name: id, icon: 'grid', enabled: false };
-const sellerOf = (k) => SELLERS[k] || { name: 'بائع', since: '2025' };
+const sellerOf = (k) => SELLERS[k] || { name: 'بائع', since: '2026' };
 /* التخزين كله في assets/storage.js — الدوال دي مجرد اختصارات */
 const localAds = () => KMStore.myAds();
 const allAds = () => KMStore.publicAds();   /* اللي بيظهر للناس: الموافق عليه بس */
@@ -38,6 +41,198 @@ const adById = (id) => KMStore.byId(id);    /* أي إعلان (عشان صاح�
 const isFav = (id) => KMStore.isFav(id);
 const toggleFav = (id) => KMStore.toggleFav(id);
 
+const COND_LABEL = { new: 'جديد', used: 'مستعمل' };
+const condOf = (ad) => (ad && ad.cond === 'new' ? 'new' : 'used');
+const WA_NUMBER = '201094123335';
+
+/* ---------- بحث متسامح ----------
+   بيتجاهل التشكيل وحروف الألف والياء والتاء المربوطة،
+   وبيسمح بغلطة حرف أو حرفين، وبيشتغل بالكلمة الناقصة كمان. */
+function normAr(s) {
+  let t = String(s == null ? '' : s).toLowerCase();
+  t = t.replace(/[\u064B-\u0652\u0670\u0640]/g, '');          /* تشكيل وتطويل */
+  t = t.replace(/[أإآٱ]/g, 'ا')
+       .replace(/ى/g, 'ي')
+       .replace(/ئ/g, 'ي')
+       .replace(/ؤ/g, 'و')
+       .replace(/ة/g, 'ه');
+  t = t.replace(/[٠-٩]/g, (d) => String('٠١٢٣٤٥٦٧٨٩'.indexOf(d)));
+  t = t.replace(/[^\u0621-\u064Aa-z0-9 ]+/g, ' ');
+  return t.replace(/\s+/g, ' ').trim();
+}
+
+function lev(a, b) {
+  if (a === b) return 0;
+  const m = a.length, n = b.length;
+  if (!m) return n;
+  if (!n) return m;
+  if (Math.abs(m - n) > 2) return 3;
+  let prev = new Array(n + 1), cur = new Array(n + 1);
+  for (let j = 0; j <= n; j++) prev[j] = j;
+  for (let i = 1; i <= m; i++) {
+    cur[0] = i;
+    for (let j = 1; j <= n; j++) {
+      cur[j] = Math.min(prev[j] + 1, cur[j - 1] + 1, prev[j - 1] + (a[i - 1] === b[j - 1] ? 0 : 1));
+    }
+    const tmp = prev; prev = cur; cur = tmp;
+  }
+  return prev[n];
+}
+
+/* قد إيه الكلمة اللي كتبها المستخدم قريبة من كلمة في الإعلان */
+function tokMatch(qt, at) {
+  if (!qt || !at) return 0;
+  if (at === qt) return 3;
+  if (at.indexOf(qt) === 0) return 2.4;
+  if (qt.length >= 3 && at.indexOf(qt) > 0) return 2;
+  if (at.length >= 3 && qt.indexOf(at) === 0) return 1.7;
+  if (qt.length >= 4 && lev(qt, at) <= 1) return 1.5;
+  if (qt.length >= 6 && lev(qt, at) <= 2) return 1;
+  return 0;
+}
+
+/* كلمات بنفس المعنى — عشان البحث يلاقي حتى لو المستخدم كتب كلمة تانية */
+const SYN_GROUPS = [
+  ['سياره', 'سيارات', 'عربيه', 'عربيات', 'عربيتين', 'car', 'cars'],
+  ['موبايل', 'موبايلات', 'تليفون', 'تليفونات', 'هاتف', 'هواتف', 'phone', 'phones'],
+  ['عقار', 'عقارات', 'شقه', 'شقق', 'عماره', 'فيلا', 'بيت'],
+  ['ملابس', 'هدوم', 'لبس', 'ازياء', 'clothes'],
+  ['اثاث', 'عفش', 'موبيليا', 'furniture'],
+  ['جديد', 'جديده', 'زيرو'],
+  ['مستعمل', 'مستعمله', 'استعمال']
+];
+
+function expandToken(t) {
+  for (let i = 0; i < SYN_GROUPS.length; i++) if (SYN_GROUPS[i].indexOf(t) >= 0) return SYN_GROUPS[i];
+  return [t];
+}
+
+function searchFields(ad) {
+  const c = catOf(ad.cat);
+  return {
+    title: normAr(ad.title),
+    desc: normAr(ad.desc),
+    cat: normAr(c.name),
+    city: normAr(ad.city),
+    area: normAr(ad.area || ''),
+    seller: normAr(KMStore.ownerName(ad)),
+    cond: normAr(COND_LABEL[condOf(ad)])
+  };
+}
+
+function tokenScore(qt, f, tw, dw) {
+  let s = 0;
+  for (let i = 0; i < tw.length; i++) s = Math.max(s, tokMatch(qt, tw[i]) * 3);
+  if (!s) for (let i = 0; i < dw.length; i++) s = Math.max(s, tokMatch(qt, dw[i]) * 1);
+  if (!s) s = Math.max(
+    tokMatch(qt, f.cat) * 2,
+    tokMatch(qt, f.cond) * 1.4,
+    tokMatch(qt, f.city) * 1.6,
+    tokMatch(qt, f.area) * 1.6,
+    tokMatch(qt, f.seller) * 1.2
+  );
+  return s;
+}
+
+/* كل كلمة في البحث لازم تلاقي حاجة، وإلا الإعلان مبيظهرش */
+function scoreAd(ad, tokens, qNorm) {
+  const f = searchFields(ad);
+  const tw = f.title.split(' ');
+  const dw = f.desc.split(' ');
+  let total = 0;
+  for (let k = 0; k < tokens.length; k++) {
+    const alts = expandToken(tokens[k]);
+    let best = 0;
+    for (let j = 0; j < alts.length; j++) best = Math.max(best, tokenScore(alts[j], f, tw, dw));
+    if (!best) return 0;
+    total += best;
+  }
+  if (qNorm && f.title.indexOf(qNorm) >= 0) total += 4;
+  return total;
+}
+
+function searchAds(q) {
+  const qn = normAr(q);
+  const tokens = qn.split(' ').filter(Boolean);
+  if (!tokens.length) return allAds().slice().sort((a, b) => String(b.date).localeCompare(String(a.date)));
+  return allAds()
+    .map(a => ({ a: a, s: scoreAd(a, tokens, qn) }))
+    .filter(x => x.s > 0)
+    .sort((x, y) => y.s - x.s || String(y.a.date).localeCompare(String(x.a.date)))
+    .map(x => x.a);
+}
+
+/* ---------- اقتراحات أثناء الكتابة ---------- */
+function suggestFor(q) {
+  const qn = normAr(q);
+  if (!qn || qn.length < 2) return null;
+  const tokens = qn.split(' ').filter(Boolean);
+  const scored = allAds()
+    .map(a => ({ a: a, s: scoreAd(a, tokens, qn) }))
+    .filter(x => x.s > 0)
+    .sort((x, y) => y.s - x.s);
+  const cats = CATEGORIES.filter(c => c.enabled && tokens.some(t => tokMatch(t, normAr(c.name)) > 0)).slice(0, 2);
+  return { ads: scored.slice(0, 5).map(x => x.a), cats: cats, total: scored.length, q: q };
+}
+
+function suggestHTML(q) {
+  const s = suggestFor(q);
+  if (!s) return '';
+  const parts = [];
+  if (s.cats.length) {
+    parts.push('<div class="sug-h">أقسام</div>');
+    parts.push(s.cats.map(c => `<a class="sug-i" href="listings.html?cat=${c.id}"><span class="sug-ic">${I(c.icon)}</span><b>${esc(c.name)}</b></a>`).join(''));
+  }
+  if (s.ads.length) {
+    parts.push('<div class="sug-h">إعلانات</div>');
+    parts.push(s.ads.map(a => `<a class="sug-i" href="ad.html?id=${encodeURIComponent(a.id)}"><img src="${esc(a.imgs[0])}" alt="" loading="lazy" decoding="async"><span class="sug-t">${esc(a.title)}</span><span class="sug-p">${num(a.price)}</span></a>`).join(''));
+  }
+  if (s.total) {
+    parts.push(`<a class="sug-all" href="listings.html?q=${encodeURIComponent(q)}">${I('search')}شوف كل النتايج (${s.total})</a>`);
+  } else {
+    parts.push(`<div class="sug-empty">مفيش نتايج لـ «${esc(q)}» — جرّب كلمة أقصر أو غيّر الحروف</div>`);
+  }
+  return parts.join('');
+}
+
+/* القائمة بتتعلق فوق الصفحة (fixed) عشان تبان كاملة حتى لو الشريط جوه هيدر مقصوص */
+function placeSug(input, box) {
+  const host = input.closest('.search') || input;
+  const r = host.getBoundingClientRect();
+  box.style.position = 'fixed';
+  box.style.top = Math.round(r.bottom + 7) + 'px';
+  box.style.left = Math.round(r.left) + 'px';
+  box.style.width = Math.round(r.width) + 'px';
+  box.style.right = 'auto';
+  box.style.maxHeight = Math.max(170, Math.min(window.innerHeight - r.bottom - 26, 420)) + 'px';
+}
+
+function bindSuggest(input, box, onType) {
+  if (!input || !box) return;
+  let timer;
+  const hide = () => { box.hidden = true; box.innerHTML = ''; };
+  const show = (q) => {
+    const html = suggestHTML(q);
+    if (!html) { hide(); return; }
+    box.innerHTML = html;
+    box.hidden = false;
+    placeSug(input, box);
+  };
+  input.addEventListener('input', () => {
+    clearTimeout(timer);
+    const q = input.value.trim();
+    if (onType) onType(q);
+    if (q.length < 2) { hide(); return; }
+    timer = setTimeout(() => show(q), 130);
+  });
+  input.addEventListener('keydown', (e) => { if (e.key === 'Escape') hide(); });
+  box.addEventListener('mousedown', (e) => e.preventDefault());
+  window.addEventListener('scroll', () => { if (!box.hidden) placeSug(input, box); }, { passive: true });
+  window.addEventListener('resize', () => { if (!box.hidden) placeSug(input, box); });
+  document.addEventListener('click', (e) => { if (e.target !== input && !box.contains(e.target)) hide(); });
+}
+
+/* ---------- شرائح ---------- */
 function planChip(ad) {
   const p = KMStore.planOf(KMStore.ownerName(ad));
   return p.badge ? `<span class="pl pl-${p.tier}">${esc(p.badge)}</span>` : '';
@@ -70,16 +265,18 @@ function toast(msg) {
 function adCard(ad, opts) {
   opts = opts || {};
   const c = catOf(ad.cat);
-  const badge = ad.featured ? '<span class="badge">مميز</span>'
+  const feat = !!ad.featured;
+  const badge = feat ? '<span class="badge">مميز</span>'
     : (c.enabled ? '' : '<span class="badge soon-b">' + esc(c.name) + '</span>');
-  return `<a class="card" href="ad.html?id=${encodeURIComponent(ad.id)}">
+  const cond = condOf(ad);
+  return `<a class="card${feat ? ' feat' : ''}" href="ad.html?id=${encodeURIComponent(ad.id)}">
     <div class="card-img">
-      <img src="${esc(ad.imgs[0])}" alt="${esc(ad.title)}" loading="lazy">
+      <img src="${esc(ad.imgs[0])}" alt="${esc(ad.title)}" loading="lazy" decoding="async">
       ${badge}
       <span class="fav ${isFav(ad.id) ? 'on' : ''}" role="button" tabindex="0" data-fav="${esc(ad.id)}" aria-label="حفظ في المفضلة">${isFav(ad.id) ? I('heartFill') : I('heart')}</span>
     </div>
     <div class="card-body">
-      <div class="price">${money(ad.price)}</div>
+      <div class="p-row"><div class="price">${money(ad.price)}</div><span class="cond cond-${cond}">${COND_LABEL[cond]}</span></div>
       <p class="card-title">${esc(ad.title)}</p>
       <div class="c-seller">${esc(KMStore.ownerName(ad))}${planChip(ad)}</div>
       <div class="meta">${I('pin')}<span class="m-place">${esc(ad.area || ad.city)}</span><i class="dot"></i><span>${relDate(ad.date)}</span></div>
@@ -112,11 +309,12 @@ document.addEventListener('click', (e) => {
   const d = e.target.closest('[data-del]');
   if (d) {
     e.preventDefault(); e.stopPropagation();
-    if (!confirm('تحذف الإعلان ده؟')) return;
+    if (!confirm('تحذف الإعلان ده؟ مش هينفع ترجع تاني.')) return;
     KMStore.remove(d.dataset.del);
     const card = d.closest('.card'); if (card) card.remove();
     const left = document.querySelectorAll('#grid .card').length;
     const cnt = document.getElementById('count'); if (cnt) cnt.textContent = pluralAds(left);
+    toast('الإعلان اتحذف');
     if (!left) location.reload();
   }
 });
@@ -152,46 +350,52 @@ function initHome() {
   const ads = allAds();
   const isPrem = (a) => KMStore.tierOf(KMStore.ownerName(a)) === 'premium';
   const feat = ads.filter(a => a.featured || isPrem(a)).slice(0, 4);
-  const latest = ads.slice().sort((a, b) => b.date.localeCompare(a.date)).slice(0, 8);
+  const latest = ads.slice().sort((a, b) => String(b.date).localeCompare(String(a.date))).slice(0, 8);
   const fEl = document.getElementById('featured'), lEl = document.getElementById('latest');
   if (fEl) fEl.innerHTML = feat.map(a => adCard(a)).join('');
   if (lEl) lEl.innerHTML = latest.map(a => adCard(a)).join('');
+  bindSuggest(document.getElementById('hero-q'), document.getElementById('sug'));
 }
 
 /* ---------- الإعلانات + الفلاتر ---------- */
 function initListings() {
   const p = new URLSearchParams(location.search);
-  const q = (p.get('q') || '').trim();
-  const catId = p.get('cat') || (q ? '' : 'clothes');
   const state = {
-    q, cat: catId,
+    q: (p.get('q') || '').trim(),
+    cat: p.get('cat') || '',
     city: p.get('city') || '',
     area: p.get('area') || '',
+    cond: p.get('cond') || '',
     sort: p.get('sort') || 'new',
     min: p.get('min') || '',
     max: p.get('max') || ''
   };
 
   const heading = document.getElementById('page-title');
-  const c = catId ? catOf(catId) : null;
-  heading.textContent = q ? 'نتايج البحث' : (c ? c.name : 'كل الإعلانات');
+  const c = state.cat ? catOf(state.cat) : null;
+  heading.textContent = state.q ? 'نتايج البحث' : (c ? c.name : 'كل الإعلانات');
+
+  const qIn = document.getElementById('q');
+  if (qIn) qIn.value = state.q;
 
   const chips = document.getElementById('chips');
   chips.innerHTML = CATEGORIES.map(x => x.enabled
     ? `<button class="chip ${x.id === state.cat ? 'on' : ''}" data-cat="${x.id}">${esc(x.name)}</button>`
     : `<button class="chip off" disabled>${esc(x.name)}</button>`).join('');
   chips.querySelectorAll('.chip[data-cat]').forEach(b => b.addEventListener('click', () => {
-    state.cat = b.dataset.cat; state.q = '';
+    state.cat = (state.cat === b.dataset.cat) ? '' : b.dataset.cat;
     const u = new URL(location.href);
-    u.searchParams.set('cat', state.cat); u.searchParams.delete('q');
+    state.cat ? u.searchParams.set('cat', state.cat) : u.searchParams.delete('cat');
     history.replaceState(null, '', u);
     chips.querySelectorAll('.chip').forEach(x => x.classList.remove('on'));
-    b.classList.add('on');
-    render();
+    if (state.cat) b.classList.add('on');
+    heading.textContent = state.q ? 'نتايج البحث' : (state.cat ? catOf(state.cat).name : 'كل الإعلانات');
+    sync(); render();
   }));
 
   const citySel = document.getElementById('city');
   const areaSel = document.getElementById('area');
+  const condSel = document.getElementById('cond');
   const sortSel = document.getElementById('sort');
   const minI = document.getElementById('min'), maxI = document.getElementById('max');
 
@@ -201,11 +405,13 @@ function initListings() {
     areaSel.innerHTML = '<option value="">كل المناطق</option>' + list.map(x => `<option ${x === state.area ? 'selected' : ''}>${esc(x)}</option>`).join('');
   }
   fillAreas();
+  condSel.value = state.cond;
   sortSel.value = state.sort;
   minI.value = state.min; maxI.value = state.max;
 
   citySel.addEventListener('change', () => { state.city = citySel.value; state.area = ''; fillAreas(); sync(); render(); });
   areaSel.addEventListener('change', () => { state.area = areaSel.value; sync(); render(); });
+  condSel.addEventListener('change', () => { state.cond = condSel.value; sync(); render(); });
   sortSel.addEventListener('change', () => { state.sort = sortSel.value; sync(); render(); });
   let t;
   [minI, maxI].forEach(el => el.addEventListener('input', () => {
@@ -214,19 +420,47 @@ function initListings() {
   }));
 
   const resetBtn = document.getElementById('reset');
-  resetBtn.addEventListener('click', () => {
-    state.city = ''; state.area = ''; state.min = ''; state.max = ''; state.sort = 'new'; state.q = '';
-    citySel.value = ''; fillAreas(); sortSel.value = 'new'; minI.value = ''; maxI.value = '';
+  resetBtn.addEventListener('click', resetAll);
+
+  const fToggle = document.getElementById('f-toggle');
+  const fPanel = document.getElementById('f-panel');
+  const fCount = document.getElementById('f-count');
+  function activeFilters() {
+    let n = 0;
+    if (state.city) n++;
+    if (state.area) n++;
+    if (state.cond) n++;
+    if (state.min || state.max) n++;
+    if (state.sort !== 'new') n++;
+    return n;
+  }
+  function setPanel(open) {
+    if (!fPanel) return;
+    fPanel.classList.toggle('open', open);
+    if (fToggle) fToggle.setAttribute('aria-expanded', open ? 'true' : 'false');
+  }
+  if (fToggle) fToggle.addEventListener('click', () => setPanel(!fPanel.classList.contains('open')));
+
+  function resetAll() {
+    state.city = ''; state.area = ''; state.cond = ''; state.min = ''; state.max = '';
+    state.sort = 'new'; state.q = ''; state.cat = '';
+    if (qIn) qIn.value = '';
+    citySel.value = ''; fillAreas(); condSel.value = ''; sortSel.value = 'new'; minI.value = ''; maxI.value = '';
+    chips.querySelectorAll('.chip').forEach(x => x.classList.remove('on'));
+    heading.textContent = 'كل الإعلانات';
     sync(); render();
-  });
+  }
 
   function sync() {
     const u = new URL(location.href);
-    ['city', 'area', 'sort', 'min', 'max'].forEach(k => { state[k] ? u.searchParams.set(k, state[k]) : u.searchParams.delete(k); });
+    ['city', 'area', 'sort', 'min', 'max', 'cond'].forEach(k => { state[k] ? u.searchParams.set(k, state[k]) : u.searchParams.delete(k); });
     state.q ? u.searchParams.set('q', state.q) : u.searchParams.delete('q');
     history.replaceState(null, '', u);
-    const anyFilter = state.city || state.area || state.min || state.max || state.sort !== 'new' || state.q;
+    const anyFilter = state.city || state.area || state.cond || state.min || state.max || state.sort !== 'new' || state.q || state.cat;
     resetBtn.style.display = anyFilter ? 'inline-flex' : 'none';
+    const n = activeFilters();
+    if (fCount) { fCount.textContent = n; fCount.hidden = n === 0; }
+    if (n > 0) setPanel(true);
   }
   sync();
 
@@ -234,25 +468,49 @@ function initListings() {
   const count = document.getElementById('count');
   const empty = document.getElementById('empty');
 
+  bindSuggest(qIn, document.getElementById('sug'), (q) => {
+    state.q = q;
+    sync(); render();
+  });
+
   function render() {
-    let rows = allAds();
+    let rows;
     if (state.q) {
-      const n = state.q.toLowerCase();
-      rows = rows.filter(a => (a.title + ' ' + a.desc + ' ' + catOf(a.cat).name + ' ' + a.city + ' ' + (a.area || '')).toLowerCase().includes(n));
+      rows = searchAds(state.q);
+    } else {
+      rows = allAds();
     }
     if (state.cat) rows = rows.filter(a => a.cat === state.cat);
     if (state.city) rows = rows.filter(a => a.city === state.city);
     if (state.area) rows = rows.filter(a => a.area === state.area);
+    if (state.cond) rows = rows.filter(a => condOf(a) === state.cond);
     if (state.min) rows = rows.filter(a => a.price >= Number(state.min));
     if (state.max) rows = rows.filter(a => a.price <= Number(state.max));
-    if (state.sort === 'cheap') rows.sort((a, b) => a.price - b.price);
-    else if (state.sort === 'expensive') rows.sort((a, b) => b.price - a.price);
-    else rows.sort((a, b) => b.date.localeCompare(a.date));
+
+    /* لو فيه بحث بنسيب الترتيب بالأقرب للكلمة إلا لو المستخدم اختار ترتيب تاني */
+    if (!state.q || state.sort !== 'new') {
+      if (state.sort === 'cheap') rows.sort((a, b) => a.price - b.price);
+      else if (state.sort === 'expensive') rows.sort((a, b) => b.price - a.price);
+      else rows.sort((a, b) => String(b.date).localeCompare(String(a.date)));
+    }
 
     grid.innerHTML = rows.map(a => adCard(a)).join('');
     count.textContent = pluralAds(rows.length);
-    empty.style.display = rows.length ? 'none' : 'block';
-    grid.style.display = rows.length ? 'grid' : 'none';
+    if (rows.length) {
+      empty.style.display = 'none';
+      grid.style.display = 'grid';
+    } else {
+      grid.style.display = 'none';
+      empty.style.display = 'block';
+      empty.innerHTML = `<b>مفيش نتايج مطابقة</b>
+        ${state.q ? `مفيش حاجة فيها «${esc(state.q)}». جرّب كلمة أقصر أو حروف مختلفة.` : 'جرّب تغيّر المحافظة أو نطاق السعر أو الحالة.'}
+        <div class="empty-acts">
+          <button type="button" class="btn btn-ghost" id="empty-reset">امسح كل الفلاتر</button>
+        </div>
+        <div class="empty-cats">${CATEGORIES.filter(x => x.enabled).map(x => `<a class="chip" href="listings.html?cat=${x.id}">${esc(x.name)}</a>`).join('')}</div>`;
+      const er = document.getElementById('empty-reset');
+      if (er) er.addEventListener('click', resetAll);
+    }
   }
   render();
 }
@@ -267,22 +525,26 @@ function initAd() {
     return;
   }
   const c = catOf(ad.cat);
+  const owner = KMStore.ownerName(ad);
   const s = ad.sellerName ? { name: ad.sellerName, since: '2026' } : sellerOf(ad.seller);
-  document.title = ad.title + ' — KM';
+  const cond = condOf(ad);
+  document.title = ad.title + ' — كرم ميديا';
   const url = location.origin + location.pathname + '?id=' + ad.id;
-  const waText = encodeURIComponent('السلام عليكم، شفت إعلانك على KM: ' + ad.title + ' (' + num(ad.price) + ' ج.م)\n' + url);
-  const wa = 'https://wa.me/201094123335?text=' + waText;
+  const shareText = 'شوف الإعلان ده على كرم ميديا: ' + ad.title + ' — ' + num(ad.price) + ' ج.م\n' + url;
+  const wa = 'https://wa.me/' + WA_NUMBER + '?text=' + encodeURIComponent('السلام عليكم، شفت إعلانك على كرم ميديا: ' + ad.title + ' (' + num(ad.price) + ' ج.م)\n' + url);
+  const waShare = 'https://wa.me/?text=' + encodeURIComponent(shareText);
+  const sellerUrl = 'seller.html?name=' + encodeURIComponent(owner);
 
   root.innerHTML = `
     <div class="gallery">
       ${ad.imgs.length > 1 ? `
       <div class="spin" id="spin">
         <img class="spin-a" id="spin-a" src="${esc(ad.imgs[0])}" alt="${esc(ad.title)}" draggable="false">
-        <img class="spin-b" id="spin-b" src="${esc(ad.imgs[1] || ad.imgs[0])}" alt="" draggable="false">
+        <img class="spin-b" id="spin-b" src="${esc(ad.imgs[1] || ad.imgs[0])}" alt="" draggable="false" loading="lazy" decoding="async">
         <span class="spin-tag">360°</span>
         <span class="spin-hint">امسك الصورة واسحب عشان تلف المنتج</span>
       </div>` : `<div class="gal-main"><img id="gal-img" src="${esc(ad.imgs[0])}" alt="${esc(ad.title)}"></div>`}
-      ${ad.imgs.length > 1 ? `<div class="gal-thumbs">${ad.imgs.map((src, i) => `<button class="${i === 0 ? 'on' : ''}" data-i="${i}"><img src="${esc(src)}" alt=""></button>`).join('')}</div>` : ''}
+      ${ad.imgs.length > 1 ? `<div class="gal-thumbs">${ad.imgs.map((src, i) => `<button class="${i === 0 ? 'on' : ''}" data-i="${i}"><img src="${esc(src)}" alt="" loading="lazy" decoding="async"></button>`).join('')}</div>` : ''}
     </div>
     <div class="detail">
       ${ad.status && ad.status !== 'approved' ? `<div class="owner-note">${ad.status === 'rejected' ? 'الإعلان ده مرفوض ومش ظاهر للناس.' : 'الإعلان ده مستني موافقة الإدارة ومش ظاهر للناس.'}</div>` : ''}
@@ -292,26 +554,34 @@ function initAd() {
       </div>
       <h1 class="d-title">${esc(ad.title)}</h1>
       <div class="tags">
+        ${ad.featured ? `<span class="tag star">${I('star')}مميز</span>` : ''}
         <span class="tag">${I(c.icon)}${esc(c.name)}</span>
         <span class="tag">${I('pin')}${esc(ad.area ? ad.area + '، ' + ad.city : ad.city)}</span>
+        <span class="tag ${cond === 'new' ? 'g' : 'o'}">${COND_LABEL[cond]}</span>
         <span class="tag o">${relDate(ad.date)}</span>
       </div>
       <p class="desc">${esc(ad.desc)}</p>
-      <div class="seller">
+      <a class="seller" href="${sellerUrl}">
         <div class="avatar">${esc(s.name.slice(0, 1))}</div>
         <div>
-          <div class="s-name">${esc(s.name)}</div>
+          <div class="s-name">${esc(s.name)}${planChip(ad)}</div>
           <div class="s-sub">عضو من ${esc(s.since)} · بيبيع في ${esc(c.name)}</div>
         </div>
         <span class="verified">${I('check')}موثّق</span>
-      </div>
+      </a>
+      <div class="seller-link-row"><a href="${sellerUrl}">شوف كل إعلانات ${esc(owner)} ←</a></div>
       <div class="cta">
         <a class="btn btn-wa" href="${wa}" target="_blank" rel="noopener">${I('wa')}واتساب</a>
-        <a class="btn btn-call" href="tel:+201094123335">${I('call')}اتصال</a>
+        <a class="btn btn-call" href="tel:+${WA_NUMBER}">${I('call')}اتصال</a>
+      </div>
+      <div class="cta-row share-row">
+        <a class="btn btn-ghost" href="${waShare}" target="_blank" rel="noopener">${I('wa')}شارك على واتساب</a>
+        <button class="btn btn-ghost" type="button" id="copy-btn">${I('copy')}نسخ اللينك</button>
+        <button class="btn btn-ghost" type="button" id="share-btn" hidden>${I('share')}مشاركة…</button>
       </div>
       <div class="cta-row">
-        <button class="btn btn-ghost" id="share-btn">${I('share')}شارك</button>
         <a class="btn btn-ghost" href="listings.html?cat=${encodeURIComponent(ad.cat)}">${I('grid')}نفس القسم</a>
+        <a class="btn btn-ghost" href="listings.html">${I('search')}كل الإعلانات</a>
       </div>
       <details class="safety">
         <summary>نصايح السلامة</summary>
@@ -371,18 +641,49 @@ function initAd() {
     paint();
   })();
 
-  document.getElementById('share-btn').addEventListener('click', async () => {
+  /* ---------- المشاركة ---------- */
+  const copyBtn = document.getElementById('copy-btn');
+  if (copyBtn) copyBtn.addEventListener('click', async () => {
     try {
-      if (navigator.share) { await navigator.share({ title: ad.title, url }); return; }
-      await navigator.clipboard.writeText(url); toast('اتنسخ لينك الإعلان');
-    } catch (e) { toast('لينك الإعلان: ' + url); }
+      await navigator.clipboard.writeText(url);
+      toast('اتنسخ لينك الإعلان');
+    } catch (e) {
+      const ta = document.createElement('textarea');
+      ta.value = url; document.body.appendChild(ta); ta.select();
+      try { document.execCommand('copy'); toast('اتنسخ لينك الإعلان'); }
+      catch (e2) { toast('لينك الإعلان: ' + url); }
+      ta.remove();
+    }
   });
+  const shareBtn = document.getElementById('share-btn');
+  if (shareBtn && navigator.share) {
+    shareBtn.hidden = false;
+    shareBtn.addEventListener('click', async () => {
+      try { await navigator.share({ title: ad.title, text: ad.title, url: url }); } catch (e) {}
+    });
+  }
 
-  const more = allAds().filter(a => a.cat === ad.cat && a.id !== ad.id).slice(0, 4);
+  /* ---------- إعلانات مشابهة ---------- */
+  const more = similarAds(ad, 6);
   if (more.length) {
     document.getElementById('more').innerHTML = more.map(a => adCard(a)).join('');
     document.getElementById('more-wrap').style.display = 'block';
   }
+}
+
+/* إعلانات مشابهة: نفس القسم، وبعدين نفس المدينة، وبعدين قريب في السعر */
+function similarAds(ad, n) {
+  const rows = allAds().filter(a => a.id !== ad.id);
+  const scored = rows.map(a => {
+    let s = 0;
+    if (a.cat === ad.cat) s += 5;
+    if (a.city === ad.city) s += 2;
+    if (ad.area && a.area === ad.area) s += 1;
+    const pr = Math.abs(a.price - ad.price) / Math.max(ad.price, 1);
+    s += Math.max(0, 2 - pr * 2);
+    return { a: a, s: s };
+  }).sort((x, y) => y.s - x.s || String(y.a.date).localeCompare(String(x.a.date)));
+  return scored.slice(0, n).map(x => x.a);
 }
 
 /* ---------- إضافة إعلان ---------- */
@@ -391,6 +692,7 @@ function initAdd() {
   const catSel = document.getElementById('f-cat');
   const citySel = document.getElementById('f-city');
   const areaSel = document.getElementById('f-area');
+  const condSel = document.getElementById('f-cond');
   const fileIn = document.getElementById('f-imgs');
   const previews = document.getElementById('previews');
   const pick = document.getElementById('pick');
@@ -400,7 +702,7 @@ function initAdd() {
   let photos = [];
 
   nameIn.value = KMStore.myName() || '';
-  function currentName() { return (nameIn.value || '').trim() || KMStore.myName() || 'مستخدم KM'; }
+  function currentName() { return (nameIn.value || '').trim() || KMStore.myName() || 'مستخدم كرم ميديا'; }
   function refreshPlan() {
     const q = KMStore.quota(currentName());
     if (planLine) planLine.innerHTML = 'خطتك الحالية: <b>' + esc(q.plan.label) + '</b> · استخدمت ' + q.used + ' من ' + (q.plan.maxAds > 900 ? '∞' : q.plan.maxAds) + ' إعلان · لحد ' + q.plan.maxPhotos + ' صورة';
@@ -464,6 +766,7 @@ function initAdd() {
     const city = citySel.value;
     const area = areaSel.value;
     const cat = catSel.value;
+    const cond = condSel ? (condSel.value || 'used') : 'used';
     const desc = document.getElementById('f-desc').value.trim();
     if (!title) return toast('اكتب عنوان للإعلان');
     if (!price || price <= 0) return toast('اكتب سعر صحيح');
@@ -480,7 +783,7 @@ function initAdd() {
     KMStore.setMyName(nm);
 
     const ad = {
-      id: 'u' + Date.now(), title, price, cat, city, area,
+      id: 'u' + Date.now(), title, price, cat, city, area, cond,
       desc: desc || title,
       date: new Date().toISOString().slice(0, 10),
       featured: false,
@@ -500,7 +803,7 @@ function initFavorites() {
   const rows = allAds().filter(a => isFav(a.id));
   const grid = document.getElementById('grid');
   const empty = document.getElementById('empty');
-  document.getElementById('count').textContent = rows.length + ' إعلان';
+  document.getElementById('count').textContent = pluralAds(rows.length);
   if (!rows.length) { grid.style.display = 'none'; empty.style.display = 'block'; return; }
   grid.innerHTML = rows.map(a => adCard(a)).join('');
 }
@@ -510,9 +813,72 @@ function initMyAds() {
   const rows = KMStore.myAds().sort((a, b) => String(b.date).localeCompare(String(a.date)));
   const grid = document.getElementById('grid');
   const empty = document.getElementById('empty');
-  document.getElementById('count').textContent = rows.length + ' إعلان';
+  document.getElementById('count').textContent = pluralAds(rows.length);
   if (!rows.length) { grid.style.display = 'none'; empty.style.display = 'block'; return; }
   grid.innerHTML = rows.map(a => adCard(a, { del: true, status: true })).join('');
+}
+
+/* ---------- صفحة البائع ---------- */
+function initSeller() {
+  const name = (new URLSearchParams(location.search).get('name') || '').trim();
+  const root = document.getElementById('seller-root');
+  if (!root) return;
+  if (!name) {
+    root.innerHTML = `<div class="empty"><b>مفيش بائع محدد</b>افتح صفحة البائع من أي إعلان.<br><br><a class="btn btn-orange" href="index.html" style="max-width:220px;margin:0 auto">رجوع للرئيسية</a></div>`;
+    return;
+  }
+  const all = KMStore.ads().filter(a => KMStore.ownerName(a) === name);
+  const shown = all.filter(a => a.status === KMStore.APPROVED);
+  const plan = KMStore.planOf(name);
+
+  /* تاريخ الانضمام: من بيانات البائع، وإلا أقدم إعلان، وإلا السنة الحالية */
+  let since = '';
+  Object.keys(SELLERS).forEach(k => { if (SELLERS[k].name === name) since = SELLERS[k].since; });
+  if (!since && all.length) {
+    since = all.map(a => String(a.date || '').slice(0, 4)).filter(Boolean).sort()[0];
+  }
+  if (!since) since = String(new Date().getFullYear());
+
+  const cities = [];
+  shown.forEach(a => { if (a.city && cities.indexOf(a.city) < 0) cities.push(a.city); });
+  const cats = [];
+  shown.forEach(a => { const c = catOf(a.cat); if (cats.indexOf(c.name) < 0) cats.push(c.name); });
+
+  document.title = name + ' — كرم ميديا';
+  const waText = encodeURIComponent('السلام عليكم، عايز أتواصل بخصوص إعلانات ' + name + ' على كرم ميديا');
+
+  root.innerHTML = `
+    <div class="seller-head">
+      <div class="avatar big">${esc(name.slice(0, 1))}</div>
+      <div class="sh-main">
+        <h1>${esc(name)} ${plan.badge ? `<span class="pl pl-${plan.tier}">${esc(plan.badge)}</span>` : ''}</h1>
+        <div class="sh-sub">عضو من ${esc(since)}${cities.length ? ' · ' + esc(cities.join('، ')) : ''}</div>
+        <div class="sh-stats">
+          <span><b>${shown.length}</b> إعلان منشور</span>
+          ${cats.length ? `<span><b>${cats.length}</b> قسم</span>` : ''}
+        </div>
+      </div>
+    </div>
+    <div class="sh-acts">
+      <a class="btn btn-wa" href="https://wa.me/${WA_NUMBER}?text=${waText}" target="_blank" rel="noopener">${I('wa')}تواصل على واتساب</a>
+      <a class="btn btn-ghost" href="tel:+${WA_NUMBER}">${I('call')}اتصال</a>
+    </div>
+    <div class="note sh-note">
+      ${I('info')}
+      <span>نسخة تجريبية: الإعلانات بتتحفظ على المتصفح اللي بتستخدمه، مش على سيرفر. والتواصل في النسخة دي بيروح لرقم إدارة كرم ميديا.</span>
+    </div>
+    <div class="sec-head"><h2 class="sec-title">إعلانات ${esc(name)}</h2><span class="cnt">${pluralAds(shown.length)}</span></div>
+    <div class="grid" id="seller-grid"></div>
+    <div class="empty" id="seller-empty" style="display:none"><b>مفيش إعلانات منشورة</b>البائع ده معندهوش إعلانات ظاهرة دلوقتي.</div>
+  `;
+
+  const grid = document.getElementById('seller-grid');
+  if (shown.length) {
+    grid.innerHTML = shown.slice().sort((a, b) => String(b.date).localeCompare(String(a.date))).map(a => adCard(a)).join('');
+  } else {
+    grid.style.display = 'none';
+    document.getElementById('seller-empty').style.display = 'block';
+  }
 }
 
 /* ---------- تشغيل ---------- */
@@ -524,4 +890,5 @@ document.addEventListener('DOMContentLoaded', () => {
   if (page === 'add') initAdd();
   if (page === 'favorites') initFavorites();
   if (page === 'myads') initMyAds();
+  if (page === 'seller') initSeller();
 });
