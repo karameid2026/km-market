@@ -19,7 +19,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800;900&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="assets/style.css?v=18">
+<link rel="stylesheet" href="assets/style.css?v=19">
 </head>
 <body data-page="home">
 
@@ -44,6 +44,24 @@
       </button>
       <div class="sug" id="sug" hidden></div>
     </form>
+
+    <div class="hero-strip">
+      <div class="km-mem" id="km-mem">
+        <span class="km-mem-ic" aria-hidden="true"><svg viewBox="0 0 24 24"><circle cx="9" cy="8.4" r="3.1"/><path d="M3.4 19.2c.5-3.1 2.8-4.8 5.6-4.8s5.1 1.7 5.6 4.8"/><path d="M16.2 6.2a2.8 2.8 0 0 1 0 5.4"/><path d="M17.6 14.9c1.9.5 3.1 2.1 3.4 4.3"/></svg></span>
+        <span class="km-mem-txt">
+          <b id="km-mem-title">انضم لـ KM</b>
+          <span class="km-mem-n" id="km-mem-n" hidden></span>
+          <span class="km-mem-msg" id="km-mem-msg" hidden></span>
+        </span>
+        <button class="km-mem-btn" id="km-mem-btn" type="button">انضم</button>
+      </div>
+
+      <div class="km-clock" id="km-clock" role="timer" aria-label="الساعة بتوقيت مصر">
+        <span class="kc-ic" aria-hidden="true"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.6"/><path d="M12 7.4V12l3.2 2"/></svg></span>
+        <span class="kc-time" id="km-clock-time" dir="ltr">--:--</span>
+        <span class="kc-lbl">توقيت مصر</span>
+      </div>
+    </div>
   </div>
 </section>
 
@@ -118,5 +136,6 @@
 <script src="assets/data.js?v=18"></script>
 <script src="assets/storage.js?v=18"></script>
 <script src="assets/app.js?v=18"></script>
+<script src="assets/extras.js?v=19"></script>
 </body>
 </html>
