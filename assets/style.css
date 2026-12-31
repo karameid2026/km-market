@@ -513,3 +513,26 @@ button{font-family:inherit}
   .kc-time{font-size:17px}
   .kc-lbl{font-size:11px}
 }
+
+/* ---------- PWA: صفحة الأوفلاين + زرار التثبيت ---------- */
+.off-wrap{min-height:100vh;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;text-align:center;padding:32px 22px;background:linear-gradient(160deg,var(--navy) 0%,#0E3369 55%,#16427F 100%);color:#fff}
+.off-logo{width:88px;height:88px;border-radius:22px;box-shadow:0 10px 28px rgba(0,0,0,.35);background:#fff}
+.off-mark{display:flex;flex-direction:column;align-items:center;line-height:1;margin-top:6px;direction:ltr}
+.off-mark span{font-weight:900;font-size:26px;color:#F0B429;letter-spacing:1.4px;text-shadow:0 2px 6px rgba(0,0,0,.4)}
+.off-mark small{font-size:10px;font-weight:800;letter-spacing:2.4px;color:#FFE9A8;margin-top:3px}
+.off-wrap h1{font-size:19px;font-weight:800;margin:14px 0 0}
+.off-wrap p{font-size:13px;line-height:1.7;color:#C7D5EA;max-width:330px;margin:6px 0 10px}
+.off-btn{border:0;cursor:pointer;font-family:inherit;font-weight:800;font-size:14px;padding:12px 26px;border-radius:12px;color:#4A2E00;background:linear-gradient(180deg,#FFE07A,#F6C33A 45%,#E8A912);box-shadow:0 6px 16px rgba(232,169,18,.35),inset 0 1px 0 rgba(255,255,255,.6)}
+.off-btn:active{transform:translateY(1px)}
+.off-link{font-size:12.5px;font-weight:700;color:#C7D5EA;text-decoration:underline;margin-top:10px}
+
+.km-install{position:fixed;bottom:84px;inset-inline-start:14px;z-index:60;display:flex;align-items:center;gap:8px;background:linear-gradient(180deg,#FFE07A 0%,#F6C33A 45%,#E8A912 100%);color:#4A2E00;border:0;border-radius:13px;padding:10px 13px;font-family:inherit;font-weight:800;font-size:12.5px;box-shadow:0 8px 22px rgba(0,0,0,.28),inset 0 1px 0 rgba(255,255,255,.6);cursor:pointer;max-width:calc(100% - 28px);animation:kmIn .35s ease both}
+.km-install svg{width:16px;height:16px;stroke:#4A2E00;fill:none;stroke-width:2.1;stroke-linecap:round;stroke-linejoin:round;flex:0 0 auto}
+.km-install:active{transform:translateY(1px)}
+@keyframes kmIn{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+
+.km-ios-tip{position:fixed;bottom:84px;inset-inline:14px;z-index:60;display:flex;align-items:flex-start;gap:9px;background:rgba(11,42,91,.97);color:#EAF1FB;border:1px solid rgba(255,216,115,.4);border-radius:14px;padding:11px 12px;font-size:12px;line-height:1.6;box-shadow:0 10px 26px rgba(0,0,0,.35);animation:kmIn .35s ease both}
+.km-ios-tip svg{width:17px;height:17px;stroke:#FFD873;fill:none;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round;flex:0 0 auto;margin-top:1px}
+.km-ios-tip b{color:#FFE9A8}
+.km-tip-x{margin-inline-start:auto;background:none;border:0;color:#9FB4D0;font-size:16px;line-height:1;cursor:pointer;padding:0 2px;font-family:inherit}
+@media (min-width:760px){.km-install{bottom:20px;inset-inline-start:20px;font-size:13px}.km-ios-tip{bottom:20px;inset-inline:auto 20px;max-width:380px}}
