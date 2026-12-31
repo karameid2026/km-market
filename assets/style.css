@@ -355,10 +355,28 @@ button{font-family:inherit}
 
 /* KM في الهيدر: لون واحد ذهبي متدرج على الكحلي، بلمعة هادية بتعدي عليه */
 .brand-mark{position:relative;overflow:hidden;text-shadow:none;padding:5px 9px;margin:-5px -9px}
-.brand-mark .bm-k,.brand-mark .bm-m{background:linear-gradient(180deg,#FFFDEB 0%,#FFE888 14%,#F9D14F 34%,#EDB01C 56%,#CE8A0A 74%,#9C6403 90%,#DCA62F 100%);-webkit-background-clip:text;background-clip:text;color:transparent;-webkit-text-fill-color:transparent;-webkit-text-stroke:1px #7A4E02;paint-order:stroke fill;filter:drop-shadow(0 -1px 0 rgba(255,255,255,.5)) drop-shadow(0 2px 2px rgba(0,0,0,.5))}
-.brand-mark::after{content:'';position:absolute;top:-45%;bottom:-45%;width:34%;left:-70%;background:linear-gradient(100deg,transparent,rgba(255,255,255,.6),transparent);transform:skewX(-18deg);animation:kmSweep 6s ease-in-out infinite;pointer-events:none}
+.brand-mark .bm-k,.brand-mark .bm-m{
+  background-image:
+    linear-gradient(105deg,rgba(255,255,255,0) 34%,rgba(255,255,255,.82) 50%,rgba(255,255,255,0) 66%),
+    linear-gradient(180deg,#FFFDEB 0%,#FFE888 14%,#F9D14F 34%,#EDB01C 56%,#CE8A0A 74%,#9C6403 90%,#DCA62F 100%);
+  background-size:260% 100%,100% 100%;
+  background-position:-150% 0,0 0;
+  background-repeat:no-repeat;
+  -webkit-background-clip:text;background-clip:text;
+  color:transparent;-webkit-text-fill-color:transparent;
+  -webkit-text-stroke:1px #7A4E02;paint-order:stroke fill;
+  filter:drop-shadow(0 -1px 0 rgba(255,255,255,.5)) drop-shadow(0 2px 2px rgba(0,0,0,.5));
+  animation:kmLetterShine 5.5s ease-in-out infinite;
+  will-change:background-position;
+}
+/* لمعة بتمر على الحروف نفسها كل ٥.٥ ثانية، وبعدين تستريح */
+@keyframes kmLetterShine{
+  0%,60%{background-position:-150% 0,0 0}
+  100%{background-position:250% 0,0 0}
+}
+.brand-mark::after{content:'';position:absolute;top:-45%;bottom:-45%;width:34%;left:-70%;background:linear-gradient(100deg,transparent,rgba(255,255,255,.55),transparent);transform:skewX(-18deg);animation:kmSweep 5.5s ease-in-out infinite;pointer-events:none}
 @keyframes kmShine{0%{background-position:0% 0}100%{background-position:220% 0}}
-@keyframes kmSweep{0%,70%{left:-70%}100%{left:135%}}
+@keyframes kmSweep{0%,60%{left:-70%}100%{left:135%}}
 
 /* الزراير الأساسية: طابع ذهبي لامع */
 .hdr-add,.btn-orange,.btn-wa,.btn-call,.ab.ok,.tab-add{
@@ -536,3 +554,50 @@ button{font-family:inherit}
 .km-ios-tip b{color:#FFE9A8}
 .km-tip-x{margin-inline-start:auto;background:none;border:0;color:#9FB4D0;font-size:16px;line-height:1;cursor:pointer;padding:0 2px;font-family:inherit}
 @media (min-width:760px){.km-install{bottom:20px;inset-inline-start:20px;font-size:13px}.km-ios-tip{bottom:20px;inset-inline:auto 20px;max-width:380px}}
+
+/* ---------- شاشة الافتتاح (splash) ---------- */
+.km-splash{position:fixed;inset:0;z-index:9999;display:grid;place-items:center;background:radial-gradient(circle at 50% 42%,#123A78 0%,#0B2A5B 55%,#082044 100%);animation:kmSplashIn .28s ease both}
+.km-splash.out{animation:kmSplashOut .45s ease forwards}
+.km-splash-mark{position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;direction:ltr;padding:30px 26px}
+.km-splash-ring{position:absolute;top:50%;left:50%;width:148px;height:148px;margin:-74px 0 0 -74px;border-radius:50%;background:conic-gradient(from 0deg,rgba(255,216,115,0) 0deg,rgba(255,216,115,.05) 200deg,#FFD873 320deg,rgba(255,216,115,0) 360deg);-webkit-mask:radial-gradient(farthest-side,transparent calc(100% - 3px),#000 calc(100% - 2px));mask:radial-gradient(farthest-side,transparent calc(100% - 3px),#000 calc(100% - 2px));animation:kmSplashRing 1.5s linear both,kmSplashFadeIn .45s ease both}
+.km-splash-k{position:relative;z-index:1;font-weight:900;font-size:62px;line-height:1;letter-spacing:4px;
+  background-image:
+    linear-gradient(105deg,rgba(255,255,255,0) 34%,rgba(255,255,255,.9) 50%,rgba(255,255,255,0) 66%),
+    linear-gradient(180deg,#FFFDEB 0%,#FFE888 20%,#F9D14F 40%,#EDB01C 62%,#CE8A0A 82%,#DCA62F 100%);
+  background-size:260% 100%,100% 100%;background-position:-150% 0,0 0;background-repeat:no-repeat;
+  -webkit-background-clip:text;background-clip:text;color:transparent;-webkit-text-fill-color:transparent;
+  -webkit-text-stroke:1.4px #7A4E02;paint-order:stroke fill;
+  filter:drop-shadow(0 6px 16px rgba(0,0,0,.45));
+  animation:kmSplashPop .8s cubic-bezier(.2,.9,.25,1) both,kmLetterShine 1.5s ease-in-out .15s 1 both}
+.km-splash-online{position:relative;z-index:1;margin-top:9px;font-size:11px;font-weight:800;letter-spacing:5px;color:#FFE9A8;animation:kmSplashFade .6s ease .5s both}
+@keyframes kmSplashIn{from{opacity:0}to{opacity:1}}
+@keyframes kmSplashOut{to{opacity:0;visibility:hidden}}
+@keyframes kmSplashFadeIn{from{opacity:0}to{opacity:1}}
+@keyframes kmSplashPop{0%{opacity:0;transform:scale(.82)}100%{opacity:1;transform:scale(1)}}
+@keyframes kmSplashRing{0%{transform:rotate(0deg)}100%{transform:rotate(360deg)}}
+@keyframes kmSplashFade{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+@media (prefers-reduced-motion: reduce){.km-splash{display:none !important}}
+
+/* ---------- لوحة الإدارة: تبويب الإحصائيات ---------- */
+.statcards{display:grid;grid-template-columns:repeat(2,1fr);gap:10px;margin:2px 0 16px}
+.statcard{background:#fff;border:1px solid var(--line);border-radius:14px;padding:12px 14px;box-shadow:var(--shadow);display:flex;flex-direction:column;gap:3px}
+.statcard b{font-size:22px;font-weight:900;color:var(--navy);line-height:1.1}
+.statcard span{font-size:11.5px;font-weight:700;color:var(--muted)}
+.stat-head{display:flex;align-items:center;justify-content:space-between;margin:4px 2px 8px}
+.stat-head b{font-size:14px;font-weight:800;color:var(--navy)}
+.stat-head span{font-size:11.5px;font-weight:700;color:var(--muted)}
+@media (min-width:760px){.statcards{grid-template-columns:repeat(4,1fr)}}
+
+/* ---------- KM في الفوتر بنفس ستايل سبيكة الذهب (لمعة أهدى) ---------- */
+.foot .foot-mark{display:inline-block;direction:ltr;font-weight:900;font-size:15px;line-height:1.1;letter-spacing:1.8px;margin-bottom:3px;
+  background-image:
+    linear-gradient(105deg,rgba(255,255,255,0) 36%,rgba(255,255,255,.9) 50%,rgba(255,255,255,0) 64%),
+    linear-gradient(180deg,#FFFDEB 0%,#FFE888 14%,#F9D14F 34%,#EDB01C 56%,#CE8A0A 74%,#9C6403 90%,#DCA62F 100%);
+  background-size:260% 100%,100% 100%;background-position:-150% 0,0 0;background-repeat:no-repeat;
+  -webkit-background-clip:text;background-clip:text;color:transparent;-webkit-text-fill-color:transparent;
+  -webkit-text-stroke:.7px #7A4E02;paint-order:stroke fill;
+  filter:drop-shadow(0 1px 1px rgba(0,0,0,.22));
+  animation:kmFootShine 9s ease-in-out infinite}
+@keyframes kmFootShine{0%,72%{background-position:-150% 0,0 0}100%{background-position:250% 0,0 0}}
+@media (prefers-reduced-motion: reduce){.foot .foot-mark{animation:none}}
+.km-inst-x{font-style:normal;margin-inline-start:3px;padding:0 3px;font-size:15px;line-height:1;opacity:.55;cursor:pointer}
