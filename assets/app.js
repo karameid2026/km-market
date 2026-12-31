@@ -310,11 +310,12 @@ document.addEventListener('click', (e) => {
   if (d) {
     e.preventDefault(); e.stopPropagation();
     if (!confirm('تحذف الإعلان ده؟ مش هينفع ترجع تاني.')) return;
-    KMStore.remove(d.dataset.del);
     const card = d.closest('.card'); if (card) card.remove();
     const left = document.querySelectorAll('#grid .card').length;
     const cnt = document.getElementById('count'); if (cnt) cnt.textContent = pluralAds(left);
-    toast('الإعلان اتحذف');
+    KMStore.remove(d.dataset.del, (ok) => {
+      toast(ok ? 'الإعلان اتحذف' : 'اتشال من إعلاناتك — ولو عايزه يختفي من الموقع كلم الإدارة');
+    });
     if (!left) location.reload();
   }
 });
@@ -791,7 +792,9 @@ function initAdd() {
       imgs: photos
     };
     try {
-      KMStore.add(ad);
+      KMStore.add(ad, (ok) => {
+        if (!ok) toast('مفيش اتصال — الإعلان اتحفظ على جهازك وهيتعاد إرساله لما النت يرجع');
+      });
       toast('إعلانك اتبعت وهيظهر بعد موافقة الإدارة');
       setTimeout(() => location.href = 'myads.html', 1000);
     } catch (err) { toast('المساحة اتملت — جرّب صور أقل'); }
@@ -865,7 +868,7 @@ function initSeller() {
     </div>
     <div class="note sh-note">
       ${I('info')}
-      <span>نسخة تجريبية: الإعلانات بتتحفظ على المتصفح اللي بتستخدمه، مش على سيرفر. والتواصل في النسخة دي بيروح لرقم إدارة كرم ميديا.</span>
+      <span>الإعلانات بتتحفظ على سيرفر كرم ميديا وبتظهر لكل الناس. والتواصل في النسخة دي بيروح لرقم إدارة كرم ميديا.</span>
     </div>
     <div class="sec-head"><h2 class="sec-title">إعلانات ${esc(name)}</h2><span class="cnt">${pluralAds(shown.length)}</span></div>
     <div class="grid" id="seller-grid"></div>
@@ -884,11 +887,15 @@ function initSeller() {
 /* ---------- تشغيل ---------- */
 document.addEventListener('DOMContentLoaded', () => {
   const page = document.body.dataset.page;
-  if (page === 'home') initHome();
-  if (page === 'listings') initListings();
-  if (page === 'ad') initAd();
-  if (page === 'add') initAdd();
-  if (page === 'favorites') initFavorites();
-  if (page === 'myads') initMyAds();
-  if (page === 'seller') initSeller();
+  const run = () => {
+    if (page === 'home') initHome();
+    if (page === 'listings') initListings();
+    if (page === 'ad') initAd();
+    if (page === 'add') initAdd();
+    if (page === 'favorites') initFavorites();
+    if (page === 'myads') initMyAds();
+    if (page === 'seller') initSeller();
+  };
+  /* بنستنى بيانات السيرفر (أو نحاول ونكمل باللي على الجهاز لو وقع) */
+  if (KMStore.ready) KMStore.ready(run); else run();
 });
