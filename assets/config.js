@@ -11,8 +11,6 @@ window.KM_CONFIG = {
     key: 'sb_publishable_VLzN5HSLmVh9uaMPAmhSOg_KYVNR0db'
   },
 
-  /* كود دخول صفحة الإدارة (admin.html) */
-  adminCode: '2468',
 
   /* الرئيسية */
   homeFeatured: 4,
