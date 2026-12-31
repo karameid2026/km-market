@@ -868,7 +868,7 @@ function initSeller() {
     </div>
     <div class="note sh-note">
       ${I('info')}
-      <span>الإعلانات بتتحفظ على سيرفر كرم ميديا وبتظهر لكل الناس. والتواصل في النسخة دي بيروح لرقم إدارة كرم ميديا.</span>
+      <span>الإعلانات بتتحفظ على سيرفر كرم ميديا وبتظهر لكل الناس. والتواصل بيروح لرقم إدارة كرم ميديا.</span>
     </div>
     <div class="sec-head"><h2 class="sec-title">إعلانات ${esc(name)}</h2><span class="cnt">${pluralAds(shown.length)}</span></div>
     <div class="grid" id="seller-grid"></div>
