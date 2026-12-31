@@ -35,8 +35,11 @@
     b.id = 'km-install';
     b.type = 'button';
     b.className = 'km-install';
-    b.innerHTML = ICON + '<span>ثبّت التطبيق</span>';
-    b.addEventListener('click', function () {
+    b.innerHTML = ICON + '<span>ثبّت التطبيق</span><i class="km-inst-x" role="button" aria-label="قفل">×</i>';
+    b.addEventListener('click', function (ev) {
+      if (ev.target && ev.target.classList && ev.target.classList.contains('km-inst-x')) {
+        ev.stopPropagation(); dismiss(); return;
+      }
       if (!deferred) { removeAll(); return; }
       var p = deferred;
       deferred = null;
