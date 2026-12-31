@@ -1,15 +1,21 @@
 /* ============================================================
    KM — طبقة التخزين (Storage layer)
    كل قراءة وكتابة للبيانات بتعدي من الملف ده.
-   لما نركّب داتابيز حقيقية بعدين: بنعيد كتابة الدوال دي بس
-   (نفس الأسماء، بس بتكلّم API بدل localStorage) ومش بنلمس باقي الموقع.
+
+   البيانات بقت على Supabase (قاعدة بيانات على السيرفر) عشان
+   الإعلانات تظهر لكل الناس، مش على جهاز واحد.
+   لو النت وقع أو Supabase رد بخطأ: الموقع بيكمل شغل بآخر نسخة
+   محفوظة على الجهاز، ولو مفيش نسخة بيعرض بيانات العرض التجريبية.
    ============================================================ */
 const KMStore = (function () {
-  const ADS_KEY = 'km_ads_v1';
-  const FAV_KEY = 'km_favs_v1';
-  const ADMIN_KEY = 'km_admin_v1';
-  const SUBS_KEY = 'km_subs_v1';
-  const ME_KEY = 'km_me_v1';
+  const ADS_KEY    = 'km_ads_v1';        /* إعلانات الجهاز ده (اللي هو أضافها) */
+  const FAV_KEY    = 'km_favs_v1';
+  const ADMIN_KEY  = 'km_admin_v1';
+  const SUBS_KEY   = 'km_subs_v1';       /* نسخة محلية من الاشتراكات */
+  const ME_KEY     = 'km_me_v1';
+  const SECRET_KEY = 'km_secret_v1';     /* المفتاح السري — على جهاز الإدارة بس */
+  const SNAP_KEY   = 'km_snapshot_v1';   /* آخر نسخة جت من السيرفر */
+  const ADMIN_CACHE = 'km_admin_cache_v1'; /* إعلانات شافها الإدارة — عشان يقدر يعاينها */
 
   const PENDING = 'pending';
   const APPROVED = 'approved';
@@ -17,7 +23,10 @@ const KMStore = (function () {
 
   function cfg() { return window.KM_CONFIG || {}; }
   function plans() { return cfg().plans || {}; }
+  function sb() { return cfg().supabase || {}; }
+  function online() { return !!(sb().url && sb().key); }
 
+  /* ---------- localStorage ---------- */
   function read(key, fallback) {
     try {
       const v = JSON.parse(localStorage.getItem(key));
@@ -25,41 +34,282 @@ const KMStore = (function () {
     } catch (e) { return fallback; }
   }
   function write(key, value) {
-    localStorage.setItem(key, JSON.stringify(value));
+    try { localStorage.setItem(key, JSON.stringify(value)); return true; }
+    catch (e) { return false; }
+  }
+  function drop(key) { try { localStorage.removeItem(key); } catch (e) {} }
+
+  /* ---------- الاتصال بـ Supabase (REST) ---------- */
+  function base(path) { return String(sb().url).replace(/\/+$/, '') + path; }
+
+  function call(path, opts, ms) {
+    const o = Object.assign({}, opts || {});
+    const key = sb().key;
+    o.headers = Object.assign({
+      'apikey': key,
+      'Authorization': 'Bearer ' + key,
+      'Content-Type': 'application/json'
+    }, o.headers || {});
+    const ctrl = (typeof AbortController !== 'undefined') ? new AbortController() : null;
+    let timer = null;
+    if (ctrl) { o.signal = ctrl.signal; timer = setTimeout(() => ctrl.abort(), ms || 8000); }
+    return fetch(base(path), o).then(res => {
+      if (timer) clearTimeout(timer);
+      return res.text().then(txt => {
+        let body = null;
+        try { body = txt ? JSON.parse(txt) : null; } catch (e) { body = txt; }
+        return { ok: res.ok, status: res.status, body: body };
+      });
+    }).catch(err => {
+      if (timer) clearTimeout(timer);
+      return { ok: false, status: 0, body: null, error: err };
+    });
   }
 
-  /* ---------- الإعلانات ---------- */
-  function myAds() {
-    return read(ADS_KEY, []).map(a => Object.assign({ status: PENDING }, a));
+  function rpc(fn, args, ms) {
+    return call('/rest/v1/rpc/' + fn, { method: 'POST', body: JSON.stringify(args || {}) }, ms);
   }
+
+  /* ---------- تحويل بين صف السيرفر وشكل الإعلان في الموقع ---------- */
+  function today() {
+    const d = new Date();
+    return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
+  }
+
+  function fromRow(r) {
+    if (!r) return null;
+    return {
+      id: String(r.id),
+      title: r.title || '',
+      desc: r.description || '',
+      price: Number(r.price || 0),
+      cat: r.category || '',
+      city: r.city || '',
+      area: r.area || '',
+      cond: r.cond === 'new' ? 'new' : 'used',
+      sellerName: r.seller_name || '',
+      featured: !!r.featured,
+      status: r.status || APPROVED,
+      date: String(r.ad_date || (r.created_at ? String(r.created_at).slice(0, 10) : today())).slice(0, 10),
+      imgs: Array.isArray(r.images) ? r.images : []
+    };
+  }
+
+  function toRow(a) {
+    return {
+      id: String(a.id),
+      title: a.title,
+      description: a.desc || '',
+      price: Number(a.price || 0),
+      category: a.cat,
+      city: a.city,
+      area: a.area || null,
+      phone: a.phone || null,
+      images: Array.isArray(a.imgs) ? a.imgs : [],
+      status: a.status || PENDING,
+      featured: !!a.featured,
+      cond: a.cond === 'new' ? 'new' : 'used',
+      seller_name: a.sellerName || null,
+      ad_date: a.date || today()
+    };
+  }
+
+  /* ---------- الإعلانات المحلية (اللي اتضافت من الجهاز ده) ---------- */
+  function myAdsRaw() {
+    const rows = read(ADS_KEY, []);
+    return Array.isArray(rows) ? rows.map(a => Object.assign({ status: PENDING }, a)) : [];
+  }
+  function saveMyAds(rows) { write(ADS_KEY, rows); }
+
   function seedAds() {
+    if (typeof SEED_ADS === 'undefined' || !Array.isArray(SEED_ADS)) return [];
     return SEED_ADS.map(a => Object.assign({ status: APPROVED }, a));
   }
-  function ads() { return myAds().concat(seedAds()); }
-  /* اللي بيظهر للناس في الموقع */
-  function publicAds() { return ads().filter(a => a.status === APPROVED); }
-  function byId(id) { return ads().find(a => a.id === id) || null; }
-  function byStatus(status) { return myAds().filter(a => a.status === status); }
+  /* ---------- التحميل من السيرفر ---------- */
+  let remoteAds = null;     /* مصفوفة الإعلانات الموافق عليها، أو null */
+  let remotePlans = null;   /* {اسم: خطة} */
+  let mode = 'local';       /* server | cache | local */
+  let loading = null;
 
-  function add(ad) {
-    const rows = myAds();
-    rows.unshift(Object.assign({}, ad, { status: PENDING }));
-    write(ADS_KEY, rows);
-    return ad.id;
+  function planMapFrom(rows) {
+    const m = {};
+    (rows || []).forEach(r => { if (r && r.name) m[String(r.name)] = r.tier; });
+    return m;
   }
+
+  function snapshotSave() {
+    write(SNAP_KEY, { at: Date.now(), ads: remoteAds || [], plans: remotePlans || {} });
+  }
+  function snapshotLoad() {
+    const v = read(SNAP_KEY, null);
+    return (v && Array.isArray(v.ads)) ? v : null;
+  }
+
+  /* الإعلان اللي كان مستني على الجهاز ولقيته موافق عليه على السيرفر */
+  function refreshLocalStatuses() {
+    if (!remoteAds || !remoteAds.length) return;
+    const rows = myAdsRaw();
+    let changed = false;
+    rows.forEach(a => {
+      const r = remoteAds.find(x => x.id === a.id);
+      if (r && r.status !== a.status) { a.status = r.status; a.synced = true; changed = true; }
+    });
+    if (changed) saveMyAds(rows);
+  }
+
+  /* الإعلانات اللي اتضافت من غير نت بتتبعت لوحدها أول ما النت يرجع */
+  function pushPending() {
+    const rows = myAdsRaw().filter(a => !a.synced);
+    if (!rows.length) return Promise.resolve();
+    return Promise.all(rows.map(a => postAd(a).then(ok => { if (ok) markSynced(a.id); })));
+  }
+
+  function load() {
+    if (loading) return loading;
+    if (!online()) { mode = 'local'; loading = Promise.resolve(mode); return loading; }
+    loading = Promise.all([
+      call('/rest/v1/ads?select=*&status=eq.approved&order=created_at.desc', { method: 'GET' }, 6000),
+      call('/rest/v1/seller_plans?select=name,tier', { method: 'GET' }, 6000)
+    ]).then(function (res) {
+      const adsRes = res[0], plansRes = res[1];
+      if (adsRes.ok && Array.isArray(adsRes.body)) {
+        remoteAds = adsRes.body.map(fromRow);
+        remotePlans = (plansRes.ok && Array.isArray(plansRes.body)) ? planMapFrom(plansRes.body) : null;
+        mode = 'server';
+        snapshotSave();
+        refreshLocalStatuses();
+        return pushPending().then(() => mode);
+      }
+      throw new Error('server');
+    }).catch(function () {
+      const snap = snapshotLoad();
+      if (snap) { remoteAds = snap.ads; remotePlans = snap.plans || null; mode = 'cache'; }
+      else { mode = 'local'; }
+      return mode;
+    });
+    return loading;
+  }
+
+  /* الموقع بيستنى التحميل قبل ما يرسم، وبعد كده بيكمل عادي */
+  function ready(fn) {
+    const p = load();
+    if (typeof fn === 'function') p.then(() => { try { fn(); } catch (e) {} });
+    return p;
+  }
+
+  function mode_() { return mode; }
+
+  /* ---------- الإعلانات: القراءة ---------- */
+  function publicAds() {
+    const remote = (remoteAds || []).slice();
+    const ids = {};
+    const out = [];
+
+    const add = (a) => {
+      if (!a || ids[a.id]) return;
+      ids[a.id] = true;
+      out.push(a);
+    };
+
+    /* فيه إعلانات على السيرفر؟ يبقى السيرفر هو المرجع، ومفيش خلط مع التجريبيين */
+    if (remote.length) {
+      remote.forEach(add);
+      myAdsRaw().forEach(a => { if (a.status === APPROVED) add(a); });
+      return out;
+    }
+
+    /* القاعدة فاضية (أو مش متاحة): بنعرض الـ33 التجريبيين زي ما الموقع كان */
+    seedAds().forEach(add);
+    myAdsRaw().forEach(a => { if (a.status === APPROVED) add(a); });
+    return out;
+  }
+
+  function ads() { return publicAds().concat(myAdsRaw()); }
+  function myAds() { return myAdsRaw(); }
+
+  function byId(id) {
+    const all = ads();
+    for (let i = 0; i < all.length; i++) if (all[i].id === id) return all[i];
+    /* الإعلان ممكن يكون مستني الموافقة: الإدارة بس شافته، فبنلاقيه في الكاش */
+    const cached = read(ADMIN_CACHE, []);
+    if (Array.isArray(cached)) {
+      for (let i = 0; i < cached.length; i++) if (cached[i] && cached[i].id === id) return cached[i];
+    }
+    return null;
+  }
+
+  /* بنحفظ اللي الإدارة شافته عشان زرار «عرض» يفتح الإعلان قبل الموافقة */
+  function cacheAdminRows(rows) {
+    if (!Array.isArray(rows) || !rows.length) return;
+    const cur = read(ADMIN_CACHE, []);
+    const m = {};
+    (Array.isArray(cur) ? cur : []).forEach(a => { if (a && a.id) m[a.id] = a; });
+    rows.forEach(a => { if (a && a.id) m[a.id] = a; });
+    const arr = Object.keys(m).map(k => m[k]);
+    write(ADMIN_CACHE, arr.slice(-300));
+  }
+  function byStatus(status) { return myAdsRaw().filter(a => a.status === status); }
+
+  /* ---------- الإعلانات: الكتابة ---------- */
+  function markSynced(id) {
+    const rows = myAdsRaw();
+    const i = rows.findIndex(a => a.id === id);
+    if (i < 0) return;
+    rows[i].synced = true;
+    saveMyAds(rows);
+  }
+
+  function postAd(a) {
+    const row = toRow(Object.assign({}, a, { status: PENDING, featured: false }));
+    return call('/rest/v1/ads', {
+      method: 'POST',
+      headers: { 'Prefer': 'return=minimal' },
+      body: JSON.stringify(row)
+    }, 30000).then(r => r.ok || r.status === 201);
+  }
+
+  /* add(ad, cb) — cb(ok) بتتنادى لما الإرسال للسيرفر يخلص */
+  function add(ad, cb) {
+    const row = Object.assign({}, ad, { status: PENDING, featured: false, synced: false });
+    const rows = myAdsRaw();
+    rows.unshift(row);
+    saveMyAds(rows);
+
+    if (!online()) { if (cb) cb(false); return row.id; }
+
+    postAd(row).then(ok => {
+      if (ok) markSynced(row.id);
+      if (cb) cb(ok);
+    });
+    return row.id;
+  }
+
   function setStatus(id, status) {
-    const rows = myAds();
+    const rows = myAdsRaw();
     const i = rows.findIndex(a => a.id === id);
     if (i < 0) return false;
     rows[i].status = status;
-    write(ADS_KEY, rows);
+    saveMyAds(rows);
     return true;
   }
-  function remove(id) {
-    write(ADS_KEY, myAds().filter(a => a.id !== id));
+
+  function remove(id, cb) {
+    const rows = myAdsRaw().filter(a => a.id !== id);
+    saveMyAds(rows);
+    if (!online()) { if (cb) cb(false); return; }
+    /* الحذف من السيرفر صلاحية إدارة، فلو مش مسموح بنقول للمستخدم.
+       بنطلب الصفوف اللي اتحذفت فعلًا عشان نعرف إذا كان مسموح ولا لأ. */
+    call('/rest/v1/ads?id=eq.' + encodeURIComponent(id), {
+      method: 'DELETE',
+      headers: { 'Prefer': 'return=representation' }
+    }, 10000).then(r => {
+      const deleted = Array.isArray(r.body) && r.body.length > 0;
+      if (cb) cb(!!(r.ok && deleted));
+    });
   }
+
   function counts() {
-    const rows = myAds();
+    const rows = myAdsRaw();
     return {
       pending: rows.filter(a => a.status === PENDING).length,
       approved: rows.filter(a => a.status === APPROVED).length,
@@ -72,11 +322,18 @@ const KMStore = (function () {
   function nameKey(n) { return String(n == null ? '' : n).trim(); }
 
   function subsMap() {
+    const seed = Object.assign({}, cfg().seedSubs || {});
+    /* وضع العرض: مفيش إعلانات على السيرفر (أو مش متاح) */
+    const demo = !(remoteAds && remoteAds.length);
+
+    if (remotePlans) {
+      if (Object.keys(remotePlans).length) return remotePlans;   /* السيرفر فيه اشتراكات */
+      return demo ? seed : {};                                   /* فاضي: التجريبيين في وضع العرض بس */
+    }
+    if (!demo) return {};
     const m = read(SUBS_KEY, null);
     if (m) return m;
-    /* أول مرة: نحط الاشتراكات الجاهزة من الإعدادات */
-    const seed = Object.assign({}, cfg().seedSubs || {});
-    try { write(SUBS_KEY, seed); } catch (e) {}
+    write(SUBS_KEY, seed);
     return seed;
   }
   function ownerName(ad) {
@@ -88,21 +345,13 @@ const KMStore = (function () {
     const t = subsMap()[nameKey(name)];
     return plans()[t] ? t : 'free';
   }
-  function setTier(name, tier) {
-    const m = Object.assign({}, subsMap());
-    const k = nameKey(name);
-    if (!k) return false;
-    if (!plans()[tier] || tier === 'free') delete m[k]; else m[k] = tier;
-    write(SUBS_KEY, m);
-    return true;
-  }
   function planOf(name) {
     const tier = tierOf(name);
     return Object.assign({ tier: tier }, plans()[tier] || { label: 'مجاني', maxAds: 1, maxPhotos: 2, badge: '' });
   }
   function adsByOwner(name) {
     const k = nameKey(name);
-    return myAds().filter(a => ownerName(a) === k);
+    return ads().filter(a => ownerName(a) === k);
   }
   function quota(name) {
     const plan = planOf(name);
@@ -125,7 +374,7 @@ const KMStore = (function () {
     const f = favs();
     const i = f.indexOf(id);
     if (i >= 0) f.splice(i, 1); else f.push(id);
-    try { write(FAV_KEY, f); } catch (e) {}
+    write(FAV_KEY, f);
     return i < 0;
   }
 
@@ -139,12 +388,93 @@ const KMStore = (function () {
   }
   function logout() { write(ADMIN_KEY, false); }
 
+  /* ---------- المفتاح السري (على جهاز الإدارة بس) ---------- */
+  function secret() { return read(SECRET_KEY, ''); }
+  function hasSecret() { return !!secret(); }
+  function setSecret(s) { write(SECRET_KEY, String(s == null ? '' : s).trim()); }
+  function clearSecret() { drop(SECRET_KEY); }
+
+  /* بيتأكد إن المفتاح صح من غير ما يخزنه */
+  function checkSecret(s) {
+    const v = String(s == null ? '' : s).trim();
+    if (!v) return Promise.resolve(false);
+    if (!online()) return Promise.resolve(true);
+    return rpc('km_admin_ok', { p_token: v }, 10000).then(r => r.ok && r.body === true);
+  }
+
+  /* ---------- عمليات الإدارة (بتمر عن السيرفر بالمفتاح السري) ---------- */
+  function adminList(status) {
+    if (!online()) return Promise.resolve(byStatus(status));
+    return rpc('km_admin_list', { p_token: secret(), p_status: status || null }, 15000).then(r => {
+      if (!r.ok) throw new Error('admin_list');
+      const rows = Array.isArray(r.body) ? r.body : [];
+      const out = rows.map(fromRow);
+      cacheAdminRows(out);
+      return out;
+    });
+  }
+
+  function adminCounts() {
+    if (!online()) return Promise.resolve(counts());
+    return rpc('km_admin_counts', { p_token: secret() }, 15000).then(r => {
+      const d = (r.ok && r.body && typeof r.body === 'object') ? r.body : {};
+      return { pending: +d.pending || 0, approved: +d.approved || 0, rejected: +d.rejected || 0, total: +d.total || 0 };
+    }).catch(() => ({ pending: 0, approved: 0, rejected: 0, total: 0 }));
+  }
+
+  function adminSellers() {
+    if (!online()) return Promise.resolve(sellersList());
+    return rpc('km_admin_sellers', { p_token: secret() }, 15000).then(r => {
+      const rows = Array.isArray(r.body) ? r.body : [];
+      return rows.map(x => ({ name: x.name || '', ads: +x.ads || 0, tier: plans()[x.tier] ? x.tier : 'free' }));
+    }).catch(() => []);
+  }
+
+  function adminSet(id, patch) {
+    const args = { p_token: secret(), p_id: String(id) };
+    if (patch && patch.status) args.p_status = patch.status;
+    if (patch && typeof patch.featured === 'boolean') args.p_featured = patch.featured;
+    return rpc('km_admin_set', args, 15000).then(r => r.ok && r.body === true).catch(() => false);
+  }
+
+  function adminRemove(id) {
+    return rpc('km_admin_delete', { p_token: secret(), p_id: String(id) }, 15000)
+      .then(r => r.ok && r.body === true).catch(() => false);
+  }
+
+  function setTier(name, tier) {
+    const k = nameKey(name);
+    if (!k) return Promise.resolve(false);
+    if (!plans()[tier] && tier !== 'free') return Promise.resolve(false);
+
+    /* تحديث محلي فوري */
+    const m = Object.assign({}, read(SUBS_KEY, {}));
+    if (tier === 'free') delete m[k]; else m[k] = tier;
+    write(SUBS_KEY, m);
+    if (remotePlans) { if (tier === 'free') delete remotePlans[k]; else remotePlans[k] = tier; }
+
+    if (!online()) return Promise.resolve(true);
+    return rpc('km_admin_set_plan', { p_token: secret(), p_name: k, p_tier: tier }, 15000)
+      .then(r => r.ok && r.body === true).catch(() => false);
+  }
+
   return {
     PENDING, APPROVED, REJECTED,
+    /* قراءة */
     ads, publicAds, myAds, byId, byStatus,
+    /* كتابة */
     add, setStatus, remove, counts,
+    /* اشتراكات */
     ownerName, tierOf, setTier, planOf, adsByOwner, quota, sellersList, myName, setMyName,
+    /* مفضلة */
     favs, isFav, toggleFav,
-    isAdmin, login, logout
+    /* جلسة الإدارة */
+    isAdmin, login, logout,
+    /* المفتاح السري */
+    hasSecret, setSecret, clearSecret, checkSecret,
+    /* لوحة الإدارة */
+    adminList, adminCounts, adminSellers, adminSet, adminRemove,
+    /* حالة الاتصال */
+    ready, mode: mode_
   };
 })();
