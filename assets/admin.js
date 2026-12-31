@@ -17,6 +17,7 @@ const pluralAds = (n) => n === 1 ? 'إعلان واحد' : n === 2 ? 'إعلان
   const panel = document.getElementById('panel');
   const list = document.getElementById('list');
   const subsBox = document.getElementById('subs');
+  const statsBox = document.getElementById('stats');
   const emptyEl = document.getElementById('aempty');
   const errEl = document.getElementById('err');
   const codeIn = document.getElementById('code');
@@ -28,6 +29,7 @@ const pluralAds = (n) => n === 1 ? 'إعلان واحد' : n === 2 ? 'إعلان
   let tab = KMStore.PENDING;
   let rows = [];
   let sellers = [];
+  let members = null;
   let counts = { pending: 0, approved: 0, rejected: 0, total: 0 };
   let busy = false;
 
@@ -53,14 +55,17 @@ const pluralAds = (n) => n === 1 ? 'إعلان واحد' : n === 2 ? 'إعلان
     if (busy) return;
     busy = true;
     const isSubs = tab === 'subs';
+    const isStats = tab === 'stats';
     Promise.all([
       KMStore.adminCounts(),
-      isSubs ? Promise.resolve(null) : KMStore.adminList(tab),
-      isSubs ? KMStore.adminSellers() : Promise.resolve(null)
+      (isSubs || isStats) ? KMStore.adminSellers() : Promise.resolve(null),
+      isStats ? KMStore.membersCount() : Promise.resolve(null),
+      (isSubs || isStats) ? Promise.resolve(null) : KMStore.adminList(tab)
     ]).then((res) => {
       counts = res[0] || counts;
-      if (!isSubs) rows = res[1] || [];
-      else sellers = res[2] || [];
+      if (isSubs || isStats) sellers = res[1] || [];
+      if (isStats) members = res[2];
+      if (!isSubs && !isStats) rows = res[3] || [];
       busy = false;
       render();
     }).catch(() => {
@@ -119,6 +124,33 @@ const pluralAds = (n) => n === 1 ? 'إعلان واحد' : n === 2 ? 'إعلان
     }).join('');
   }
 
+  function renderStats() {
+    const paid = sellers.filter(r => r.tier && r.tier !== 'free').length;
+    const cards = [
+      { k: 'الأعضاء', v: members == null ? '—' : num(members) },
+      { k: 'كل الإعلانات', v: num(counts.total) },
+      { k: 'موافق عليها', v: num(counts.approved) },
+      { k: 'بائعين مميزين', v: num(paid) }
+    ];
+    const rowsHTML = sellers.length
+      ? sellers.map(r => {
+          const label = (PLANS[r.tier] && PLANS[r.tier].label) || 'مجاني';
+          return `<div class="subrow">
+            <div class="subname"><b>${esc(r.name)}</b><span>${pluralAds(r.ads)} · ${esc(label)}</span></div>
+            <select data-statsub="${esc(r.name)}">
+              ${Object.keys(PLANS).map(k => `<option value="${k}" ${k === r.tier ? 'selected' : ''}>${esc(PLANS[k].label)}</option>`).join('')}
+            </select>
+          </div>`;
+        }).join('')
+      : '<div class="empty">مفيش بائعين لسه</div>';
+
+    statsBox.innerHTML = `<div class="statcards">
+        ${cards.map(c => `<div class="statcard"><b>${c.v}</b><span>${esc(c.k)}</span></div>`).join('')}
+      </div>
+      <div class="stat-head"><b>البائعين</b><span>${sellers.length} بائع</span></div>
+      <div class="sublist">${rowsHTML}</div>`;
+  }
+
   function render() {
     document.getElementById('c-pending').textContent = counts.pending;
     document.getElementById('c-approved').textContent = counts.approved;
@@ -126,10 +158,13 @@ const pluralAds = (n) => n === 1 ? 'إعلان واحد' : n === 2 ? 'إعلان
     document.querySelectorAll('#tabs button').forEach(b => b.classList.toggle('on', b.dataset.tab === tab));
 
     const isSubs = tab === 'subs';
+    const isStats = tab === 'stats';
     subsBox.style.display = isSubs ? 'block' : 'none';
-    list.style.display = isSubs ? 'none' : 'flex';
+    statsBox.style.display = isStats ? 'block' : 'none';
+    list.style.display = (isSubs || isStats) ? 'none' : 'flex';
 
     if (isSubs) { emptyEl.style.display = 'none'; renderSubs(); return; }
+    if (isStats) { emptyEl.style.display = 'none'; renderStats(); return; }
 
     list.innerHTML = rows.map(rowHTML).join('');
     emptyEl.style.display = rows.length ? 'none' : 'block';
@@ -169,7 +204,7 @@ const pluralAds = (n) => n === 1 ? 'إعلان واحد' : n === 2 ? 'إعلان
 
   document.querySelectorAll('#tabs button').forEach(b => b.addEventListener('click', () => {
     tab = b.dataset.tab;
-    rows = []; sellers = [];
+    rows = []; sellers = []; members = null;
     render();
     refresh();
   }));
@@ -203,6 +238,15 @@ const pluralAds = (n) => n === 1 ? 'إعلان واحد' : n === 2 ? 'إعلان
       if (!confirm('تحذف الإعلان ده نهائيًا؟')) return;
       KMStore.adminRemove(del.dataset.del).then(done => { toast(done ? 'الإعلان اتحذف' : 'مش اتحذف'); refresh(); });
     }
+  });
+
+  statsBox.addEventListener('change', (e) => {
+    const sel = e.target.closest('[data-statsub]');
+    if (!sel) return;
+    KMStore.setTier(sel.dataset.statsub, sel.value).then(ok => {
+      toast(ok ? 'اتغير اشتراك ' + sel.dataset.statsub : 'مش اتحفظ — اتأكد من المفتاح السري');
+      refresh();
+    });
   });
 
   subsBox.addEventListener('change', (e) => {
