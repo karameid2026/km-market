@@ -347,7 +347,7 @@ const KMStore = (function () {
   }
   function planOf(name) {
     const tier = tierOf(name);
-    return Object.assign({ tier: tier }, plans()[tier] || { label: 'مجاني', maxAds: 1, maxPhotos: 2, badge: '' });
+    return Object.assign({ tier: tier }, plans()[tier] || { label: 'مجاني', maxAds: 5, maxPhotos: 5, badge: '' });
   }
   function adsByOwner(name) {
     const k = nameKey(name);
@@ -430,6 +430,15 @@ const KMStore = (function () {
     }).catch(() => []);
   }
 
+  /* عدد الأعضاء — بيتقري من دالة km_members_count (مفيش قراءة مباشرة للجدول) */
+  function membersCount() {
+    if (!online()) return Promise.resolve(null);
+    return rpc('km_members_count', {}, 8000).then(r => {
+      const n = (r.ok && r.body !== null) ? Number(r.body) : NaN;
+      return isFinite(n) ? n : null;
+    }).catch(() => null);
+  }
+
   function adminSet(id, patch) {
     const args = { p_token: secret(), p_id: String(id) };
     if (patch && patch.status) args.p_status = patch.status;
@@ -473,7 +482,7 @@ const KMStore = (function () {
     /* المفتاح السري */
     hasSecret, setSecret, clearSecret, checkSecret,
     /* لوحة الإدارة */
-    adminList, adminCounts, adminSellers, adminSet, adminRemove,
+    adminList, adminCounts, adminSellers, adminSet, adminRemove, membersCount,
     /* حالة الاتصال */
     ready, mode: mode_
   };
