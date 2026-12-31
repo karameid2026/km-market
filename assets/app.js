@@ -529,7 +529,7 @@ function initAd() {
   const owner = KMStore.ownerName(ad);
   const s = ad.sellerName ? { name: ad.sellerName, since: '2026' } : sellerOf(ad.seller);
   const cond = condOf(ad);
-  document.title = ad.title + ' — كرم ميديا';
+  document.title = ad.title + ' — KM Online';
   const url = location.origin + location.pathname + '?id=' + ad.id;
   const shareText = 'شوف الإعلان ده على كرم ميديا: ' + ad.title + ' — ' + num(ad.price) + ' ج.م\n' + url;
   const wa = 'https://wa.me/' + WA_NUMBER + '?text=' + encodeURIComponent('السلام عليكم، شفت إعلانك على كرم ميديا: ' + ad.title + ' (' + num(ad.price) + ' ج.م)\n' + url);
@@ -847,7 +847,7 @@ function initSeller() {
   const cats = [];
   shown.forEach(a => { const c = catOf(a.cat); if (cats.indexOf(c.name) < 0) cats.push(c.name); });
 
-  document.title = name + ' — كرم ميديا';
+  document.title = name + ' — KM Online';
   const waText = encodeURIComponent('السلام عليكم، عايز أتواصل بخصوص إعلانات ' + name + ' على كرم ميديا');
 
   root.innerHTML = `
