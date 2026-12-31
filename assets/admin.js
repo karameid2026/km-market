@@ -12,15 +12,12 @@ const pluralAds = (n) => n === 1 ? 'إعلان واحد' : n === 2 ? 'إعلان
   };
   const PLANS = (window.KM_CONFIG && KM_CONFIG.plans) || {};
 
-  const gate = document.getElementById('gate');
   const keygate = document.getElementById('keygate');
   const panel = document.getElementById('panel');
   const list = document.getElementById('list');
   const subsBox = document.getElementById('subs');
   const statsBox = document.getElementById('stats');
   const emptyEl = document.getElementById('aempty');
-  const errEl = document.getElementById('err');
-  const codeIn = document.getElementById('code');
   const kerr = document.getElementById('kerr');
   const secretIn = document.getElementById('secret');
   const saveSecret = document.getElementById('save-secret');
@@ -41,13 +38,10 @@ const pluralAds = (n) => n === 1 ? 'إعلان واحد' : n === 2 ? 'إعلان
   }
 
   function show() {
-    const signed = KMStore.isAdmin();
     const keyed = KMStore.hasSecret();
-    gate.style.display = signed ? 'none' : 'block';
-    keygate.style.display = (signed && !keyed) ? 'block' : 'none';
-    panel.style.display = (signed && keyed) ? 'block' : 'none';
-    if (!signed) codeIn.value = '';
-    if (signed && keyed) refresh();
+    keygate.style.display = keyed ? 'none' : 'block';
+    panel.style.display = keyed ? 'block' : 'none';
+    if (keyed) refresh();
   }
 
   /* ---------- جلب البيانات من السيرفر ---------- */
@@ -172,13 +166,7 @@ const pluralAds = (n) => n === 1 ? 'إعلان واحد' : n === 2 ? 'إعلان
       : tab === KMStore.APPROVED ? 'مفيش إعلانات موافق عليها' : 'مفيش إعلانات مرفوضة';
   }
 
-  /* ---------- الدخول ---------- */
-  document.getElementById('enter').addEventListener('click', () => {
-    if (KMStore.login(codeIn.value)) { errEl.textContent = ''; show(); }
-    else errEl.textContent = 'الكود غلط، جرّب تاني.';
-  });
-  codeIn.addEventListener('keydown', (e) => { if (e.key === 'Enter') document.getElementById('enter').click(); });
-
+  /* ---------- الدخول (المفتاح السري بس) ---------- */
   saveSecret.addEventListener('click', () => {
     const v = secretIn.value.trim();
     if (!v) { kerr.textContent = 'الصق المفتاح السري الأول'; return; }
@@ -186,7 +174,7 @@ const pluralAds = (n) => n === 1 ? 'إعلان واحد' : n === 2 ? 'إعلان
     saveSecret.disabled = true;
     KMStore.checkSecret(v).then((ok) => {
       saveSecret.disabled = false;
-      if (!ok) { kerr.textContent = 'المفتاح مش صح، جرّب تاني.'; return; }
+      if (!ok) { kerr.textContent = 'المفتاح غلط'; return; }
       KMStore.setSecret(v);
       secretIn.value = '';
       toast('اتحفظ المفتاح على الجهاز ده');
