@@ -379,14 +379,8 @@ const KMStore = (function () {
   }
 
   /* ---------- جلسة الإدارة ---------- */
-  function adminCode() { return cfg().adminCode || '2468'; }
-  function isAdmin() { return read(ADMIN_KEY, false) === true; }
-  function login(code) {
-    if (String(code == null ? '' : code).trim() !== String(adminCode()).trim()) return false;
-    write(ADMIN_KEY, true);
-    return true;
-  }
-  function logout() { write(ADMIN_KEY, false); }
+  /* الدخول بقى بالمفتاح السري بس — الخروج بيمسح المفتاح من الجهاز */
+  function logout() { drop(SECRET_KEY); }
 
   /* ---------- المفتاح السري (على جهاز الإدارة بس) ---------- */
   function secret() { return read(SECRET_KEY, ''); }
@@ -478,7 +472,7 @@ const KMStore = (function () {
     /* مفضلة */
     favs, isFav, toggleFav,
     /* جلسة الإدارة */
-    isAdmin, login, logout,
+    logout,
     /* المفتاح السري */
     hasSecret, setSecret, clearSecret, checkSecret,
     /* لوحة الإدارة */
