@@ -1,4 +1,6 @@
-/* KM — صفحة الإدارة (مراجعة الإعلانات + الاشتراكات) */
+/* KM — صفحة الإدارة (مراجعة الإعلانات + الاشتراكات)
+   البيانات بتيجي من السيرفر (Supabase) بالمفتاح السري اللي
+   بيتخزن على الجهاز ده بس. */
 const pluralAds = (n) => n === 1 ? 'إعلان واحد' : n === 2 ? 'إعلانين' : (n >= 3 && n <= 10) ? n + ' إعلانات' : n + ' إعلان';
 
 (function () {
@@ -11,28 +13,61 @@ const pluralAds = (n) => n === 1 ? 'إعلان واحد' : n === 2 ? 'إعلان
   const PLANS = (window.KM_CONFIG && KM_CONFIG.plans) || {};
 
   const gate = document.getElementById('gate');
+  const keygate = document.getElementById('keygate');
   const panel = document.getElementById('panel');
   const list = document.getElementById('list');
   const subsBox = document.getElementById('subs');
   const emptyEl = document.getElementById('aempty');
   const errEl = document.getElementById('err');
   const codeIn = document.getElementById('code');
+  const kerr = document.getElementById('kerr');
+  const secretIn = document.getElementById('secret');
+  const saveSecret = document.getElementById('save-secret');
   const toastEl = document.getElementById('atoast');
 
   let tab = KMStore.PENDING;
+  let rows = [];
+  let sellers = [];
+  let counts = { pending: 0, approved: 0, rejected: 0, total: 0 };
+  let busy = false;
 
   function toast(msg) {
     toastEl.textContent = msg;
     toastEl.classList.add('show');
     clearTimeout(toastEl._h);
-    toastEl._h = setTimeout(() => toastEl.classList.remove('show'), 1800);
+    toastEl._h = setTimeout(() => toastEl.classList.remove('show'), 2200);
   }
 
   function show() {
-    const on = KMStore.isAdmin();
-    gate.style.display = on ? 'none' : 'block';
-    panel.style.display = on ? 'block' : 'none';
-    if (on) render(); else codeIn.value = '';
+    const signed = KMStore.isAdmin();
+    const keyed = KMStore.hasSecret();
+    gate.style.display = signed ? 'none' : 'block';
+    keygate.style.display = (signed && !keyed) ? 'block' : 'none';
+    panel.style.display = (signed && keyed) ? 'block' : 'none';
+    if (!signed) codeIn.value = '';
+    if (signed && keyed) refresh();
+  }
+
+  /* ---------- جلب البيانات من السيرفر ---------- */
+  function refresh() {
+    if (busy) return;
+    busy = true;
+    const isSubs = tab === 'subs';
+    Promise.all([
+      KMStore.adminCounts(),
+      isSubs ? Promise.resolve(null) : KMStore.adminList(tab),
+      isSubs ? KMStore.adminSellers() : Promise.resolve(null)
+    ]).then((res) => {
+      counts = res[0] || counts;
+      if (!isSubs) rows = res[1] || [];
+      else sellers = res[2] || [];
+      busy = false;
+      render();
+    }).catch(() => {
+      busy = false;
+      toast('مش عارف أجيب البيانات — اتأكد من النت');
+      render();
+    });
   }
 
   function planChip(name) {
@@ -57,6 +92,7 @@ const pluralAds = (n) => n === 1 ? 'إعلان واحد' : n === 2 ? 'إعلان
         <div class="aacts">
           ${st !== KMStore.APPROVED ? `<button class="ab ok" data-ok="${esc(a.id)}">موافقة</button>` : ''}
           ${st !== KMStore.REJECTED ? `<button class="ab no" data-no="${esc(a.id)}">رفض</button>` : ''}
+          <button class="ab" data-feat="${esc(a.id)}" title="${a.featured ? 'شيل التمييز' : 'خليه مميز'}" aria-label="${a.featured ? 'شيل التمييز' : 'خليه مميز'}">${a.featured ? '★' : '☆'}</button>
           <button class="ab del" data-del="${esc(a.id)}">حذف</button>
           <a class="ab view" href="ad.html?id=${encodeURIComponent(a.id)}" target="_blank" rel="noopener">عرض</a>
         </div>
@@ -65,12 +101,11 @@ const pluralAds = (n) => n === 1 ? 'إعلان واحد' : n === 2 ? 'إعلان
   }
 
   function renderSubs() {
-    const rows = KMStore.sellersList().sort((a, b) => b.ads - a.ads || a.name.localeCompare(b.name, 'ar'));
-    if (!rows.length) {
+    if (!sellers.length) {
       subsBox.innerHTML = '<div class="empty">مفيش مستخدمين لسه</div>';
       return;
     }
-    subsBox.innerHTML = rows.map(r => {
+    subsBox.innerHTML = sellers.map(r => {
       const p = KMStore.planOf(r.name);
       return `<div class="subrow">
         <div class="subname">
@@ -85,10 +120,9 @@ const pluralAds = (n) => n === 1 ? 'إعلان واحد' : n === 2 ? 'إعلان
   }
 
   function render() {
-    const c = KMStore.counts();
-    document.getElementById('c-pending').textContent = c.pending;
-    document.getElementById('c-approved').textContent = c.approved;
-    document.getElementById('c-rejected').textContent = c.rejected;
+    document.getElementById('c-pending').textContent = counts.pending;
+    document.getElementById('c-approved').textContent = counts.approved;
+    document.getElementById('c-rejected').textContent = counts.rejected;
     document.querySelectorAll('#tabs button').forEach(b => b.classList.toggle('on', b.dataset.tab === tab));
 
     const isSubs = tab === 'subs';
@@ -97,43 +131,89 @@ const pluralAds = (n) => n === 1 ? 'إعلان واحد' : n === 2 ? 'إعلان
 
     if (isSubs) { emptyEl.style.display = 'none'; renderSubs(); return; }
 
-    const rows = KMStore.byStatus(tab).sort((a, b) => String(b.date).localeCompare(String(a.date)));
     list.innerHTML = rows.map(rowHTML).join('');
     emptyEl.style.display = rows.length ? 'none' : 'block';
     emptyEl.textContent = tab === KMStore.PENDING ? 'مفيش إعلانات مستنية الموافقة'
       : tab === KMStore.APPROVED ? 'مفيش إعلانات موافق عليها' : 'مفيش إعلانات مرفوضة';
   }
 
+  /* ---------- الدخول ---------- */
   document.getElementById('enter').addEventListener('click', () => {
     if (KMStore.login(codeIn.value)) { errEl.textContent = ''; show(); }
     else errEl.textContent = 'الكود غلط، جرّب تاني.';
   });
   codeIn.addEventListener('keydown', (e) => { if (e.key === 'Enter') document.getElementById('enter').click(); });
+
+  saveSecret.addEventListener('click', () => {
+    const v = secretIn.value.trim();
+    if (!v) { kerr.textContent = 'الصق المفتاح السري الأول'; return; }
+    kerr.textContent = '';
+    saveSecret.disabled = true;
+    KMStore.checkSecret(v).then((ok) => {
+      saveSecret.disabled = false;
+      if (!ok) { kerr.textContent = 'المفتاح مش صح، جرّب تاني.'; return; }
+      KMStore.setSecret(v);
+      secretIn.value = '';
+      toast('اتحفظ المفتاح على الجهاز ده');
+      show();
+    });
+  });
+  secretIn.addEventListener('keydown', (e) => { if (e.key === 'Enter') saveSecret.click(); });
+
+  document.getElementById('change-secret').addEventListener('click', () => {
+    KMStore.clearSecret();
+    show();
+  });
+
   document.getElementById('logout').addEventListener('click', () => { KMStore.logout(); show(); toast('اتقفلت جلسة الإدارة'); });
 
-  document.querySelectorAll('#tabs button').forEach(b => b.addEventListener('click', () => { tab = b.dataset.tab; render(); }));
+  document.querySelectorAll('#tabs button').forEach(b => b.addEventListener('click', () => {
+    tab = b.dataset.tab;
+    rows = []; sellers = [];
+    render();
+    refresh();
+  }));
 
+  /* ---------- أزرار المراجعة ---------- */
   list.addEventListener('click', (e) => {
     const ok = e.target.closest('[data-ok]');
     const no = e.target.closest('[data-no]');
+    const feat = e.target.closest('[data-feat]');
     const del = e.target.closest('[data-del]');
-    if (ok) { KMStore.setStatus(ok.dataset.ok, KMStore.APPROVED); toast('الإعلان اتنشر'); render(); return; }
-    if (no) { KMStore.setStatus(no.dataset.no, KMStore.REJECTED); toast('الإعلان اترفض'); render(); return; }
+
+    if (ok) {
+      KMStore.adminSet(ok.dataset.ok, { status: KMStore.APPROVED })
+        .then(done => { toast(done ? 'الإعلان اتنشر' : 'مش اتحفظ'); refresh(); });
+      return;
+    }
+    if (no) {
+      KMStore.adminSet(no.dataset.no, { status: KMStore.REJECTED })
+        .then(done => { toast(done ? 'الإعلان اترفض' : 'مش اتحفظ'); refresh(); });
+      return;
+    }
+    if (feat) {
+      const id = feat.dataset.feat;
+      const cur = rows.find(a => a.id === id);
+      const next = !(cur && cur.featured);
+      KMStore.adminSet(id, { featured: next })
+        .then(done => { toast(done ? (next ? 'الإعلان بقى مميز' : 'اتشال التمييز') : 'مش اتحفظ'); refresh(); });
+      return;
+    }
     if (del) {
       if (!confirm('تحذف الإعلان ده نهائيًا؟')) return;
-      KMStore.remove(del.dataset.del);
-      toast('الإعلان اتحذف');
-      render();
+      KMStore.adminRemove(del.dataset.del).then(done => { toast(done ? 'الإعلان اتحذف' : 'مش اتحذف'); refresh(); });
     }
   });
 
   subsBox.addEventListener('change', (e) => {
     const sel = e.target.closest('[data-sub]');
     if (!sel) return;
-    KMStore.setTier(sel.dataset.sub, sel.value);
-    toast('اتغير اشتراك ' + sel.dataset.sub);
-    renderSubs();
+    KMStore.setTier(sel.dataset.sub, sel.value).then(ok => {
+      toast(ok ? 'اتغير اشتراك ' + sel.dataset.sub : 'مش اتحفظ — اتأكد من المفتاح السري');
+      refresh();
+    });
   });
 
-  show();
+  /* بنستنى البيانات الأول، وبعدين نظهر الشاشة المناسبة */
+  if (KMStore.ready) KMStore.ready(show); else show();
 })();
