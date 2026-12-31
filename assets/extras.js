@@ -173,7 +173,30 @@
     });
   }
 
-  function boot() { startClock(); startMembers(); }
+  /* ============================================================
+     3) شاشة الافتتاح — مرة واحدة في الجلسة، على الرئيسية بس
+     ============================================================ */
+  function startSplash() {
+    var KEY = 'km_splash_v1';
+    try {
+      if (window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    } catch (e) {}
+    try {
+      if (sessionStorage.getItem(KEY) === '1') return;
+      sessionStorage.setItem(KEY, '1');
+    } catch (e) {}
+
+    var d = document.createElement('div');
+    d.id = 'km-splash';
+    d.className = 'km-splash';
+    d.setAttribute('aria-hidden', 'true');
+    d.innerHTML = '<div class="km-splash-mark"><span class="km-splash-ring"></span><span class="km-splash-k">KM</span><span class="km-splash-online">online</span></div>';
+    document.body.appendChild(d);
+    setTimeout(function () { d.classList.add('out'); }, 1500);
+    setTimeout(function () { if (d.parentNode) d.parentNode.removeChild(d); }, 2000);
+  }
+
+  function boot() { startSplash(); startClock(); startMembers(); }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot);
   else boot();
 })();
