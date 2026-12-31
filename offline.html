@@ -1,0 +1,29 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>مفيش نت — KM Online</title>
+<meta name="theme-color" content="#0B2A5B">
+<link rel="manifest" href="manifest.json">
+<link rel="icon" href="img/logo.jpg">
+<link rel="apple-touch-icon" href="img/icon-180.png">
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800;900&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/style.css?v=19">
+</head>
+<body>
+<div class="off-wrap">
+  <img class="off-logo" src="img/logo.jpg" alt="كرم ميديا">
+  <span class="off-mark" dir="ltr"><span>KM</span><small>online</small></span>
+  <h1>مفيش نت دلوقتي</h1>
+  <p>الصفحة اللي بتدوّر عليها محتاجة اتصال. أول ما النت يرجع كل حاجة هتشتغل زي ما هي.</p>
+  <button class="off-btn" type="button" onclick="location.reload()">حاول تاني</button>
+  <a class="off-link" href="index.html">الرجوع للرئيسية</a>
+</div>
+<script>
+  if ('serviceWorker' in navigator) {
+    window.addEventListener('load', function () { navigator.serviceWorker.register('sw.js', { scope: './' }).catch(function () {}); });
+  }
+</script>
+</body>
+</html>
