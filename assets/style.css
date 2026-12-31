@@ -479,3 +479,37 @@ button{font-family:inherit}
 }
 .tag.star{background:linear-gradient(135deg,var(--orange),var(--orange-2));color:#fff}
 .tag.star svg{width:12px;height:12px;fill:#fff;stroke:none}
+
+/* ---------- شريط الهيرو: عدّاد الأعضاء + ساعة مصر ---------- */
+.hero-strip{display:flex;flex-wrap:wrap;align-items:stretch;gap:9px;margin-top:14px;position:relative;z-index:1}
+
+.km-mem{display:flex;align-items:center;gap:9px;flex:1 1 232px;min-width:0;background:rgba(255,255,255,.10);border:1px solid rgba(255,255,255,.17);border-radius:14px;padding:7px 10px 7px 12px;backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);transition:background .25s,border-color .25s}
+.km-mem-ic{display:flex;flex:0 0 auto;filter:drop-shadow(0 1px 2px rgba(0,0,0,.3))}
+.km-mem-ic svg{width:19px;height:19px;stroke:#FFD873;fill:none;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+.km-mem-txt{display:flex;flex-direction:column;gap:1px;min-width:0;line-height:1.2}
+.km-mem-txt b{font-size:12.5px;font-weight:800;color:#fff;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.km-mem-n{font-size:11.5px;font-weight:700;color:#FFD873;white-space:nowrap}
+.km-mem-msg{font-size:10.5px;font-weight:700;color:#FFC9A8;white-space:nowrap}
+.km-mem-btn{margin-inline-start:auto;flex:0 0 auto;border:0;cursor:pointer;font-family:inherit;font-weight:800;font-size:12.5px;padding:8px 15px;border-radius:10px;color:#4A2E00;background:linear-gradient(180deg,#FFE07A 0%,#F6C33A 45%,#E8A912 100%);box-shadow:0 3px 10px rgba(232,169,18,.35),inset 0 1px 0 rgba(255,255,255,.6);white-space:nowrap;transition:transform .12s,box-shadow .12s}
+.km-mem-btn:hover{box-shadow:0 4px 14px rgba(232,169,18,.45),inset 0 1px 0 rgba(255,255,255,.6)}
+.km-mem-btn:active{transform:translateY(1px)}
+.km-mem-btn[disabled]{opacity:.75;cursor:default}
+.km-mem.on{background:rgba(37,211,102,.15);border-color:rgba(37,211,102,.42)}
+.km-mem.on .km-mem-txt b{color:#BFF3D2}
+
+.km-clock{display:flex;align-items:center;gap:7px;flex:0 0 auto;background:rgba(3,18,42,.55);border:1px solid rgba(255,216,115,.34);border-radius:14px;padding:7px 12px;color:#FFE9A8;box-shadow:inset 0 1px 0 rgba(255,255,255,.06)}
+.kc-ic{display:flex;flex:0 0 auto}
+.kc-ic svg{width:15px;height:15px;stroke:#FFD873;fill:none;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
+.kc-time{display:inline-flex;align-items:baseline;gap:4px;font-size:15px;font-weight:800;letter-spacing:.4px;color:#FFE9A8;font-variant-numeric:tabular-nums;text-shadow:0 1px 2px rgba(0,0,0,.4)}
+.kc-sec{font-size:10.5px;font-weight:700;color:#FFE9A8;opacity:.8;background:rgba(255,216,115,.15);border-radius:6px;padding:1px 4px;letter-spacing:.5px}
+.kc-lbl{font-size:10.5px;font-weight:700;color:#BFD0E6;letter-spacing:.2px;white-space:nowrap}
+
+@media (min-width:760px){
+  .hero-strip{margin-top:16px;gap:11px}
+  .km-mem{flex:0 1 280px;padding:8px 12px 8px 14px}
+  .km-mem-txt b{font-size:13px}
+  .km-mem-n{font-size:12px}
+  .km-clock{padding:8px 14px}
+  .kc-time{font-size:17px}
+  .kc-lbl{font-size:11px}
+}
