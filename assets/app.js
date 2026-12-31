@@ -30,6 +30,8 @@ const I = (n) => ICONS[n] || '';
 /* ---------- أدوات ---------- */
 const esc = (s) => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const num = (n) => Number(n || 0).toLocaleString('en-US');
+const AR_D = '٠١٢٣٤٥٦٧٨٩';
+const arNum = (v) => String(v).replace(/[0-9]/g, d => AR_D[+d]);
 const money = (n) => num(n) + ' <span>ج.م</span>';
 const catOf = (id) => CATEGORIES.find(c => c.id === id) || { id, name: id, icon: 'grid', enabled: false };
 const sellerOf = (k) => SELLERS[k] || { name: 'بائع', since: '2026' };
@@ -700,14 +702,19 @@ function initAdd() {
   const nameIn = document.getElementById('f-name');
   const planLine = document.getElementById('plan-line');
   const phLimit = document.getElementById('ph-limit');
+  const phHint = document.getElementById('ph-hint');
   let photos = [];
 
   nameIn.value = KMStore.myName() || '';
   function currentName() { return (nameIn.value || '').trim() || KMStore.myName() || 'مستخدم كرم ميديا'; }
   function refreshPlan() {
     const q = KMStore.quota(currentName());
-    if (planLine) planLine.innerHTML = 'خطتك الحالية: <b>' + esc(q.plan.label) + '</b> · استخدمت ' + q.used + ' من ' + (q.plan.maxAds > 900 ? '∞' : q.plan.maxAds) + ' إعلان · لحد ' + q.plan.maxPhotos + ' صورة';
-    if (phLimit) phLimit.textContent = 'لحد ' + q.plan.maxPhotos + ' صورة';
+    const maxAds = q.plan.maxAds > 900 ? '∞' : arNum(q.plan.maxAds);
+    const freeLine = (q.plan.tier === 'free') ? ' — ' + arNum(q.plan.maxAds) + ' إعلانات مجانًا' : '';
+    if (planLine) planLine.innerHTML = 'خطتك الحالية: <b>' + esc(q.plan.label) + '</b>' + freeLine +
+      ' · استخدمت ' + arNum(q.used) + ' من ' + maxAds + ' إعلان · لحد ' + arNum(q.plan.maxPhotos) + ' صورة';
+    if (phLimit) phLimit.textContent = 'تقدر تضيف لحد ' + arNum(q.plan.maxPhotos) + ' صور · JPG أو PNG';
+    if (phHint) phHint.textContent = 'أول صورة هي اللي تظهر في كارت الإعلان. تقدر تضيف لحد ' + arNum(q.plan.maxPhotos) + ' صور، وكل صورة بتتضغط أوتوماتيك عشان الإعلان يفضل خفيف.';
     return q;
   }
   nameIn.addEventListener('input', refreshPlan);
@@ -732,7 +739,8 @@ function initAdd() {
     const files = Array.from(fileIn.files || []).slice(0, room);
     for (const f of files) {
       if (!f.type.startsWith('image/')) continue;
-      photos.push(await shrink(f));
+      const out = await shrink(f);
+      if (out) photos.push(out);
     }
     renderPreviews(); fileIn.value = '';
   });
@@ -742,20 +750,44 @@ function initAdd() {
     previews.querySelectorAll('button').forEach(b => b.addEventListener('click', () => { photos.splice(+b.dataset.i, 1); renderPreviews(); }));
   }
 
+  /* ضغط الصور: أقصى بُعد 1280 بكسل، وحجم أقصى ~250 كيلو للصورة */
   function shrink(file) {
     return new Promise(res => {
       const r = new FileReader();
       r.onload = () => {
         const img = new Image();
         img.onload = () => {
-          const max = 900, sc = Math.min(1, max / Math.max(img.width, img.height));
-          const cv = document.createElement('canvas');
-          cv.width = Math.round(img.width * sc); cv.height = Math.round(img.height * sc);
-          cv.getContext('2d').drawImage(img, 0, 0, cv.width, cv.height);
-          res(cv.toDataURL('image/jpeg', 0.72));
+          const MAX = 1280, CAP = 250 * 1024;
+          const sc = Math.min(1, MAX / Math.max(img.width, img.height));
+          let cv = document.createElement('canvas');
+          cv.width = Math.max(1, Math.round(img.width * sc));
+          cv.height = Math.max(1, Math.round(img.height * sc));
+          let cx = cv.getContext('2d');
+          cx.fillStyle = '#fff'; cx.fillRect(0, 0, cv.width, cv.height);
+          cx.drawImage(img, 0, 0, cv.width, cv.height);
+
+          const size = (d) => Math.round(d.length * 0.75);
+          let q = 0.82, out = cv.toDataURL('image/jpeg', q), guard = 0;
+          while (size(out) > CAP && guard++ < 14) {
+            if (q > 0.45) { q = Math.round((q - 0.08) * 100) / 100; }
+            else {
+              const nw = Math.round(cv.width * 0.82), nh = Math.round(cv.height * 0.82);
+              if (nw < 420 || nh < 420) break;
+              const c2 = document.createElement('canvas');
+              c2.width = nw; c2.height = nh;
+              const x2 = c2.getContext('2d');
+              x2.fillStyle = '#fff'; x2.fillRect(0, 0, nw, nh);
+              x2.drawImage(cv, 0, 0, nw, nh);
+              cv = c2; q = 0.72;
+            }
+            out = cv.toDataURL('image/jpeg', q);
+          }
+          res(out);
         };
+        img.onerror = () => res('');
         img.src = r.result;
       };
+      r.onerror = () => res('');
       r.readAsDataURL(file);
     });
   }
@@ -778,7 +810,7 @@ function initAdd() {
     const q = KMStore.quota(nm);
     if (!q.ok) {
       return toast(q.plan.tier === 'free'
-        ? 'وصلت لحد الإعلانات المجانية. للترقية تواصل مع الإدارة'
+        ? 'وصلت لحد الإعلانات المجانية (' + arNum(q.plan.maxAds) + ' إعلانات). للترقية تواصل مع الإدارة'
         : 'وصلت لحد إعلانات خطتك (' + q.plan.maxAds + '). للترقية تواصل مع الإدارة');
     }
     KMStore.setMyName(nm);
