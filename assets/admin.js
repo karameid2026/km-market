@@ -40,10 +40,11 @@ const pluralAds = (n) => n === 1 ? 'إعلان واحد' : n === 2 ? 'إعلان
   }
 
   /* الشاشة بتتفرع: مفيش مفتاح محفوظ → زرار واتساب بس. مفتاح محفوظ وصح → اللوحة. */
+  let wantKey = false;
   function visitorView(badKey) {
-    visitor.style.display = 'block';
+    visitor.style.display = wantKey ? 'none' : 'block';
     panel.style.display = 'none';
-    keygate.style.display = badKey ? 'block' : 'none';
+    keygate.style.display = (badKey || wantKey) ? 'block' : 'none';
     if (badKey && kerr) kerr.textContent = 'المفتاح المحفوظ مش شغال — اكتبه تاني';
   }
   function adminView() {
@@ -65,6 +66,7 @@ const pluralAds = (n) => n === 1 ? 'إعلان واحد' : n === 2 ? 'إعلان
   /* دخول الإدارة من غير ما الفورم يبان للزوار:
      ٥ دوسات سريعة على عنوان «لوحة الإدارة»، أو admin.html?key=1 */
   function openKeyForm() {
+    wantKey = true;
     visitor.style.display = 'none';
     keygate.style.display = 'block';
     if (secretIn) secretIn.focus();
