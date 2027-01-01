@@ -195,9 +195,24 @@
     d.setAttribute('aria-hidden', 'true');
     d.innerHTML = '<div class="km-splash-mark"><span class="km-splash-ring"></span><span class="km-splash-k">KM</span><span class="km-splash-online">online</span></div>';
     document.body.appendChild(d);
-    setTimeout(function () { d.classList.add('out'); }, 1500);
-    setTimeout(function () { if (d.parentNode) d.parentNode.removeChild(d); }, 2000);
+    var done = false;
+    function kill() {
+      if (done) return; done = true;
+      d.classList.add('out');
+      setTimeout(function () { if (d.parentNode) d.parentNode.removeChild(d); }, 450);
+    }
+    setTimeout(kill, 3500);                                  /* ٣.٥ ثانية وبعدها الرئيسية */
+    d.addEventListener('click', kill);
+    d.addEventListener('touchstart', kill, { passive: true });
   }
+
+  /* زر الرجوع في الهيدر: خطوة واحدة لورا، ولو مفيش تاريخ يرجع للرئيسية */
+  window.kmBack = function () {
+    try {
+      if (window.history.length > 1) { window.history.back(); return; }
+    } catch (e) {}
+    location.href = 'index.html';
+  };
 
   function boot() { startSplash(); startClock(); startMembers(); }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot);
