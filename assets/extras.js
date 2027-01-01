@@ -75,6 +75,7 @@
     function paint() {
       var p = parts();
       timeEl.innerHTML = '<span class="kc-hm">' + ar(p.h + ':' + p.m) + '</span>' +
+                         '<span class="kc-sep">:</span>' +
                          '<span class="kc-sec">' + ar(p.s) + '</span>';
     }
 
