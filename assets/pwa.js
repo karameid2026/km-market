@@ -31,11 +31,12 @@
 
   function showInstall() {
     if (standalone || dismissed() || document.getElementById('km-install')) return;
-    var b = document.createElement('button');
+    var b = document.createElement('div');
     b.id = 'km-install';
-    b.type = 'button';
     b.className = 'km-install';
-    b.innerHTML = ICON + '<span>ثبّت التطبيق</span><i class="km-inst-x" role="button" aria-label="قفل">×</i>';
+    b.setAttribute('role', 'button');
+    b.setAttribute('tabindex', '0');
+    b.innerHTML = ICON + '<span>ثبّت التطبيق</span><button type="button" class="km-inst-x" aria-label="قفل">×</button>';
     b.addEventListener('click', function (ev) {
       if (ev.target && ev.target.classList && ev.target.classList.contains('km-inst-x')) {
         ev.stopPropagation(); dismiss(); return;
