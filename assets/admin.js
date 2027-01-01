@@ -5,7 +5,7 @@ const pluralAds = (n) => n === 1 ? 'إعلان واحد' : n === 2 ? 'إعلان
 
 (function () {
   const esc = (s) => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
-  const num = (n) => Number(n || 0).toLocaleString('en-US');
+  const num = (n) => Number(n || 0).toLocaleString('ar-EG');
   const fullDate = (iso) => {
     const d = new Date(iso + 'T12:00:00');
     return isNaN(d) ? '' : d.toLocaleDateString('ar-EG', { day: 'numeric', month: 'long', year: 'numeric' });
@@ -123,14 +123,15 @@ const pluralAds = (n) => n === 1 ? 'إعلان واحد' : n === 2 ? 'إعلان
   function editHTML(e) {
     const orig = KMStore.byId(e.ad_id);
     const payload = e.payload || {};
+    const isDel = payload.action === 'delete';
     return `<article class="arow erow">
       <div class="ehead">
-        <span class="st st-pending">طلب تعديل</span>
+        <span class="st st-pending">${isDel ? 'طلب حذف' : 'طلب تعديل'}</span>
         <b>${esc(orig ? orig.title : e.ad_id)}</b>
       </div>
-      <div class="diff">${diffHTML(payload, orig)}</div>
+      <div class="diff">${isDel ? '<div class="drow"><span class="dl">الحذف</span><div class="dnew">صاحب الإعلان طالب إن الإعلان يتشال من الموقع</div></div>' : diffHTML(payload, orig)}</div>
       <div class="aacts">
-        <button class="ab ok" data-eok="${esc(e.id)}">موافقة ونشر</button>
+        <button class="ab ok" data-eok="${esc(e.id)}">${isDel ? 'موافقة والحذف' : 'موافقة ونشر'}</button>
         <button class="ab no" data-eno="${esc(e.id)}">رفض</button>
         <a class="ab view" href="ad.html?id=${encodeURIComponent(e.ad_id)}" target="_blank" rel="noopener">عرض الإعلان</a>
       </div>
@@ -271,11 +272,20 @@ const pluralAds = (n) => n === 1 ? 'إعلان واحد' : n === 2 ? 'إعلان
     if (eok || eno) {
       const id = (eok || eno).dataset[eok ? 'eok' : 'eno'];
       const approve = !!eok;
+      const isDel = id.indexOf('del:') === 0;
       (eok || eno).disabled = true;
-      KMStore.decideEdit(id, approve).then(done => {
-        toast(done ? (approve ? 'التعديل اتوافق عليه واتنشر' : 'طلب التعديل اترفض') : 'مش اتحفظ — اتأكد من النت');
+      const finish = (done) => {
+        toast(done ? (approve ? (isDel ? 'الإعلان اتحذف' : 'التعديل اتوافق عليه واتنشر') : 'الطلب اترفض') : 'مش اتحفظ — اتأكد من النت');
         refresh();
-      });
+      };
+      if (approve && isDel) {
+        KMStore.adminRemove(id.slice(4)).then(removed => {
+          if (!removed) return finish(false);
+          KMStore.decideEdit(id, true).then(finish);
+        });
+      } else {
+        KMStore.decideEdit(id, approve).then(finish);
+      }
       return;
     }
 
