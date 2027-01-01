@@ -50,7 +50,7 @@ const esc = (s) => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({'&':'&a
 const num = (n) => Number(n || 0).toLocaleString('ar-EG');
 const AR_D = '٠١٢٣٤٥٦٧٨٩';
 const arNum = (v) => String(v).replace(/[0-9]/g, d => AR_D[+d]);
-const money = (n) => num(n) + ' <span>ج.م</span>';
+const money = (n) => { const v = Number(n || 0); return v > 0 ? num(v) + ' <span>ج.م</span>' : '<span class="p-ask">السعر عند التواصل</span>'; };
 /* صورة بديلة بحتة (KM) لأي إعلان من غير صورة — مش اللوجو القديم */
 const PH = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent("<svg xmlns='http://www.w3.org/2000/svg' width='240' height='240'><rect width='240' height='240' fill='#0B2A5B'/><text x='120' y='150' font-family='Cairo,Arial,sans-serif' font-size='76' font-weight='900' fill='#F0B429' text-anchor='middle'>KM</text></svg>");
 const imgOf = (a, i) => { const arr = (a && a.imgs) || []; const v = arr[i || 0]; return (typeof v === 'string' && v) ? v : PH; };
@@ -675,6 +675,7 @@ function initListings() {
   resetBtn.addEventListener('click', resetAll);
 
   const fToggle = document.getElementById('f-toggle');
+  const wantCities = p.get('cities') === '1';
   const fPanel = document.getElementById('f-panel');
   const fCount = document.getElementById('f-count');
   function activeFilters() {
@@ -693,6 +694,17 @@ function initListings() {
     if (fToggle) fToggle.setAttribute('aria-expanded', open ? 'true' : 'false');
   }
   if (fToggle) fToggle.addEventListener('click', () => setPanel(!fPanel.classList.contains('open')));
+  /* «المحافظات» من الفوتر: نفتح الفلاتر على المحافظة */
+  if (wantCities) {
+    setPanel(true);
+    setTimeout(() => {
+      if (citySel) {
+        citySel.focus();
+        const top = citySel.getBoundingClientRect().top + window.scrollY - 120;
+        window.scrollTo(0, Math.max(0, top));
+      }
+    }, 350);
+  }
 
   function resetAll() {
     state.city = ''; state.area = ''; state.cond = ''; state.min = ''; state.max = '';
@@ -827,7 +839,10 @@ function initAd() {
       <div id="edit-slot"></div>
       <div class="d-head">
         <div class="d-price">${money(ad.price)}${off ? `<s class="price-was">${money(off.was)}</s>` : ''}</div>
-        <span class="fav big ${isFav(ad.id) ? 'on' : ''}" role="button" tabindex="0" data-fav="${esc(ad.id)}" aria-label="حفظ في المفضلة">${isFav(ad.id) ? I('heartFill') : I('heart')}</span>
+        <div class="d-acts">
+          <span class="fav big ${isFav(ad.id) ? 'on' : ''}" role="button" tabindex="0" data-fav="${esc(ad.id)}" aria-label="حفظ في المفضلة">${isFav(ad.id) ? I('heartFill') : I('heart')}</span>
+          <button class="d-share" type="button" id="share-btn" aria-label="مشاركة الإعلان">${I('share')}</button>
+        </div>
       </div>
       <h1 class="d-title">${esc(ad.title)}</h1>
       ${ad.demo ? '<div class="demo-note">إعلان تجريبي — للعرض فقط، مش إعلان حقيقي ومش من بائع حقيقي</div>' : ''}
@@ -860,7 +875,7 @@ function initAd() {
       <div class="cta-row share-row">
         <a class="btn btn-ghost" href="${waShare}" target="_blank" rel="noopener">${I('wa')}شارك على واتساب</a>
         <button class="btn btn-ghost" type="button" id="copy-btn">${I('copy')}نسخ اللينك</button>
-        <button class="btn btn-ghost" type="button" id="share-btn" hidden>${I('share')}مشاركة…</button>
+        <button class="btn btn-ghost" type="button" id="share-btn-2">${I('share')}مشاركة…</button>
       </div>
       <div class="cta-row">
         <a class="btn btn-ghost" href="listings.html?cat=${encodeURIComponent(ad.cat)}">${I('grid')}نفس القسم</a>
@@ -952,6 +967,16 @@ function initAd() {
     paint();
   })();
 
+  /* ---------- شريط ثابت تحت: اتصال + واتساب ---------- */
+  if (adTel) {
+    document.body.classList.add('has-ad-sticky');
+    const bar = document.createElement('div');
+    bar.className = 'ad-sticky';
+    bar.innerHTML = `<a class="as-btn as-wa" href="${wa}" target="_blank" rel="noopener">${I('wa')}واتساب</a>
+      <a class="as-btn as-call" href="tel:+${adTel}">${I('call')}اتصال</a>`;
+    document.body.appendChild(bar);
+  }
+
   /* ---------- المشاركة ---------- */
   const copyBtn = document.getElementById('copy-btn');
   if (copyBtn) copyBtn.addEventListener('click', async () => {
@@ -967,12 +992,16 @@ function initAd() {
     }
   });
   const shareBtn = document.getElementById('share-btn');
-  if (shareBtn && navigator.share) {
-    shareBtn.hidden = false;
-    shareBtn.addEventListener('click', async () => {
-      try { await navigator.share({ title: ad.title, text: ad.title, url: url }); } catch (e) {}
-    });
+  const shareBtn2 = document.getElementById('share-btn-2');
+  async function doShare() {
+    if (navigator.share) {
+      try { await navigator.share({ title: ad.title, text: ad.title, url: url }); return; } catch (e) { return; }
+    }
+    try { await navigator.clipboard.writeText(url); toast('اتنسخ لينك الإعلان'); }
+    catch (e) { toast('لينك الإعلان: ' + url); }
   }
+  if (shareBtn) shareBtn.addEventListener('click', doShare);
+  if (shareBtn2) shareBtn2.addEventListener('click', doShare);
 
   /* ---------- إعلانات مشابهة ---------- */
   const more = similarAds(ad, 6);
@@ -1053,9 +1082,11 @@ function initAdd() {
   const offerBox = document.getElementById('offer-fields');
   const oldPriceIn = document.getElementById('f-oldprice');
   const offerEndIn = document.getElementById('f-offerend');
+  const priceLbl = document.getElementById('f-price-lbl');
   function syncOffer() {
     const on = !!(offerChk && offerChk.checked);
     if (offerBox) offerBox.hidden = !on;
+    if (priceLbl) priceLbl.innerHTML = on ? 'سعر العرض (بعد الخصم) <i>*</i>' : 'السعر (ج.م) <i>*</i>';
     if (on && offerEndIn && !offerEndIn.value) {
       const d = new Date();
       d.setDate(d.getDate() + 7);
