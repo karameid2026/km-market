@@ -122,7 +122,7 @@ const pluralAds = (n) => n === 1 ? 'إعلان واحد' : n === 2 ? 'إعلان
       isStats ? KMStore.membersCount() : Promise.resolve(null),
       (isSubs || isStats || tab === 'members' || tab === 'edits' || tab === 'dels') ? Promise.resolve(null) : KMStore.adminList(tab),
       KMStore.adminEdits(),
-      tab === 'members' ? KMStore.adminMembers() : Promise.resolve(null),
+      KMStore.adminMembers(),   /* دايمًا — عشان عدّاد «الأعضاء» يبان صح من غير ما تفتح التاب */
       tab === 'activity' ? KMStore.adminActivity(200) : Promise.resolve(null)
     ]).then((res) => {
       counts = res[0] || counts;
@@ -130,7 +130,7 @@ const pluralAds = (n) => n === 1 ? 'إعلان واحد' : n === 2 ? 'إعلان
       if (isStats) members = res[2];
       if (!isSubs && !isStats && tab !== 'members') rows = res[3] || [];
       edits = res[4] || [];
-      if (tab === 'members') members = res[5] || [];
+      members = res[5] || members || [];
       if (tab === 'activity') actRows = res[6] || [];
       editRows = edits.filter(e => ((e.payload || {}).action || '') !== 'delete');
       delRows  = edits.filter(e => ((e.payload || {}).action || '') === 'delete');
