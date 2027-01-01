@@ -287,9 +287,9 @@ button{font-family:inherit}
 .gate p{font-size:12.5px;color:var(--muted);margin:0 0 14px}
 .gate input{width:100%;border:1px solid var(--line);border-radius:12px;padding:12px;font-family:inherit;font-size:18px;font-weight:800;text-align:center;letter-spacing:7px;margin-bottom:10px;color:var(--navy)}
 .gate .err{color:#B3261E;font-size:12.5px;font-weight:700;min-height:16px;margin-top:8px}
-.tabs3{display:flex;align-items:center;flex-wrap:nowrap;gap:6px;overflow-x:auto;scrollbar-width:none;-ms-overflow-style:none;background:#fff;border:1px solid var(--line);border-radius:14px;padding:6px;margin:4px 0 10px}
+.tabs3{display:flex;align-items:center;flex-wrap:wrap;gap:6px;overflow:visible;scrollbar-width:none;-ms-overflow-style:none;background:#fff;border:1px solid var(--line);border-radius:14px;padding:6px;margin:4px 0 10px}
 .tabs3::-webkit-scrollbar{display:none}
-.tabs3 button{flex:0 0 auto;display:inline-flex;align-items:center;gap:5px;white-space:nowrap;font-family:inherit;font-size:12px;font-weight:800;color:var(--muted);background:none;border:0;border-radius:10px;padding:9px 11px;cursor:pointer;line-height:1.2}
+.tabs3 button{flex:0 1 auto;display:inline-flex;align-items:center;gap:4px;white-space:nowrap;font-family:inherit;font-size:11.5px;font-weight:800;color:var(--muted);background:none;border:0;border-radius:10px;padding:9px 11px;cursor:pointer;line-height:1.2}
 .tabs3 button b{display:inline-grid;place-items:center;min-width:18px;height:18px;background:#EEF1F6;border-radius:6px;font-size:10.5px;font-weight:800;padding:0 4px;margin:0;line-height:1}
 .tabs3 button.on{background:var(--navy);color:#fff}
 .tabs3 button.on b{background:rgba(255,255,255,.24);color:#fff}
@@ -930,7 +930,7 @@ body.has-ad-sticky{padding-bottom:152px}
 .lk-myads{display:inline-block;margin-top:12px;font-size:12px;font-weight:800;color:var(--navy);opacity:.8}
 
 /* ---------- الإدارة: شريط فرعي + قايمة الأعضاء ---------- */
-.subtabs{display:flex;align-items:center;gap:6px;overflow-x:auto;scrollbar-width:none;margin:-6px 0 12px;padding:0 2px}
+.subtabs{display:flex;align-items:center;flex-wrap:wrap;gap:6px;overflow:visible;scrollbar-width:none;margin:-6px 0 12px;padding:0 2px}
 .subtabs::-webkit-scrollbar{display:none}
 .subtabs button{flex:0 0 auto;display:inline-flex;align-items:center;gap:4px;white-space:nowrap;font-family:inherit;font-size:11.5px;font-weight:800;color:var(--navy);background:#fff;border:1px solid var(--line);border-radius:20px;padding:7px 11px;cursor:pointer}
 .subtabs button b{display:inline-grid;place-items:center;min-width:16px;height:16px;background:#EEF1F6;border-radius:5px;font-size:10px;padding:0 3px}
@@ -957,10 +957,13 @@ body.has-ad-sticky{padding-bottom:152px}
 .rq-top{display:flex;align-items:center;gap:8px;margin-bottom:7px}
 .rq-badge{background:#E8F3FF;color:#0B63C5;border:1px solid #C4E0FB;font-size:11.5px;font-weight:900;border-radius:20px;padding:4px 11px;letter-spacing:0}
 .rq-cat{font-size:11px;font-weight:700;color:#7A879B}
+.req-card{overflow:visible}
 .rq-title{margin:0;font-size:15.5px;font-weight:800;color:var(--navy);line-height:1.5}
 .rq-desc{margin:6px 0 0;font-size:12px;font-weight:600;color:#5A6B85;line-height:1.7}
-.rq-meta{display:flex;flex-wrap:wrap;gap:8px;margin-top:9px;font-size:11px;font-weight:700;color:#7A879B;overflow:visible}
-.rq-budget{color:#0B63C5;white-space:nowrap;flex:0 0 auto;max-width:none;overflow:visible;text-overflow:clip}
+.rq-meta{display:flex;flex-wrap:wrap;gap:8px;margin-top:9px;font-size:11px;font-weight:700;color:#7A879B;overflow:visible;white-space:normal}
+.rq-meta span{overflow:visible;text-overflow:clip;white-space:normal;max-width:none;min-width:0}
+.rq-budget{color:#0B63C5;white-space:normal;flex:0 1 auto;max-width:none;overflow:visible;text-overflow:clip}
+.rq-budget .num{font-size:13.5px;font-weight:800;color:#0B63C5;letter-spacing:.2px;direction:ltr;unicode-bidi:isolate}
 .rq-acts{display:flex;gap:9px;margin-top:11px}
 .rq-btn{flex:1;display:flex;align-items:center;justify-content:center;font-family:inherit;font-size:13px;font-weight:800;border-radius:12px;padding:11px 8px;text-decoration:none}
 .rq-wa{background:#25D366;color:#fff}

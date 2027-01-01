@@ -49,6 +49,12 @@
   }
   const AR = '٠١٢٣٤٥٦٧٨٩';
   function arNum(v) { return String(v).replace(/[0-9]/g, d => AR[+d]); }
+  /* الميزانية بأرقام لاتينية بفواصل: الصفر العربي (٠) في خط Cairo بيطلع نقطة،
+     فـ«٤٠٠٠» بتتقري «٤...». الأرقام اللاتينية هنا بتشيل اللبس خالص. */
+  function money(v) {
+    const n = Number(v || 0);
+    try { return n.toLocaleString('en-US'); } catch (e) { return String(n); }
+  }
   function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c])); }
 
   /* ---------- قراءة ---------- */
@@ -156,13 +162,13 @@
     return `<article class="req-card" data-id="${esc(r.id)}">
       <div class="rq-top">
         <span class="rq-badge">مطلوب</span>
-        <span class="rq-cat">${esc(catName(r.cat))}</span>
       </div>
       <h3 class="rq-title">${esc(r.title)}</h3>
       ${r.desc ? `<p class="rq-desc">${esc(r.desc)}</p>` : ''}
       <div class="rq-meta">
+        ${catName(r.cat) ? `<span class="rq-cat">${esc(catName(r.cat))}</span>` : ''}
         ${r.city ? `<span>${esc(r.city)}${r.area ? ' · ' + esc(r.area) : ''}</span>` : ''}
-        ${r.budget ? `<span class="rq-budget">ميزانية ${arNum(r.budget)} ج.م</span>` : ''}
+        ${r.budget ? `<span class="rq-budget">ميزانية <b class="num">${money(r.budget)}</b> ج.م</span>` : ''}
         ${when ? `<span>${esc(when)}</span>` : ''}
       </div>
       <div class="rq-acts">
@@ -185,5 +191,5 @@
     return 'من ' + arNum(n) + ' أيام';
   }
 
-  window.KMReq = { load, all, mine, submit, quotaToday, cardHTML, bumpDay, cairoDate, arNum, esc, deviceId, catName, daysAgo };
+  window.KMReq = { load, all, mine, submit, quotaToday, cardHTML, bumpDay, cairoDate, arNum, money, esc, deviceId, catName, daysAgo };
 })();
