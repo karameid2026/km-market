@@ -33,6 +33,9 @@ const num = (n) => Number(n || 0).toLocaleString('ar-EG');
 const AR_D = '٠١٢٣٤٥٦٧٨٩';
 const arNum = (v) => String(v).replace(/[0-9]/g, d => AR_D[+d]);
 const money = (n) => num(n) + ' <span>ج.م</span>';
+/* صورة بديلة بحتة (KM) لأي إعلان من غير صورة — مش اللوجو القديم */
+const PH = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent("<svg xmlns='http://www.w3.org/2000/svg' width='240' height='240'><rect width='240' height='240' fill='#0B2A5B'/><text x='120' y='150' font-family='Cairo,Arial,sans-serif' font-size='76' font-weight='900' fill='#F0B429' text-anchor='middle'>KM</text></svg>");
+const imgOf = (a, i) => { const arr = (a && a.imgs) || []; const v = arr[i || 0]; return (typeof v === 'string' && v) ? v : PH; };
 const catOf = (id) => CATEGORIES.find(c => c.id === id) || { id, name: 'أخرى', icon: 'grid', enabled: false };
 const sellerOf = (k) => SELLERS[k] || { name: 'بائع', since: '2026' };
 /* التخزين كله في assets/storage.js — الدوال دي مجرد اختصارات */
@@ -228,7 +231,7 @@ function suggestHTML(q) {
   }
   if (s.ads.length) {
     parts.push('<div class="sug-h">إعلانات</div>');
-    parts.push(s.ads.map(a => `<a class="sug-i" href="ad.html?id=${encodeURIComponent(a.id)}"><img src="${esc(a.imgs[0])}" alt="" loading="lazy" decoding="async"><span class="sug-t">${esc(a.title)}</span><span class="sug-p">${num(a.price)}</span></a>`).join(''));
+    parts.push(s.ads.map(a => `<a class="sug-i" href="ad.html?id=${encodeURIComponent(a.id)}"><img src="${esc(imgOf(a))}" alt="" loading="lazy" decoding="async"><span class="sug-t">${esc(a.title)}</span><span class="sug-p">${num(a.price)}</span></a>`).join(''));
   }
   if (s.total) {
     parts.push(`<a class="sug-all" href="listings.html?q=${encodeURIComponent(q)}">${I('search')}شوف كل النتايج (${s.total})</a>`);
@@ -340,7 +343,7 @@ function adCard(ad, opts) {
   const cond = condOf(ad);
   return `<a class="card${feat ? ' feat' : ''}" href="ad.html?id=${encodeURIComponent(ad.id)}">
     <div class="card-img">
-      <img src="${esc(ad.imgs[0])}" alt="${esc(ad.title)}" loading="lazy" decoding="async">
+      <img src="${esc(imgOf(ad))}" alt="${esc(ad.title)}" loading="lazy" decoding="async">
       ${badge}
       <span class="fav ${isFav(ad.id) ? 'on' : ''}" role="button" tabindex="0" data-fav="${esc(ad.id)}" aria-label="حفظ في المفضلة">${isFav(ad.id) ? I('heartFill') : I('heart')}</span>
     </div>
@@ -639,11 +642,11 @@ function initAd() {
     <div class="gallery">
       ${ad.imgs.length > 1 ? `
       <div class="spin" id="spin">
-        <img class="spin-a" id="spin-a" src="${esc(ad.imgs[0])}" alt="${esc(ad.title)}" draggable="false">
-        <img class="spin-b" id="spin-b" src="${esc(ad.imgs[1] || ad.imgs[0])}" alt="" draggable="false" loading="lazy" decoding="async">
+        <img class="spin-a" id="spin-a" src="${esc(imgOf(ad))}" alt="${esc(ad.title)}" draggable="false">
+        <img class="spin-b" id="spin-b" src="${esc(imgOf(ad,1))}" alt="" draggable="false" loading="lazy" decoding="async">
         <span class="spin-tag">360°</span>
         <span class="spin-hint">امسك الصورة واسحب عشان تلف المنتج</span>
-      </div>` : `<div class="gal-main"><img id="gal-img" src="${esc(ad.imgs[0])}" alt="${esc(ad.title)}"></div>`}
+      </div>` : `<div class="gal-main"><img id="gal-img" src="${esc(imgOf(ad))}" alt="${esc(ad.title)}"></div>`}
       ${ad.imgs.length > 1 ? `<div class="gal-thumbs">${ad.imgs.map((src, i) => `<button class="${i === 0 ? 'on' : ''}" data-i="${i}"><img src="${esc(src)}" alt="" loading="lazy" decoding="async"></button>`).join('')}</div>` : ''}
     </div>
     <div class="detail">
