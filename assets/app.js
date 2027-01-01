@@ -47,6 +47,26 @@ const COND_LABEL = { new: 'جديد', used: 'مستعمل' };
 const condOf = (ad) => (ad && ad.cond === 'new' ? 'new' : 'used');
 const WA_NUMBER = '201094123335';
 
+/* ---------- أرقام التليفون ----------
+   بنخزّن الرقم بصيغة محلية موحّدة 01xxxxxxxxx،
+   وبنعرضه/بنستخدمه بصيغة دولية 20xxxxxxxxxx. */
+function phoneNorm(v) {
+  let s = String(v == null ? '' : v).replace(/[^\d+]/g, '');
+  s = s.replace(/^\+/, '');
+  if (s.indexOf('00') === 0) s = s.slice(2);          /* 0020… */
+  if (s.indexOf('20') === 0 && s.length >= 12) s = s.slice(2);   /* 20… */
+  if (/^0?1\d{9}$/.test(s)) return '0' + s.replace(/^0/, '');
+  return '';
+}
+function phoneIntl(v) {                /* 2010xxxxxxx للواتساب والاتصال */
+  const l = phoneNorm(v);
+  return l ? '20' + l.slice(1) : '';
+}
+function phonePretty(v) {              /* +20 101 234 5678 */
+  const l = phoneNorm(v);
+  return l ? '+20 ' + l.slice(1, 4) + ' ' + l.slice(4, 7) + ' ' + l.slice(7) : '';
+}
+
 /* ---------- بحث متسامح ----------
    بيتجاهل التشكيل وحروف الألف والياء والتاء المربوطة،
    وبيسمح بغلطة حرف أو حرفين، وبيشتغل بالكلمة الناقصة كمان. */
@@ -534,7 +554,8 @@ function initAd() {
   document.title = ad.title + ' — KM Online';
   const url = location.origin + location.pathname + '?id=' + ad.id;
   const shareText = 'شوف الإعلان ده على كرم ميديا: ' + ad.title + ' — ' + num(ad.price) + ' ج.م\n' + url;
-  const wa = 'https://wa.me/' + WA_NUMBER + '?text=' + encodeURIComponent('السلام عليكم، شفت إعلانك على كرم ميديا: ' + ad.title + ' (' + num(ad.price) + ' ج.م)\n' + url);
+  const adTel = phoneIntl(ad.phone);     /* رقم صاحب الإعلان — مش رقم الزائر */
+  const wa = adTel ? 'https://wa.me/' + adTel + '?text=' + encodeURIComponent('السلام عليكم، شفت إعلانك على كرم ميديا: ' + ad.title + ' (' + num(ad.price) + ' ج.م)\n' + url) : '';
   const waShare = 'https://wa.me/?text=' + encodeURIComponent(shareText);
   const sellerUrl = 'seller.html?name=' + encodeURIComponent(owner);
 
@@ -573,10 +594,12 @@ function initAd() {
         <span class="verified">${I('check')}موثّق</span>
       </a>
       <div class="seller-link-row"><a href="${sellerUrl}">شوف كل إعلانات ${esc(owner)} ←</a></div>
-      <div class="cta">
+      ${adTel ? `<div class="cta">
         <a class="btn btn-wa" href="${wa}" target="_blank" rel="noopener">${I('wa')}واتساب</a>
-        <a class="btn btn-call" href="tel:+${WA_NUMBER}">${I('call')}اتصال</a>
+        <a class="btn btn-call" href="tel:+${adTel}">${I('call')}اتصال</a>
       </div>
+      <div class="phone-line" dir="ltr">${esc(phonePretty(ad.phone))}</div>`
+      : `<div class="phone-line off">صاحب الإعلان مبيّنش رقم تليفون — كلّم الإدارة لو محتاج توصله.</div>`}
       <div class="cta-row share-row">
         <a class="btn btn-ghost" href="${waShare}" target="_blank" rel="noopener">${I('wa')}شارك على واتساب</a>
         <button class="btn btn-ghost" type="button" id="copy-btn">${I('copy')}نسخ اللينك</button>
@@ -700,12 +723,14 @@ function initAdd() {
   const previews = document.getElementById('previews');
   const pick = document.getElementById('pick');
   const nameIn = document.getElementById('f-name');
+  const phoneIn = document.getElementById('f-phone');
   const planLine = document.getElementById('plan-line');
   const phLimit = document.getElementById('ph-limit');
   const phHint = document.getElementById('ph-hint');
   let photos = [];
 
   nameIn.value = KMStore.myName() || '';
+  phoneIn.value = KMStore.myPhone() || '';
   function currentName() { return (nameIn.value || '').trim() || KMStore.myName() || 'مستخدم كرم ميديا'; }
   function refreshPlan() {
     const q = KMStore.quota(currentName());
@@ -801,7 +826,9 @@ function initAdd() {
     const cat = catSel.value;
     const cond = condSel ? (condSel.value || 'used') : 'used';
     const desc = document.getElementById('f-desc').value.trim();
+    const phone = phoneNorm(phoneIn.value);
     if (!title) return toast('اكتب عنوان للإعلان');
+    if (!phone) return toast('اكتب رقم تليفون صح: 01xxxxxxxxx أو +20xxxxxxxxxx');
     if (!price || price <= 0) return toast('اكتب سعر صحيح');
     if (!city) return toast('اختار المحافظة');
     if (!photos.length) return toast('ضيف صورة واحدة على الأقل');
@@ -814,6 +841,7 @@ function initAdd() {
         : 'وصلت لحد إعلانات خطتك (' + q.plan.maxAds + '). للترقية تواصل مع الإدارة');
     }
     KMStore.setMyName(nm);
+    KMStore.setMyPhone(phone);
 
     const ad = {
       id: 'u' + Date.now(), title, price, cat, city, area, cond,
@@ -821,6 +849,7 @@ function initAdd() {
       date: new Date().toISOString().slice(0, 10),
       featured: false,
       sellerName: nm,
+      phone: phone,
       imgs: photos
     };
     try {
