@@ -5,7 +5,12 @@ const pluralAds = (n) => n === 1 ? 'إعلان واحد' : n === 2 ? 'إعلان
 
 (function () {
   const esc = (s) => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
-  const num = (n) => Number(n || 0).toLocaleString('ar-EG');
+  /* كل الأرقام لاتينية — نفس قاعدة الموقع */
+  const num = (n) => Number(n || 0).toLocaleString('en-US');
+  const AR_MONTHS = ['يناير', 'فبراير', 'مارس', 'أبريل', 'مايو', 'يونيو', 'يوليو', 'أغسطس', 'سبتمبر', 'أكتوبر', 'نوفمبر', 'ديسمبر'];
+  const fmtDate = (d, withYear) => (d && !isNaN(d.getTime()))
+    ? d.getDate() + ' ' + AR_MONTHS[d.getMonth()] + (withYear ? ' ' + d.getFullYear() : '')
+    : '';
   /* تاريخ آمن — admin.html مش بيحمّل app.js فبنحسبه هنا */
   const adate = (v) => {
     if (v == null || v === '') return null;
@@ -26,7 +31,7 @@ const pluralAds = (n) => n === 1 ? 'إعلان واحد' : n === 2 ? 'إعلان
     if (!d || isNaN(d.getTime())) return '';
     const y = d.getFullYear();
     if (y < 2000 || y > 2100) return '';
-    return d.toLocaleDateString('ar-EG', { day: 'numeric', month: 'long', year: 'numeric' });
+    return fmtDate(d, true);
   };
   /* صورة بديلة بحتة لو الإعلان مش فيه صورة — KM بدل اللوجو القديم */
   const PH = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent("<svg xmlns='http://www.w3.org/2000/svg' width='240' height='240'><rect width='240' height='240' fill='#0B2A5B'/><text x='120' y='150' font-family='Cairo,Arial,sans-serif' font-size='76' font-weight='900' fill='#F0B429' text-anchor='middle'>KM</text></svg>");
@@ -88,7 +93,7 @@ const pluralAds = (n) => n === 1 ? 'إعلان واحد' : n === 2 ? 'إعلان
   }
 
   /* دخول الإدارة من غير ما الفورم يبان للزوار:
-     ٥ دوسات سريعة على عنوان «لوحة الإدارة»، أو admin.html?key=1 */
+     5 دوسات سريعة على عنوان «لوحة الإدارة»، أو admin.html?key=1 */
   function openKeyForm() {
     wantKey = true;
     visitor.style.display = 'none';
@@ -210,7 +215,7 @@ const pluralAds = (n) => n === 1 ? 'إعلان واحد' : n === 2 ? 'إعلان
     const p = e.payload || {};
     const title = (orig && orig.title) || p.title || ('إعلان رقم ' + e.ad_id);
     const owner = (orig && KMStore.ownerName(orig)) || p.seller_name || '—';
-    const when = e.created_at ? new Date(e.created_at).toLocaleDateString('ar-EG', { day: 'numeric', month: 'long', year: 'numeric' }) : '';
+    const when = e.created_at ? fmtDate(new Date(e.created_at), true) : '';
     const status = e.status === 'pending' ? '' : '<span class="st st-' + e.status + '">' + (e.status === 'approved' ? 'اتوافق عليه' : 'مرفوض') + '</span>';
     return `<article class="arow erow">
       <div class="ehead">
@@ -347,7 +352,7 @@ const pluralAds = (n) => n === 1 ? 'إعلان واحد' : n === 2 ? 'إعلان
   }
   /* وقت الحدث: الساعة والدقايق بأرقام لاتينية (زي الأسعار).
      الأرقام العربية في خط Cairo بتتقري غلط في الأحجام الصغيرة
-     (٥ بتطلع زي ٠، و٣ زي نقطة)، والوقت لازم يبان بالظبط.
+     (5 بتطلع زي 0، و3 زي نقطة)، والوقت لازم يبان بالظبط.
      الدقايق دايمًا رقمين: 05 · 30 · 00. */
   function clockText(d) {
     const h24 = d.getHours();
@@ -365,7 +370,7 @@ const pluralAds = (n) => n === 1 ? 'إعلان واحد' : n === 2 ? 'إعلان
     const t = clockText(d);
     if (days <= 0) return 'النهاردة ' + t;
     if (days === 1) return 'إمبارح ' + t;
-    return d.getDate() + ' ' + d.toLocaleDateString('ar-EG', { month: 'short' }) + ' · ' + t;
+    return d.getDate() + ' ' + AR_MONTHS[d.getMonth()] + ' · ' + t;
   }
   function actText(r) {
     const kind = r.kind;
@@ -436,7 +441,7 @@ const pluralAds = (n) => n === 1 ? 'إعلان واحد' : n === 2 ? 'إعلان
     const days = [7, 15, 30, 60, 90];
     mlist.innerHTML = arr.map(m => {
       const joined = adate(m.joined_at);
-      const joinedTxt = joined ? joined.toLocaleDateString('ar-EG', { day: 'numeric', month: 'short', year: 'numeric' }) : '';
+      const joinedTxt = joined ? fmtDate(joined, true) : '';
       const left = Number(m.days_left || 0);
       const active = !!m.active && left > 0;
       return `<div class="mrow" data-dev="${esc(m.device)}">

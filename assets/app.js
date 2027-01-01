@@ -47,9 +47,17 @@ const I = (n) => ICONS[n] || '';
 
 /* ---------- أدوات ---------- */
 const esc = (s) => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-const num = (n) => Number(n || 0).toLocaleString('ar-EG');
-const AR_D = '٠١٢٣٤٥٦٧٨٩';
-const arNum = (v) => String(v).replace(/[0-9]/g, d => AR_D[+d]);
+/* كل الأرقام في الموقع لاتينية (0-9). الأرقام العربية في خط Cairo
+   بتتقري غلط في الأحجام الصغيرة (5 تبان زي 0)، فالقاعدة واحدة: رقم لاتيني. */
+const num = (n) => Number(n || 0).toLocaleString('en-US');
+const AR_MONTHS = ['يناير', 'فبراير', 'مارس', 'أبريل', 'مايو', 'يونيو', 'يوليو', 'أغسطس', 'سبتمبر', 'أكتوبر', 'نوفمبر', 'ديسمبر'];
+function fmtDate(d, withYear) {
+  const x = (d instanceof Date) ? d : safeDate(d);
+  if (!x) return '';
+  return x.getDate() + ' ' + AR_MONTHS[x.getMonth()] + (withYear ? ' ' + x.getFullYear() : '');
+}
+
+const arNum = (v) => String(v == null ? '' : v);   /* أرقام لاتينية زي ما هي */
 const money = (n) => { const v = Number(n || 0); return v > 0 ? formatPrice(v) + ' <span>ج.م</span>' : '<span class="p-ask">السعر عند التواصل</span>'; };
 /* صورة بديلة بحتة (KM) لأي إعلان من غير صورة — مش اللوجو القديم */
 const PH = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent("<svg xmlns='http://www.w3.org/2000/svg' width='240' height='240'><rect width='240' height='240' fill='#0B2A5B'/><text x='120' y='150' font-family='Cairo,Arial,sans-serif' font-size='76' font-weight='900' fill='#F0B429' text-anchor='middle'>KM</text></svg>");
@@ -151,7 +159,7 @@ function normAr(s) {
        .replace(/ئ/g, 'ي')
        .replace(/ؤ/g, 'و')
        .replace(/ة/g, 'ه');
-  t = t.replace(/[٠-٩]/g, (d) => String('٠١٢٣٤٥٦٧٨٩'.indexOf(d)));
+  t = t.replace(/[\u0660-\u0669]/g, (d) => String('٠١٢٣٤٥٦٧٨٩'.indexOf(d)));
   t = t.replace(/[^\u0621-\u064Aa-z0-9 ]+/g, ' ');
   return t.replace(/\s+/g, ' ').trim();
 }
@@ -347,7 +355,7 @@ function relDate(iso) {
   if (days <= 0) return 'النهاردة';
   if (days === 1) return 'امبارح';
   if (days < 11) return 'منذ ' + days + ' أيام';
-  return d.toLocaleDateString('ar-EG', { day: 'numeric', month: 'short' });
+  return fmtDate(d, false);
 }
 
 /* تاريخ آمن: بيقبل ISO أو رقم أو أي صيغة، وبيرجع null بدل Invalid Date */
@@ -367,7 +375,7 @@ function safeDate(v) {
   return d;
 }
 
-/* لو صفحة الإعلان فضلت فاضية أكتر من ٩ ثواني، بنقول للمستخدم بدل ما يفضل يستنى */
+/* لو صفحة الإعلان فضلت فاضية أكتر من 9 ثواني، بنقول للمستخدم بدل ما يفضل يستنى */
 if (document.body && document.body.dataset && document.body.dataset.page === 'ad') {
   setTimeout(function () {
     var sk = document.getElementById('ad-skel');
@@ -393,7 +401,7 @@ function editChip(ad) {
   return '<span class="echip">' + (isDel ? 'حذف بانتظار الموافقة' : 'تعديل بانتظار الموافقة') + '</span>';
 }
 
-/* «تم البيع» — الإعلان بيفضل ظاهر ٢٤ ساعة وبعدها بيتشال من القوايم */
+/* «تم البيع» — الإعلان بيفضل ظاهر 24 ساعة وبعدها بيتشال من القوايم */
 function isSoldAd(ad) { return !!(ad && ad.soldAt); }
 
 function adCard(ad, opts) {
@@ -515,7 +523,7 @@ document.addEventListener('click', (e) => {
   kmConfirm({
     title: sold ? 'تم بيع الإعلان؟' : 'ترجّع الإعلان؟',
     text: sold
-      ? 'الإعلان هيفضل ظاهر ٢٤ ساعة وعليه شارة «تم البيع»، وأزرار الاتصال والواتساب هتتقفل. بعد الـ٢٤ ساعة هيتشال من الموقع لوحده.'
+      ? 'الإعلان هيفضل ظاهر 24 ساعة وعليه شارة «تم البيع»، وأزرار الاتصال والواتساب هتتقفل. بعد الـ24 ساعة هيتشال من الموقع لوحده.'
       : 'الإعلان هيرجع معروض للبيع زي الأول، وأرقام التواصل هتشتغل تاني.',
     ok: sold ? 'أيوه، اتباع' : 'رجّعه',
     no: 'رجوع'
@@ -939,7 +947,7 @@ function initAd() {
         <span class="tag ${cond === 'new' ? 'g' : 'o'}">${COND_LABEL[cond]}</span>
         ${relDate(ad.date) ? '<span class="tag o">' + relDate(ad.date) + '</span>' : ''}
       </div>
-      ${off ? `<div class="offer-note">${I('tag')}<span>عرض لحد <b>${esc(offEnd ? offEnd.toLocaleDateString('ar-EG', { day: 'numeric', month: 'long' }) : off.end)}</b> — السعر قبل العرض ${money(off.was)}</span></div>` : ''}
+      ${off ? `<div class="offer-note">${I('tag')}<span>عرض لحد <b>${esc(offEnd ? fmtDate(offEnd, false) : off.end)}</b> — السعر قبل العرض ${money(off.was)}</span></div>` : ''}
       <p class="desc">${esc(ad.desc)}</p>
       <a class="seller" href="${sellerUrl}">
         <div class="avatar">${esc(s.name.slice(0, 1))}</div>
@@ -1150,7 +1158,7 @@ function initAdd() {
   nameIn.value = KMStore.myName() || '';
   phoneIn.value = KMStore.myPhone() || '';
   function currentName() { return (nameIn.value || '').trim() || KMStore.myName() || 'مستخدم كرم ميديا'; }
-  /* الأرقام العربية صغيرة الحجم بتتلغبط (٥ تبان زي ٠) — فبنكبّرها بخط أتخن جوه النص الصغير */
+  /* الأرقام العربية صغيرة الحجم بتتلغبط (5 تبان زي 0) — فبنكبّرها بخط أتخن جوه النص الصغير */
   const N = (v) => '<b class="num">' + arNum(v) + '</b>';
   function refreshPlan() {
     const q = KMStore.quotaToday(currentName());
@@ -1220,7 +1228,7 @@ function initAdd() {
     if (!offerEcho) return;
     const d = safeDate(offerEndIn && offerEndIn.value);
     offerEcho.textContent = d
-      ? 'العرض لحد ' + d.toLocaleDateString('ar-EG', { day: 'numeric', month: 'long', year: 'numeric' }) + ' — بيشيل نفسه لوحده بعد التاريخ ده.'
+      ? 'العرض لحد ' + fmtDate(d, true) + ' — بيشيل نفسه لوحده بعد التاريخ ده.'
       : 'العرض بيظهر في «عروض وخصومات» في الرئيسية، وبيشيل نفسه لوحده بعد التاريخ ده.';
   }
   if (offerEndIn) offerEndIn.addEventListener('change', echoEnd);

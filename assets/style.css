@@ -334,7 +334,7 @@ button{font-family:inherit}
 .join-note b{font-size:13px;font-weight:900;color:#7A5300}
 .join-note span{font-size:11.5px;font-weight:700;color:#8A6A20;line-height:1.6}
 .jn-btn{align-self:center;margin-top:4px;background:linear-gradient(135deg,#F0B429,#FFCE5A);color:#3B2A00;font-weight:800;font-size:13px;border-radius:11px;padding:9px 20px;text-decoration:none}
-/* الأرقام العربية في النص الصغير: أكبر وأتخن عشان ٥ ماتتلغبطش بـ ٠ */
+/* الأرقام العربية في النص الصغير: أكبر وأتخن عشان 5 ماتتلغبطش بـ 0 */
 .num{font-size:1.3em;font-weight:800;line-height:1;display:inline;letter-spacing:.2px}
 .plan-line .num{font-size:16px;font-weight:800;color:#0E2E63;padding:0 1px}
 #ph-limit .num{display:inline;font-size:14px;font-weight:800;color:#123A78}
@@ -378,7 +378,7 @@ button{font-family:inherit}
   animation:kmLetterShine 5.5s ease-in-out infinite;
   will-change:background-position;
 }
-/* لمعة بتمر على الحروف نفسها كل ٥.٥ ثانية، وبعدين تستريح */
+/* لمعة بتمر على الحروف نفسها كل 5.5 ثانية، وبعدين تستريح */
 @keyframes kmLetterShine{
   0%,60%{background-position:-150% 0,0 0}
   100%{background-position:250% 0,0 0}
@@ -726,7 +726,7 @@ body[data-page="myads"] .card-img{aspect-ratio:4/3}
 .kj-msg{margin-top:12px;font-size:14px;font-weight:800;color:#1E7B3D;background:#E7F6EC;border:1px solid #BFE5CC;border-radius:12px;padding:11px}
 
 /* ============================================================
-   ٢٠٢٦ — الأقسام العشرين + الفروع + العروض + الأكثر مشاهدة
+   2026 — الأقسام العشرين + الفروع + العروض + الأكثر مشاهدة
    ============================================================ */
 
 /* عنوان القسم بأيقونته الملونة */

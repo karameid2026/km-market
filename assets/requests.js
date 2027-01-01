@@ -1,6 +1,6 @@
 /* ============================================================
    KM Online — قسم «مطلوب»
-   قراءة الطلبات ونشرها + حد ٥ في اليوم + كارت الطلب
+   قراءة الطلبات ونشرها + حد 5 في اليوم + كارت الطلب
    ============================================================ */
 (function () {
   const REQ_KEY = 'km_requests_v1';     /* الطلبات المحلية (اللي نزّلها الجهاز ده) */
@@ -47,10 +47,10 @@
     try { return new Intl.DateTimeFormat('en-CA', { timeZone: 'Africa/Cairo', year: 'numeric', month: '2-digit', day: '2-digit' }).format(t); }
     catch (e) { return t.getFullYear() + '-' + String(t.getMonth() + 1).padStart(2, '0') + '-' + String(t.getDate()).padStart(2, '0'); }
   }
-  const AR = '٠١٢٣٤٥٦٧٨٩';
-  function arNum(v) { return String(v).replace(/[0-9]/g, d => AR[+d]); }
-  /* الميزانية بأرقام لاتينية بفواصل: الصفر العربي (٠) في خط Cairo بيطلع نقطة،
-     فـ«٤٠٠٠» بتتقري «٤...». الأرقام اللاتينية هنا بتشيل اللبس خالص. */
+  /* أرقام لاتينية زي باقي الموقع */
+  function arNum(v) { return String(v == null ? '' : v); }
+  /* الميزانية بأرقام لاتينية بفواصل: الصفر العربي (0) في خط Cairo بيطلع نقطة،
+     فـ«4000» بتتقري «4...». الأرقام اللاتينية هنا بتشيل اللبس خالص. */
   function money(v) {
     if (typeof window.formatPrice === 'function') return window.formatPrice(v);
     const n = Number(v || 0);

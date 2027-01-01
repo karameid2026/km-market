@@ -7,8 +7,8 @@
   'use strict';
 
   /* ---------- أرقام عربية ---------- */
-  var AR = '٠١٢٣٤٥٦٧٨٩';
-  function ar(v) { return String(v).replace(/[0-9]/g, function (d) { return AR[+d]; }); }
+  /* أرقام لاتينية زي باقي الموقع */
+  function ar(v) { return String(v == null ? '' : v); }
 
   function store(key, val) {
     try {
@@ -208,7 +208,7 @@
       d.classList.add('out');
       setTimeout(function () { if (d.parentNode) d.parentNode.removeChild(d); }, 450);
     }
-    setTimeout(kill, 3500);                                  /* ٣.٥ ثانية وبعدها الرئيسية */
+    setTimeout(kill, 3500);                                  /* 3.5 ثانية وبعدها الرئيسية */
     d.addEventListener('click', kill);
     d.addEventListener('touchstart', kill, { passive: true });
   }
@@ -281,7 +281,7 @@
         '<h2>بقيت عضو ✓</h2>' +
         '<div class="kg-rules">' +
           '<div class="kg-rule"><b>انضم مجاناً</b><span>من غير أي رسوم ولا مدة</span></div>' +
-          '<div class="kg-rule"><b>٥ إعلانات و٥ طلبات كل يوم</b><span>ترجع تاني تاني يوم عادي</span></div>' +
+          '<div class="kg-rule"><b>5 إعلانات و5 طلبات كل يوم</b><span>ترجع تاني تاني يوم عادي</span></div>' +
           '<div class="kg-rule"><b>لينكك الشخصي</b><span>من «إعلاناتي» تقدر تشاركه مع أصحابك</span></div>' +
         '</div>' +
         '<a class="kg-join" href="add.html" style="display:block;text-decoration:none">أضف إعلانك الأول</a>' +
