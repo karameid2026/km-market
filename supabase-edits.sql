@@ -1,21 +1,21 @@
 -- ============================================================
---  KM — طلبات تعديل الإعلانات (خاصية تعديل الإعلان بموافقة الإدارة)
+--  KM — طلبات تعديل الإعلانات وطلبات الحذف
+--  (خاصية «عدّل إعلانك» + «احذف إعلاني» بموافقة الإدارة)
 --
---  الطريقة: افتح Supabase → SQL Editor → New query → الصق الملف
---  كله → Run.  السكربت آمن لو اتشغل أكتر من مرة.
+--  الخطوات: Supabase → SQL Editor → New query → الصق الملف كله
+--  → Run.  آمن لو اتشغل أكتر من مرة.
 --
---  بعد ما يتشغل: صاحب الإعلان يقدر يبعت طلب تعديل، وبيظهر في
---  لوحة الإدارة (تاب «مستنية الموافقة» → طلبات تعديل) بفرق
---  قبل/بعد، والإدارة توافق أو ترفض. الموافقة هي اللي بتطبّق
---  التعديل على الإعلان المنشور.
+--  بعد التشغيل: صاحب الإعلان يبعت طلب تعديل → يظهر في لوحة
+--  الإدارة (تاب «مستنية الموافقة» → طلب تعديل) بفرق قبل/بعد
+--  لكل خانة + الصور → الإدارة توافق أو ترفض → الموافقة هي اللي
+--  بتطبّق التعديل على الإعلان المنشور. طلب الحذف نفسه المكان.
 --
---  المفتاح السري مش محتاجه هنا — الدالة بتستخدم نفس
---  km_admin_ok الموجودة عندك.
+--  مش محتاج أي مفتاح هنا — الدالة بتستخدم km_admin_ok الموجودة.
 -- ============================================================
 
--- ---------- 1) جدول طلبات التعديل ----------
+-- ---------- 1) جدول الطلبات ----------
 create table if not exists public.ad_edits (
-  id         text primary key,               -- 'ed:' + رقم الإعلان (طلب واحد لكل إعلان)
+  id         text primary key,               -- 'ed:<رقم الإعلان>:<وقت>' أو 'del:<رقم الإعلان>:<وقت>'
   ad_id      text not null,
   payload    jsonb not null default '{}'::jsonb,
   status     text not null default 'pending' check (status in ('pending','approved','rejected')),
@@ -26,23 +26,27 @@ create table if not exists public.ad_edits (
 create index if not exists ad_edits_status_created_idx on public.ad_edits (status, created_at desc);
 create index if not exists ad_edits_ad_idx on public.ad_edits (ad_id);
 
+-- طلب واحد بس «مستني» لكل إعلان (بعد ما يتحسم، يقدر يبعت تاني)
+create unique index if not exists ad_edits_one_pending
+  on public.ad_edits (ad_id) where status = 'pending';
+
 -- ---------- 2) الصلاحيات ----------
 alter table public.ad_edits enable row level security;
 grant select, insert on public.ad_edits to anon, authenticated;
 
--- أي حد يقدر يبعت طلب تعديل، بس دايمًا بحالة "مستني"
+-- أي حد يقدر يبعت طلب، بس دايمًا بحالة «مستني»
 drop policy if exists ad_edits_insert on public.ad_edits;
 create policy ad_edits_insert on public.ad_edits
   for insert to anon, authenticated
   with check (status = 'pending');
 
--- القراءة: عشان صاحب الإعلان يشوف حالة طلبه، والأدمن يشوف الطلبات
+-- القراءة: صاحب الإعلان يشوف حالة طلبه، والأدمن يشوف الطلبات
 drop policy if exists ad_edits_read on public.ad_edits;
 create policy ad_edits_read on public.ad_edits
   for select to anon, authenticated
   using (true);
 
--- التعديل والحذف: ممنوعين على anon (مفيش policy ليهم = مرفوضين)
+-- التعديل والحذف على الجدول: ممنوعين على anon (مفيش policy = مرفوض)
 
 -- ---------- 3) قرار الإدارة: موافقة (تطبيق التعديل) أو رفض ----------
 create or replace function public.km_admin_decide_edit(p_token text, p_id text, p_approve boolean)
@@ -57,7 +61,7 @@ begin
   select * into e from public.ad_edits where id = p_id and status = 'pending';
   if not found then return false; end if;
 
-  if p_approve then
+  if p_approve and coalesce(e.payload->>'action', '') <> 'delete' then
     update public.ads set
       title       = coalesce(nullif(e.payload->>'title', ''), title),
       description = coalesce(e.payload->>'description', description),
@@ -85,4 +89,4 @@ $$;
 grant execute on function public.km_admin_decide_edit(text, text, boolean) to anon, authenticated;
 
 -- ---------- 4) تأكيد ----------
-select 'ad_edits جاهز' as "النتيجة";
+select 'تم — طلبات التعديل جاهزة' as "النتيجة";
