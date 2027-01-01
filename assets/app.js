@@ -308,9 +308,9 @@ function toast(msg) {
 function editChip(ad) {
   const p = KMStore.editPendingOf(ad.id);
   if (!p) return '';
-  return p.status === 'rejected'
-    ? '<span class="echip rej">طلب تعديلك اترفض</span>'
-    : '<span class="echip">تعديل بانتظار الموافقة</span>';
+  const isDel = (p.payload || {}).action === 'delete';
+  if (p.status === 'rejected') return '<span class="echip rej">' + (isDel ? 'طلب الحذف اترفض' : 'طلب تعديلك اترفض') + '</span>';
+  return '<span class="echip">' + (isDel ? 'حذف بانتظار الموافقة' : 'تعديل بانتظار الموافقة') + '</span>';
 }
 
 function adCard(ad, opts) {
@@ -369,18 +369,20 @@ document.addEventListener('click', (e) => {
   if (d) {
     e.preventDefault(); e.stopPropagation();
     const id = d.dataset.del;
-    kmConfirm({ title: 'تحذف الإعلان؟', text: 'هيتشال من إعلاناتك على الجهاز ده، وطلب الحذف من الموقع بيروح للإدارة.', ok: 'احذف', no: 'رجوع' })
+    const pend = KMStore.editPendingOf(id);
+    if (pend && pend.status === 'pending') { toast('عندك طلب مستني موافقة الإدارة على الإعلان ده'); return; }
+    kmConfirm({ title: 'تبعت طلب حذف؟', text: 'الإعلان هيفضل منشور زي ما هو لحد ما الإدارة توافق على الحذف.', ok: 'ابعت طلب الحذف', no: 'رجوع' })
       .then(yes => {
         if (!yes) return;
-        const card = d.closest('.card'); if (card) card.remove();
-        const left = document.querySelectorAll('#grid .card').length;
-        const cnt = document.getElementById('count'); if (cnt) cnt.textContent = pluralAds(left);
-        KMStore.remove(id, () => {});
         KMStore.requestDelete(id).then(r => {
-          toast(r && r.ok ? 'اتشال من جهازك — طلب الحذف من الموقع راح للإدارة'
-            : 'اتشال من جهازك — عشان يتشال من الموقع كلم الإدارة');
+          if (r && r.ok) {
+            KMStore.setEditLocal(id, { action: 'delete' }, 'pending');
+            toast('طلب الحذف راح للإدارة — الإعلان لسه منشور لحد الموافقة');
+            setTimeout(() => location.reload(), 1000);
+          } else {
+            toast('مش عارف أبعت طلب الحذف — اتأكد من النت');
+          }
         });
-        if (!left) setTimeout(() => location.reload(), 1200);
       });
   }
 });
@@ -1093,7 +1095,11 @@ function initMyAds() {
         let changed = false;
         out.forEach(x => {
           if (!x.row) return;
-          if (x.row.status === 'approved') { KMStore.applyEditLocal(x.a.id, x.row.payload); changed = true; }
+          if (x.row.status === 'approved') {
+            if ((x.row.payload || {}).action === 'delete') { KMStore.remove(x.a.id, () => {}); KMStore.clearEditLocal(x.a.id); }
+            else { KMStore.applyEditLocal(x.a.id, x.row.payload); }
+            changed = true;
+          }
           else if (x.row.status === 'rejected') { KMStore.setEditStatus(x.a.id, 'rejected'); changed = true; }
         });
         if (changed) {
