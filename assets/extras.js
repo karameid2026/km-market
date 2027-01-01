@@ -101,6 +101,9 @@
      ============================================================ */
   var DEV_KEY = 'km_device_v1';
   var JOINED_KEY = 'km_joined_v1';
+  /* عدّاد الأعضاء مخفي دلوقتي: الرقم اللي في الجدول فيه صفوف من أجهزة الاختبار بتاعتي،
+     فمش بنعرض رقم مش مظبوط. نرجّعه بعد تنضيف جدول members. */
+  var SHOW_MEMBERS_COUNT = false;
 
   function deviceId() {
     var id = store(DEV_KEY);
@@ -129,6 +132,7 @@
     var busy = false;
 
     function showCount(n) {
+      if (!SHOW_MEMBERS_COUNT) { countEl.hidden = true; return; }
       if (typeof n !== 'number' || !isFinite(n) || n < 0) { countEl.hidden = true; return; }
       if (n === 0) { countEl.textContent = 'كن أول المنضمين'; }
       else { countEl.textContent = ar(n) + ' عضو'; }
@@ -143,7 +147,8 @@
       titleEl.textContent = 'أنت عضو ✓';
       btn.hidden = true;
       say('');
-      if (typeof n === 'number') showCount(n);
+      if (SHOW_MEMBERS_COUNT && typeof n === 'number') showCount(n);
+      else countEl.hidden = true;
     }
 
     if (store(JOINED_KEY) === '1') markJoined(null);
@@ -245,7 +250,7 @@
         '<h2>انضم لـ KM</h2>' +
         '<p>سوق بيع وشراء في مصر. انضم الأول، وبعدها ابدأ تنشر إعلانك وتتابع إعلاناتك من جهازك.</p>' +
         '<button class="kg-join" type="button" id="kg-join">انضم لـ KM</button>' +
-        '<div class="kg-free"><b>تطبيق مجاني تماماً للأفراد والمحلات التجارية</b><span>والإعلان مجاني ١٥ يوم — مقابل إنك تشارك لينك التطبيق مع أصحابك.</span></div>' +
+        '<div class="kg-free"><b>تطبيق مجاني تماماً للأفراد والمحلات التجارية</b><span>والإعلان مجاني ٧ أيام — وكل ٣ أصحاب ينضموا بلينكك تاخد ٧ أيام كمان</span></div>' +
         '<div class="kg-msg" id="kg-msg" hidden></div>' +
       '</div>';
 
@@ -262,12 +267,13 @@
       store(JOINED_KEY, '1');
       joinBtn.hidden = true;
       msgEl.hidden = false;
-      msgEl.textContent = (isFinite(num) && num > 0) ? ('بقيت عضو رقم ' + ar(num)) : 'بقيت عضو في KM';
+      msgEl.textContent = (SHOW_MEMBERS_COUNT && isFinite(num) && num > 0) ? ('بقيت عضو رقم ' + ar(num)) : 'بقيت عضو في KM';
       /* كارت الأعضاء في الهيرو يتحدّث كمان */
       var t = document.getElementById('km-mem-title'), b = document.getElementById('km-mem-btn'), c = document.getElementById('km-mem-n');
       if (t) t.textContent = 'أنت عضو ✓';
       if (b) b.hidden = true;
-      if (c && isFinite(num) && num > 0) { c.hidden = false; c.textContent = ar(num) + ' عضو'; }
+      if (c && SHOW_MEMBERS_COUNT && isFinite(num) && num > 0) { c.hidden = false; c.textContent = ar(num) + ' عضو'; }
+      else if (c) { c.hidden = true; }
       setTimeout(unlock, 1500);
     }
 
