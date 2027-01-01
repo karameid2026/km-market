@@ -398,7 +398,7 @@ function editChip(ad) {
   if (!p) return '';
   const isDel = (p.payload || {}).action === 'delete';
   if (p.status === 'rejected') return '<span class="echip rej">' + (isDel ? 'طلب الحذف اترفض' : 'طلب تعديلك اترفض') + '</span>';
-  return '<span class="echip">' + (isDel ? 'حذف بانتظار الموافقة' : 'تعديل بانتظار الموافقة') + '</span>';
+  return '<span class="echip pend">' + (isDel ? 'طلبك مستني موافقة الإدارة' : 'تعديل بانتظار الموافقة') + '</span>';
 }
 
 /* «تم البيع» — الإعلان بيفضل ظاهر 3 أيام وبعدها بيتشال من القوايم */
@@ -468,54 +468,28 @@ document.addEventListener('click', (e) => {
     e.preventDefault(); e.stopPropagation();
     const id = d.dataset.del;
     const pend = KMStore.editPendingOf(id);
-    if (pend && pend.status === 'pending') { toast('عندك طلب مستني موافقة الإدارة على الإعلان ده'); return; }
-    Promise.resolve(KMStore.deleteSupported ? KMStore.deleteSupported() : false).then(canInstant => {
-      const title = canInstant ? 'تحذف الإعلان؟' : 'تبعت طلب حذف؟';
-      const text = canInstant
-        ? 'الإعلان هيتشال فورًا من الموقع ومش هيرجع تاني.'
-        : 'الإعلان هيفضل منشور زي ما هو لحد ما الإدارة توافق على الحذف.';
-      const okTxt = canInstant ? 'احذف الإعلان' : 'ابعت طلب الحذف';
-      return kmConfirm({ title: title, text: text, ok: okTxt, no: 'رجوع' }).then(yes => {
-        if (!yes) return;
-        if (canInstant) {
-          return KMStore.deleteMine(id).then(r => {
-            if (r && r.ok) {
-              /* شيل الكارت على طول — من غير ما نستنى تحميل الصفحة كلها */
-              const box = d.closest('.myad') || d.closest('.card');
-              if (box) box.remove();
-              const left = document.querySelectorAll('#grid .myad').length;
-              const cnt = document.getElementById('count');
-              if (cnt) cnt.textContent = pluralAds(left);
-              if (!left) {
-                const g = document.getElementById('grid'), em = document.getElementById('empty');
-                if (g) g.style.display = 'none';
-                if (em) em.style.display = 'block';
-              }
-              toast('الإعلان اتشال');
-            } else {
-              /* الإعلان مش متسجل على الجهاز ده (جهاز جديد أو بيانات متصفح اتمسحت):
-                 بنبعت طلب حذف للإدارة بدل ما نسيبه واقف */
-              return KMStore.requestDelete(id).then(r2 => {
-                if (r2 && r2.ok) {
-                  KMStore.setEditLocal(id, { action: 'delete' }, 'pending');
-                  toast('الإعلان مش متسجل على الجهاز ده — بعتنا طلب حذف للإدارة');
-                  setTimeout(() => location.reload(), 1200);
-                } else {
-                  toast('مش عارف أحذف الإعلان — جرّب تاني');
-                }
-              });
-            }
-          });
+    if (pend && pend.status === 'pending') { toast('طلبك لسه مستني موافقة الإدارة'); return; }
+    kmConfirm({
+      title: 'تبعت طلب حذف؟',
+      text: 'الإعلان هيفضل منشور زي ما هو لحد ما الإدارة توافق على الحذف.',
+      ok: 'ابعت طلب الحذف',
+      no: 'رجوع'
+    }).then(yes => {
+      if (!yes) return;
+      d.disabled = true;
+      return KMStore.requestDelete(id).then(r => {
+        if (r && r.ok) {
+          /* الحالة بتتسجل على الجهاز، والرسم بيتحدث في نفس الصفحة عشان
+             «طلبك مستني موافقة الإدارة» تبان على الإعلان على طول */
+          KMStore.setEditLocal(id, { action: 'delete' }, 'pending');
+          toast('طلبك راح للإدارة — الإعلان هيفضل منشور لحد الموافقة');
+          if (typeof window.__kmRedrawMyAds === 'function') window.__kmRedrawMyAds();
+          else setTimeout(() => location.reload(), 700);
+        } else {
+          d.disabled = false;
+          const why = KMStore.lastWhy ? KMStore.lastWhy() : 'net';
+          toast('مش عارف أبعت طلب الحذف — ' + (why === 'net' ? 'اتأكد من النت' : why === 'auth' ? 'المفتاح مش صح' : 'جرّب تاني'));
         }
-        return KMStore.requestDelete(id).then(r => {
-          if (r && r.ok) {
-            KMStore.setEditLocal(id, { action: 'delete' }, 'pending');
-            toast('طلب الحذف راح للإدارة — الإعلان لسه منشور لحد الموافقة');
-            setTimeout(() => location.reload(), 1000);
-          } else {
-            toast('مش عارف أبعت طلب الحذف — اتأكد من النت');
-          }
-        });
       });
     });
   }
@@ -596,6 +570,22 @@ function initHome() {
     else { if (lEl) lEl.style.display = 'none'; lEmpty.style.display = 'block'; }
   }
   bindSuggest(document.getElementById('hero-q'), document.getElementById('sug'));
+
+  /* «دعوة أصدقاء» — ظاهرة في وش كل عضو، مش مدفونة في صفحة تانية */
+  const invSec = document.getElementById('invite-sec');
+  if (invSec && KMStore.memberState) {
+    KMStore.memberState().then(st => {
+      if (!st || !st.member) return;
+      const link = refLink(st.ref_code || '');
+      invSec.hidden = false;
+      const sh = document.getElementById('inv-share');
+      const cp = document.getElementById('inv-copy');
+      const wb = document.getElementById('inv-wa');
+      if (sh) sh.addEventListener('click', () => shareLink(link));
+      if (cp) cp.addEventListener('click', () => copyText(link, 'اتنسخ لينك الدعوة — ابعته لأصحابك'));
+      if (wb) wb.setAttribute('href', 'https://wa.me/?text=' + encodeURIComponent('انضم لـ KM Online — سوق بيع وشراء في مصر: ' + link));
+    }).catch(() => {});
+  }
 
   /* ⭐ عروض وخصومات — العروض السارية بس، واللي تاريخه عدّى بيشيل نفسه لوحده */
   const offs = ads.filter(isOffer)
@@ -1620,6 +1610,8 @@ function initMyAds() {
   }
 
   draw();
+  /* بنسيب الرسم متاح للهاندلر العام عشان الحالة تتحدث من غير إعادة تحميل */
+  window.__kmRedrawMyAds = draw;
   KMStore.editsSupported().then(ok => {
     if (!ok) return;
     canEdit = true; draw();
@@ -1734,7 +1726,7 @@ function drawReferralCard(st) {
     <div class="rc-line">${left === null
       ? 'نزلت <b class="num">' + arNum(q.usedToday) + '</b> النهاردة.'
       : 'فاضل <b class="num">' + arNum(left) + '</b> من <b class="num">' + arNum(q.perDay) + '</b> النهاردة.'}</div>
-    <div class="iv-head">ادعُ أصحابك</div>
+    <div class="iv-head">دعوة أصدقاء</div>
     <p class="iv-sub">ابعت اللينك ده لأصحابك — أي حد ينضم منه بيتسجل إنك اللي جبته.</p>
     <div class="iv-link" dir="ltr">${esc(link)}</div>
     <div class="iv-acts">
