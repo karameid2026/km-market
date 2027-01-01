@@ -535,7 +535,7 @@ document.addEventListener('click', (e) => {
         toast(sold ? 'الإعلان اتعلّم «تم البيع»' : 'الإعلان رجع معروض');
         setTimeout(() => location.reload(), 900);
       } else if (r && r.unsupported) {
-        toast('الميزة دي لسه مش متاحة — لازم يتشغّل km-sold.sql');
+        toast('الميزة دي لسه مش متاحة دلوقتي — جرّب تاني بعد شوية');
       } else {
         toast(sold ? 'مش عارف أعلّمه متباع — جرّب تاني' : 'مش عارف أرجّعه — جرّب تاني');
       }
