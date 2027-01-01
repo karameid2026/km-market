@@ -3,7 +3,7 @@
    بيخزّن هيكل الموقع (الصفحات + الستايل + السكربتات + اللوجو)
    عشان التطبيق يفتح من غير نت. بيانات Supabase مبتتخزّنش خالص.
    ============================================================ */
-const VERSION = 'km-pwa-v27';
+const VERSION = 'km-pwa-v28';
 
 const SHELL = [
   './',
@@ -94,7 +94,7 @@ self.addEventListener('fetch', (e) => {
 
   /* الملفات الثابتة: من الكاش فورًا + تحديث في الخلفية */
   e.respondWith(
-    caches.match(req, { ignoreSearch: true }).then((hit) => {
+    caches.match(req).then((hit) => {
       const net = fetch(req).then((res) => {
         if (res && res.status === 200 && res.type === 'basic') {
           const copy = res.clone();
