@@ -74,9 +74,11 @@
 
     function paint() {
       var p = parts();
-      timeEl.innerHTML = '<span class="kc-hm">' + ar(p.h + ':' + p.m) + '</span>' +
+      timeEl.innerHTML = '<span class="kc-hm">' + ar(p.h) + '</span>' +
                          '<span class="kc-sep">:</span>' +
-                         '<span class="kc-sec">' + ar(p.s) + '</span>';
+                         '<span class="kc-hm">' + ar(p.m) + '</span>' +
+                         '<span class="kc-sep">:</span>' +
+                         '<span class="kc-hm">' + ar(p.s) + '</span>';
     }
 
     function tick() {
