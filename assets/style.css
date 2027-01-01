@@ -161,7 +161,7 @@ button{font-family:inherit}
 .group select:disabled{color:#98A4B6;background:#F4F6FA}
 .upload{border:1.5px dashed #C6D0E0;border-radius:14px;padding:18px 12px;text-align:center;background:#FBFCFE;cursor:pointer;display:block}
 .upload svg{width:26px;height:26px;stroke:var(--orange);fill:none;stroke-width:1.7;margin:0 auto 6px}
-.upload b{display:block;font-size:12.5px;color:var(--navy)}
+.upload>b{display:block;font-size:12.5px;color:var(--navy)}
 .upload span{font-size:10.5px;color:var(--muted)}
 .previews{display:grid;grid-template-columns:repeat(4,1fr);gap:7px;margin-top:9px}
 .previews .pv{position:relative;aspect-ratio:1;border-radius:10px;overflow:hidden;background:#EEF1F7}
@@ -328,8 +328,14 @@ button{font-family:inherit}
 .c-seller .pl{margin-inline-start:4px}
 
 /* ====== سطر الخطة في الفورم ====== */
-.plan-line{background:#F1F5FC;border:1px solid #DCE6F6;color:#123A78;font-size:11.5px;font-weight:700;border-radius:10px;padding:8px 11px;margin:0 0 12px;text-align:center}
+.plan-line{background:#F1F5FC;border:1px solid #DCE6F6;color:#123A78;font-size:11.5px;font-weight:700;border-radius:10px;padding:9px 11px;margin:0 0 12px;text-align:center;line-height:1.9}
 .plan-line b{font-weight:900}
+/* الأرقام العربية في النص الصغير: أكبر وأتخن عشان ٥ ماتتلغبطش بـ ٠ */
+.num{font-size:1.3em;font-weight:800;line-height:1;display:inline;letter-spacing:.2px}
+.plan-line .num{font-size:16px;font-weight:800;color:#0E2E63;padding:0 1px}
+#ph-limit .num{display:inline;font-size:14px;font-weight:800;color:#123A78}
+.hint .num{font-size:13px;font-weight:800;color:#123A78}
+.rc-inv b{font-size:14px}
 
 /* ====== عارض 360 ====== */
 .spin{position:relative;background:#0d0d0d;overflow:hidden;aspect-ratio:1/1;cursor:grab;touch-action:pan-y;user-select:none}

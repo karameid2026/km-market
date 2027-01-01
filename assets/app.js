@@ -1083,14 +1083,16 @@ function initAdd() {
   nameIn.value = KMStore.myName() || '';
   phoneIn.value = KMStore.myPhone() || '';
   function currentName() { return (nameIn.value || '').trim() || KMStore.myName() || 'مستخدم كرم ميديا'; }
+  /* الأرقام العربية صغيرة الحجم بتتلغبط (٥ تبان زي ٠) — فبنكبّرها بخط أتخن جوه النص الصغير */
+  const N = (v) => '<b class="num">' + arNum(v) + '</b>';
   function refreshPlan() {
     const q = KMStore.quota(currentName());
-    const maxAds = q.plan.maxAds > 900 ? '∞' : arNum(q.plan.maxAds);
-    const freeLine = (q.plan.tier === 'free') ? ' — ' + arNum(q.plan.maxAds) + ' إعلانات مجانًا' : '';
+    const maxAds = q.plan.maxAds > 900 ? '∞' : N(q.plan.maxAds);
+    const freeLine = (q.plan.tier === 'free') ? ' — ' + N(q.plan.maxAds) + ' إعلانات مجانًا' : '';
     if (planLine) planLine.innerHTML = 'خطتك الحالية: <b>' + esc(q.plan.label) + '</b>' + freeLine +
-      ' · استخدمت ' + arNum(q.used) + ' من ' + maxAds + ' إعلان · لحد ' + arNum(q.plan.maxPhotos) + ' صورة';
-    if (phLimit) phLimit.textContent = 'تقدر تضيف لحد ' + arNum(q.plan.maxPhotos) + ' صور · JPG أو PNG';
-    if (phHint) phHint.textContent = 'أول صورة هي اللي تظهر في كارت الإعلان. تقدر تضيف لحد ' + arNum(q.plan.maxPhotos) + ' صور، وكل صورة بتتضغط أوتوماتيك عشان الإعلان يفضل خفيف.';
+      ' · استخدمت ' + N(q.used) + ' من ' + maxAds + ' إعلان · لحد ' + N(q.plan.maxPhotos) + ' صورة';
+    if (phLimit) phLimit.innerHTML = 'تقدر تضيف لحد ' + N(q.plan.maxPhotos) + ' صور · JPG أو PNG';
+    if (phHint) phHint.innerHTML = 'أول صورة هي اللي تظهر في كارت الإعلان. تقدر تضيف لحد ' + N(q.plan.maxPhotos) + ' صور، وكل صورة بتتضغط أوتوماتيك عشان الإعلان يفضل خفيف.';
     return q;
   }
   nameIn.addEventListener('input', refreshPlan);
@@ -1261,11 +1263,7 @@ function initAdd() {
       <a class="lk-myads" href="myads.html">إعلاناتي</a>`;
     form.parentNode.insertBefore(d, form);
     const b = document.getElementById('lk-share');
-    if (b) b.addEventListener('click', async () => {
-      const text = 'انضم لـ KM Online — سوق بيع وشراء في مصر: ' + link;
-      if (navigator.share) { try { await navigator.share({ title: 'KM Online', text: text, url: link }); return; } catch (e) { return; } }
-      try { await navigator.clipboard.writeText(link); toast('اتنسخ لينكك'); } catch (e) { toast('لينكك: ' + link); }
-    });
+    if (b) b.addEventListener('click', () => shareLink(link));
   }
 
   pick.addEventListener('click', () => fileIn.click());
@@ -1527,6 +1525,30 @@ function referralOn() {
 function refLink(code) {
   return location.origin + location.pathname.replace(/[^/]*$/, '') + 'index.html?ref=' + encodeURIComponent(code || '');
 }
+/* نسخ لينك: clipboard وبعدها الطريقة القديمة لو المتصفح رفض */
+function copyText(t, okMsg) {
+  const legacy = () => {
+    const ta = document.createElement('textarea');
+    ta.value = t; ta.setAttribute('readonly', ''); ta.style.position = 'fixed'; ta.style.opacity = '0';
+    document.body.appendChild(ta); ta.select();
+    let done = false;
+    try { done = document.execCommand('copy'); } catch (e) { done = false; }
+    ta.remove();
+    toast(done ? okMsg : t);
+  };
+  if (navigator.clipboard && navigator.clipboard.writeText) {
+    navigator.clipboard.writeText(t).then(() => toast(okMsg), legacy);
+  } else legacy();
+}
+/* مشاركة اللينك: share الأصلية على الأندرويد، ولو مش موجودة أو فشلت → نسخ */
+async function shareLink(link) {
+  const text = 'انضم لـ KM Online — سوق بيع وشراء في مصر: ' + link;
+  if (navigator.share) {
+    try { await navigator.share({ title: 'KM Online', text: text, url: link }); return; }
+    catch (e) { if (e && e.name === 'AbortError') return; }
+  }
+  copyText(link, 'اتنسخ لينكك — ابعته لأصحابك');
+}
 function adminWa() {
   return 'https://wa.me/' + WA_NUMBER + '?text=' + encodeURIComponent('السلام عليكم، عايز أشترك في KM Online');
 }
@@ -1537,11 +1559,26 @@ function drawReferralCard(st) {
   if (!referralOn()) { box.hidden = true; return; }
   box.hidden = false;
 
-  /* الداتابيز مش متاحة: بنعرض «الاشتراك» بس، من غير أي رقم */
-  if (!st || !st.member) {
-    box.innerHTML = `<div class="rc-top"><b>الاشتراك</b><span class="rc-plan">${st && st.member === false ? 'مش عضو لسه' : 'مش متاح دلوقتي'}</span></div>
-      <div class="rc-sub">مش عارفين نجيب بيانات اشتراكك دلوقتي — جرّب تفتح الصفحة تاني بعد شوية.</div>
-      <div class="rc-acts"><a class="rc-btn ghost" href="${adminWa()}" target="_blank" rel="noopener">تواصل مع الإدارة</a></div>`;
+  /* حالة السيرفر: مش قادرين نوصل — دي حاجة تانية خالص عن «مش عضو» */
+  if (!st) {
+    box.innerHTML = `<div class="rc-top"><b>الاشتراك</b><span class="rc-plan off">مش متاح دلوقتي</span></div>
+      <div class="rc-sub">مش قادرين نوصل بالسيرفر دلوقتي — جرّب تاني بعد شوية.</div>
+      <div class="rc-acts"><button class="rc-btn ghost" type="button" id="rc-retry">جرّب تاني</button></div>`;
+    const rb = document.getElementById('rc-retry');
+    if (rb) rb.addEventListener('click', () => {
+      rb.disabled = true;
+      rb.textContent = 'بنحاول…';
+      if (KMStore.memberState) KMStore.memberState().then(drawReferralCard).catch(() => { rb.disabled = false; rb.textContent = 'جرّب تاني'; });
+      else { rb.disabled = false; rb.textContent = 'جرّب تاني'; }
+    });
+    return;
+  }
+
+  /* مش عضو لسه: محتاج ينضم، مش محتاج دعم */
+  if (st.member === false) {
+    box.innerHTML = `<div class="rc-top"><b>الاشتراك</b><span class="rc-plan off">لسه ما انضمش</span></div>
+      <div class="rc-sub">اضغط «انضم لـ KM» في الرئيسية، وهتاخد <b class="num">${arNum(c.freeDays)}</b> أيام مجانية ولينكك الشخصي اللي تشاركه مع أصحابك.</div>
+      <div class="rc-acts"><a class="rc-btn" href="index.html">انضم من الرئيسية</a></div>`;
     return;
   }
 
@@ -1567,14 +1604,7 @@ function drawReferralCard(st) {
     </div>`;
 
   const shareBtn = document.getElementById('rc-share');
-  if (shareBtn) shareBtn.addEventListener('click', async () => {
-    const text = 'انضم لـ KM Online — سوق بيع وشراء في مصر: ' + link;
-    if (navigator.share) {
-      try { await navigator.share({ title: 'KM Online', text: text, url: link }); return; } catch (e) { return; }
-    }
-    try { await navigator.clipboard.writeText(link); toast('اتنسخ لينكك — ابعته لأصحابك'); }
-    catch (e) { toast('لينكك: ' + link); }
-  });
+  if (shareBtn) shareBtn.addEventListener('click', () => shareLink(link));
 }
 
 /* ---------- صفحة البائع ---------- */
