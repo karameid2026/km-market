@@ -666,7 +666,7 @@ body{padding-bottom:calc(84px + env(safe-area-inset-bottom,0px))}
 /* شارة الإعلان التجريبي */
 .badge.demo-b{position:static;display:inline-block;background:#5B6472;color:#fff;font-weight:800;font-size:11px;padding:5px 9px;border-radius:9px;margin-inline-start:6px;box-shadow:none;letter-spacing:0}
 .card-img{position:relative}
-.card-img .badge.demo-b{position:absolute;left:10px;bottom:10px;top:auto;right:auto}
+.card .card-img .badge.demo-b{position:absolute;left:10px;bottom:10px;top:auto;right:auto;background:#5B6472;color:#fff;box-shadow:none}
 .demo-note{margin:8px 0 2px;background:#EEF1F5;color:#3A4657;border:1px dashed #B9C2CE;border-radius:11px;padding:9px 12px;font-size:12.5px;font-weight:800;text-align:center}
 /* حالة تحميل صفحة الإعلان */
 .ad-skel{padding-top:16px}
