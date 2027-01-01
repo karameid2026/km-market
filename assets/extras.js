@@ -264,7 +264,12 @@
         var sk = wrap.querySelector('#kj-skip');
         if (sk) sk.hidden = true;
         msgEl.hidden = false;
-        msgEl.textContent = (isFinite(num) && num > 0) ? ('بقيت عضو رقم ' + ar(num) + ' 🎉') : 'بقيت عضو في KM 🎉';
+        msgEl.textContent = (isFinite(num) && num > 0) ? ('بقيت عضو رقم ' + ar(num)) : 'بقيت عضو في KM';
+        /* نحدّث كارت الأعضاء اللي فوق كمان */
+        var t = document.getElementById('km-mem-title'), b = document.getElementById('km-mem-btn'), c = document.getElementById('km-mem-n');
+        if (t) t.textContent = 'أنت عضو ✓';
+        if (b) b.hidden = true;
+        if (c && isFinite(num) && num > 0) { c.hidden = false; c.textContent = ar(num) + ' عضو'; }
         setTimeout(close, 2400);
       }).catch(function () {
         busy = false;
