@@ -676,3 +676,16 @@ body{padding-bottom:calc(84px + env(safe-area-inset-bottom,0px))}
 .ad-skel .w40{width:40%}.ad-skel .w60{width:60%}.ad-skel .w70{width:70%}.ad-skel .w90{width:90%}
 .ad-skel .sk-img,.ad-skel .sk-line,.ad-skel .sk-btn{background:linear-gradient(90deg,#E9EDF3 25%,#F5F7FA 37%,#E9EDF3 63%);background-size:400% 100%;animation:kmSk 1.2s ease-in-out infinite}
 @keyframes kmSk{0%{background-position:100% 0}100%{background-position:0 0}}
+
+/* إعلاناتي: كارت نضيف + شريط أزرار تحته */
+.myad{display:flex;flex-direction:column;gap:9px;min-width:0}
+.myad .card{flex:1}
+.myad-actions{display:flex;flex-wrap:wrap;align-items:center;gap:7px;background:#fff;border:1px solid #E4E9F1;border-radius:14px;padding:9px 10px;box-shadow:0 2px 8px rgba(11,42,91,.04)}
+.myad-actions .st{margin:0}
+.myad-actions .echip{margin:0}
+.myad-btns{display:flex;gap:7px;width:100%;margin-top:2px}
+.mybtn{flex:1;display:inline-flex;align-items:center;justify-content:center;gap:5px;font-family:inherit;font-size:12.5px;font-weight:800;border-radius:11px;padding:10px 8px;border:1px solid transparent;cursor:pointer;text-decoration:none;white-space:nowrap}
+.mybtn.edit{background:#EEF3FB;color:var(--navy);border-color:#D8E2F2}
+.mybtn.del{background:#FDECEC;color:#A32020;border-color:#F3B7B7}
+.mybtn svg{width:14px;height:14px}
+.mybtn:active{transform:translateY(1px)}
