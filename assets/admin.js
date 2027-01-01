@@ -7,9 +7,22 @@ const pluralAds = (n) => n === 1 ? 'إعلان واحد' : n === 2 ? 'إعلان
   const esc = (s) => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
   const num = (n) => Number(n || 0).toLocaleString('ar-EG');
   const fullDate = (iso) => {
-    const d = new Date(iso + 'T12:00:00');
-    return isNaN(d) ? '' : d.toLocaleDateString('ar-EG', { day: 'numeric', month: 'long', year: 'numeric' });
+    if (iso == null || iso === '') return '';
+    let d;
+    if (typeof iso === 'number') d = new Date(iso);
+    else {
+      const t = String(iso).trim();
+      if (/^\d{4}-\d{2}-\d{2}$/.test(t)) d = new Date(t + 'T12:00:00');
+      else if (/^\d+$/.test(t)) d = new Date(Number(t));
+      else d = new Date(t);
+    }
+    if (!d || isNaN(d.getTime())) return '';
+    const y = d.getFullYear();
+    if (y < 2000 || y > 2100) return '';
+    return d.toLocaleDateString('ar-EG', { day: 'numeric', month: 'long', year: 'numeric' });
   };
+  /* صورة بديلة بحتة لو الإعلان مش فيه صورة — KM بدل اللوجو القديم */
+  const PH = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent("<svg xmlns='http://www.w3.org/2000/svg' width='240' height='240'><rect width='240' height='240' fill='#0B2A5B'/><text x='120' y='150' font-family='Cairo,Arial,sans-serif' font-size='76' font-weight='900' fill='#F0B429' text-anchor='middle'>KM</text></svg>");
   const PLANS = (window.KM_CONFIG && KM_CONFIG.plans) || {};
 
   const visitor = document.getElementById('visitor');
@@ -194,7 +207,7 @@ const pluralAds = (n) => n === 1 ? 'إعلان واحد' : n === 2 ? 'إعلان
       </div>
       <div class="diff"><div class="drow"><span class="dl">صاحب الإعلان</span><div class="dnew">${esc(owner)}</div></div>
         <div class="drow"><span class="dl">تاريخ الطلب</span><div class="dnew">${esc(when || '—')}</div></div>
-        <div class="drow"><span class="dl">الإعلان</span><div class="dnew">${esc(e.ad_id)}</div></div></div>
+        <div class="drow"><span class="dl">الإعلان</span><div class="dnew">${esc(title)}<div style="font-size:11.5px;opacity:.6;direction:ltr;margin-top:4px">${esc(e.ad_id)}</div></div></div></div>
       <div class="aacts">
         <button class="ab ok" data-eok="${esc(e.id)}" data-ad="${esc(e.ad_id)}" data-act="del">موافقة على الحذف</button>
         <button class="ab no" data-eno="${esc(e.id)}" data-ad="${esc(e.ad_id)}" data-act="del">رفض</button>
@@ -208,7 +221,7 @@ const pluralAds = (n) => n === 1 ? 'إعلان واحد' : n === 2 ? 'إعلان
     const badge = st === KMStore.APPROVED ? 'منشور' : st === KMStore.REJECTED ? 'مرفوض' : 'مستني الموافقة';
     const owner = KMStore.ownerName(a);
     return `<article class="arow">
-      <img src="${esc((a.imgs && a.imgs[0]) || 'img/logo.jpg')}" alt="">
+      <img src="${esc((a.imgs && a.imgs[0]) || PH)}" alt="">
       <div class="ainfo">
         <div class="arow-top">
           <span class="aprice">${num(a.price)} <span>ج.م</span></span>
