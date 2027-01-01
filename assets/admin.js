@@ -6,6 +6,13 @@ const pluralAds = (n) => n === 1 ? 'إعلان واحد' : n === 2 ? 'إعلان
 (function () {
   const esc = (s) => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
   const num = (n) => Number(n || 0).toLocaleString('ar-EG');
+  /* تاريخ آمن — admin.html مش بيحمّل app.js فبنحسبه هنا */
+  const adate = (v) => {
+    if (v == null || v === '') return null;
+    const t = String(v).trim();
+    const d = /^\d{4}-\d{2}-\d{2}$/.test(t) ? new Date(t + 'T12:00:00') : new Date(t);
+    return (d && !isNaN(d.getTime())) ? d : null;
+  };
   const fullDate = (iso) => {
     if (iso == null || iso === '') return '';
     let d;
@@ -36,6 +43,8 @@ const pluralAds = (n) => n === 1 ? 'إعلان واحد' : n === 2 ? 'إعلان
   const secretIn = document.getElementById('secret');
   const saveSecret = document.getElementById('save-secret');
   const toastEl = document.getElementById('atoast');
+  const mlist = document.getElementById('mlist');
+  const subtabs = document.getElementById('subtabs');
 
   let tab = KMStore.PENDING;
   let rows = [];
@@ -106,14 +115,16 @@ const pluralAds = (n) => n === 1 ? 'إعلان واحد' : n === 2 ? 'إعلان
       KMStore.adminCounts(),
       (isSubs || isStats) ? KMStore.adminSellers() : Promise.resolve(null),
       isStats ? KMStore.membersCount() : Promise.resolve(null),
-      (isSubs || isStats || tab === 'edits' || tab === 'dels') ? Promise.resolve(null) : KMStore.adminList(tab),
-      KMStore.adminEdits()
+      (isSubs || isStats || tab === 'members' || tab === 'edits' || tab === 'dels') ? Promise.resolve(null) : KMStore.adminList(tab),
+      KMStore.adminEdits(),
+      tab === 'members' ? KMStore.adminMembers() : Promise.resolve(null)
     ]).then((res) => {
       counts = res[0] || counts;
       if (isSubs || isStats) sellers = res[1] || [];
       if (isStats) members = res[2];
-      if (!isSubs && !isStats) rows = res[3] || [];
+      if (!isSubs && !isStats && tab !== 'members') rows = res[3] || [];
       edits = res[4] || [];
+      if (tab === 'members') members = res[5] || [];
       editRows = edits.filter(e => ((e.payload || {}).action || '') !== 'delete');
       delRows  = edits.filter(e => ((e.payload || {}).action || '') === 'delete');
       busy = false;
@@ -293,14 +304,23 @@ const pluralAds = (n) => n === 1 ? 'إعلان واحد' : n === 2 ? 'إعلان
     const ce = document.getElementById('c-edits'), cd = document.getElementById('c-dels');
     if (ce) ce.textContent = num(editRows.length);
     if (cd) cd.textContent = num(delRows.length);
-    document.querySelectorAll('#tabs button').forEach(b => b.classList.toggle('on', b.dataset.tab === tab));
+    const topOf = { pending: 'pending', edits: 'pending', dels: 'pending', approved: 'approved', rejected: 'approved', members: 'members', subs: 'subs', stats: 'subs' };
+    const top = topOf[tab] || 'pending';
+    document.querySelectorAll('#tabs button').forEach(b => b.classList.toggle('on', b.dataset.tab === top));
+    document.querySelectorAll('#subtabs button').forEach(b => b.classList.toggle('on', b.dataset.tab === tab));
+    if (subtabs) subtabs.style.display = (top === 'pending' || top === 'approved') ? 'flex' : 'none';
+    const cm = document.getElementById('c-members');
+    if (cm) cm.textContent = num(Array.isArray(members) ? members.length : 0);
 
-    const isSubs = tab === 'subs';
+    const isSubs = top === 'subs';
     const isStats = tab === 'stats';
-    subsBox.style.display = isSubs ? 'block' : 'none';
+    const isMembers = top === 'members';
+    subsBox.style.display = (isSubs && !isMembers) ? 'block' : 'none';
     statsBox.style.display = isStats ? 'block' : 'none';
-    list.style.display = (isSubs || isStats) ? 'none' : 'flex';
+    if (mlist) mlist.style.display = isMembers ? 'flex' : 'none';
+    list.style.display = (isSubs || isStats || isMembers) ? 'none' : 'flex';
 
+    if (isMembers) { emptyEl.style.display = 'none'; renderMembers(); return; }
     if (isSubs) { emptyEl.style.display = 'none'; renderSubs(); return; }
     if (isStats) { emptyEl.style.display = 'none'; renderStats(); return; }
 
@@ -315,6 +335,56 @@ const pluralAds = (n) => n === 1 ? 'إعلان واحد' : n === 2 ? 'إعلان
       : tab === KMStore.REJECTED ? 'مفيش إعلانات مرفوضة'
       : tab === 'edits' ? 'مفيش طلبات تعديل' : 'مفيش طلبات حذف';
   }
+
+  /* ---------- الأعضاء: قايمة + تحديد الاشتراك والمدة ---------- */
+  function renderMembers() {
+    if (!mlist) return;
+    const arr = Array.isArray(members) ? members : [];
+    if (!arr.length) {
+      mlist.innerHTML = '<div class="empty">مفيش أعضاء لسه</div>';
+      return;
+    }
+    const days = [7, 15, 30, 60, 90];
+    mlist.innerHTML = arr.map(m => {
+      const joined = adate(m.joined_at);
+      const joinedTxt = joined ? joined.toLocaleDateString('ar-EG', { day: 'numeric', month: 'short', year: 'numeric' }) : '';
+      const left = Number(m.days_left || 0);
+      const active = !!m.active;
+      return `<div class="mrow" data-dev="${esc(m.device)}">
+        <div class="mrow-top">
+          <b>${esc(m.name || 'عضو')}</b>
+          <span class="mchip ${active ? 'ok' : 'off'}">${active ? 'فاضل ' + num(left) + ' يوم' : 'خلصت'}</span>
+        </div>
+        <div class="mrow-sub">انضم ${esc(joinedTxt)} · دعوات ${num(m.invites || 0)} · ${m.plan === 'paid' ? 'مدفوع' : 'مجاني'}</div>
+        <div class="mrow-acts">
+          <select class="msel" data-plan>
+            <option value="free" ${m.plan === 'paid' ? '' : 'selected'}>مجاني</option>
+            <option value="paid" ${m.plan === 'paid' ? 'selected' : ''}>مدفوع</option>
+          </select>
+          <select class="msel" data-days>
+            ${days.map(d => `<option value="${d}" ${left === d ? 'selected' : ''}>${num(d)} يوم</option>`).join('')}
+          </select>
+          <button class="mbtn" type="button" data-save>حفظ</button>
+        </div>
+      </div>`;
+    }).join('');
+  }
+
+  if (mlist) mlist.addEventListener('click', (e) => {
+    const b = e.target.closest('[data-save]');
+    if (!b) return;
+    const row = b.closest('.mrow');
+    if (!row) return;
+    const dev = row.dataset.dev;
+    const plan = row.querySelector('[data-plan]').value;
+    const daysN = row.querySelector('[data-days]').value;
+    b.disabled = true;
+    KMStore.adminSetMemberPlan(dev, plan, daysN).then(ok => {
+      b.disabled = false;
+      toast(ok ? 'اتحفظ — بقى ' + (plan === 'paid' ? 'مدفوع' : 'مجاني') + ' ' + num(daysN) + ' يوم' : 'مش اتحفظ');
+      if (ok) refresh();
+    });
+  });
 
   /* ---------- الدخول (المفتاح السري بس) ---------- */
   saveSecret.addEventListener('click', () => {
@@ -340,7 +410,7 @@ const pluralAds = (n) => n === 1 ? 'إعلان واحد' : n === 2 ? 'إعلان
 
   document.getElementById('logout').addEventListener('click', () => { KMStore.logout(); show(); toast('اتقفلت جلسة الإدارة'); });
 
-  document.querySelectorAll('#tabs button').forEach(b => b.addEventListener('click', () => {
+  document.querySelectorAll('#tabs button, #subtabs button').forEach(b => b.addEventListener('click', () => {
     tab = b.dataset.tab;
     rows = []; sellers = []; members = null;
     render();

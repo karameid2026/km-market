@@ -20,7 +20,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800;900&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="assets/style.css?v=48">
+<link rel="stylesheet" href="assets/style.css?v=49">
 </head>
 <body data-page="admin">
 
@@ -53,14 +53,18 @@
 
   <div id="panel" style="display:none">
     <div class="tabs3" id="tabs">
-      <button type="button" data-tab="pending" class="on">مستنية الموافقة <b id="c-pending">0</b></button>
+      <button type="button" data-tab="pending" class="on">بانتظار الموافقة <b id="c-pending">0</b></button>
+      <button type="button" data-tab="approved">المنشورة <b id="c-approved">0</b></button>
+      <button type="button" data-tab="members">الأعضاء <b id="c-members">0</b></button>
+      <button type="button" data-tab="subs">الاشتراكات</button>
+    </div>
+    <div class="subtabs" id="subtabs">
+      <button type="button" data-tab="pending" class="on">إعلانات</button>
       <button type="button" data-tab="edits">طلبات تعديل <b id="c-edits">0</b></button>
       <button type="button" data-tab="dels">طلبات حذف <b id="c-dels">0</b></button>
-      <button type="button" data-tab="approved">موافق عليها <b id="c-approved">0</b></button>
       <button type="button" data-tab="rejected">مرفوضة <b id="c-rejected">0</b></button>
-      <button type="button" data-tab="subs">الاشتراكات</button>
-      <button type="button" data-tab="stats">الإحصائيات</button>
     </div>
+    <div class="mlist" id="mlist" style="display:none"></div>
     <div class="alist" id="list"></div>
     <div class="sublist" id="subs" style="display:none"></div>
     <div class="statsbox" id="stats" style="display:none"></div>
@@ -86,10 +90,10 @@
   </div>
 </div>
 
-<script src="assets/config.js?v=48"></script>
-<script src="assets/data.js?v=48"></script>
-<script src="assets/storage.js?v=48"></script>
-<script src="assets/admin.js?v=48"></script>
+<script src="assets/config.js?v=49"></script>
+<script src="assets/data.js?v=49"></script>
+<script src="assets/storage.js?v=49"></script>
+<script src="assets/admin.js?v=49"></script>
 <script src="assets/pwa.js?v=1" defer></script>
 </body>
 </html>

@@ -539,6 +539,21 @@ const KMStore = (function () {
       .catch(() => []);
   }
 
+  /* أعضاء الموقع (من السيرفر، بالمفتاح السري) */
+  function adminMembers() {
+    if (!online()) return Promise.resolve([]);
+    return rpc('km_admin_members', { p_token: secret() }, 15000)
+      .then(r => (r.ok && Array.isArray(r.body)) ? r.body : [])
+      .catch(() => []);
+  }
+  /* الإدارة تحدد نوع الاشتراك والمدة لعضو */
+  function adminSetMemberPlan(device, plan, days) {
+    if (!online()) return Promise.resolve(false);
+    return rpc('km_admin_member_plan', { p_token: secret(), p_device: String(device), p_plan: String(plan), p_days: Number(days) }, 15000)
+      .then(r => !!(r.ok && r.body && r.body.ok))
+      .catch(() => false);
+  }
+
   function adminEdits() {
     if (!online()) return Promise.resolve([]);
     return rpc('km_admin_edits', { p_token: secret() }, 12000)
@@ -663,6 +678,7 @@ const KMStore = (function () {
     hasSecret, setSecret, clearSecret, checkSecret, secret,
     /* لوحة الإدارة */
     adminList, adminCounts, adminSellers, adminSet, adminRemove, membersCount,
+    adminMembers, adminSetMemberPlan,
     /* المشاهدات + الأعمدة الجديدة */
     trackView, topViewed, extrasSupported,
     /* الأعضاء والدعوات */

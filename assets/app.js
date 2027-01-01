@@ -1517,7 +1517,7 @@ function drawReferralCard(st) {
   const per = c.invitesPerBonus;
   const inCycle = inv % per;
   const code = st.ref_code || '';
-  const active = !!st.active && st.plan !== 'blocked';
+  const active = !!st.active && days > 0 && st.plan !== 'blocked';
   const link = refLink(code);
 
   box.innerHTML = `
@@ -1525,7 +1525,7 @@ function drawReferralCard(st) {
       <b>${active ? 'فاضل ' + arNum(days) + ' يوم' : 'الاشتراك'}</b>
       <span class="rc-plan ${active ? 'ok' : 'off'}">${active ? (st.plan === 'paid' ? 'مدفوع' : 'مجاني') : 'خلصت الأيام'}</span>
     </div>
-    <div class="rc-inv">دعيت <b>${arNum(inv)}</b> من ${arNum(per)} · ${active ? 'وكل ' + arNum(per) + ' أصحاب ياخدوا ' + arNum(c.bonusDays) + ' أيام زيادة' : 'جب ' + arNum(per - inCycle) + ' كمان عشان تاخد ' + arNum(c.bonusDays) + ' أيام'}</div>
+    <div class="rc-inv">دعيت <b>${arNum(inCycle)}</b> من ${arNum(per)} · ${active ? 'وكل ' + arNum(per) + ' أصحاب ياخدوا ' + arNum(c.bonusDays) + ' أيام زيادة' : 'جب ' + arNum(per - inCycle) + ' كمان عشان تاخد ' + arNum(c.bonusDays) + ' أيام'}</div>
     ${active ? '' : `<div class="rc-sub">مقدرتش تنشر إعلان جديد لحد ما تجيب ${arNum(per - inCycle)} أصحاب بلينكك أو تشترك. إعلاناتك المنشورة زي ما هي.</div>`}
     <div class="rc-link" dir="ltr">${esc(link)}</div>
     <div class="rc-acts">
