@@ -284,6 +284,14 @@ function toast(msg) {
 }
 
 /* ---------- كروت ---------- */
+function editChip(ad) {
+  const p = KMStore.editPendingOf(ad.id);
+  if (!p) return '';
+  return p.status === 'rejected'
+    ? '<span class="echip rej">طلب تعديلك اترفض</span>'
+    : '<span class="echip">تعديل بانتظار الموافقة</span>';
+}
+
 function adCard(ad, opts) {
   opts = opts || {};
   const c = catOf(ad.cat);
@@ -303,6 +311,8 @@ function adCard(ad, opts) {
       <div class="c-seller">${esc(KMStore.ownerName(ad))}${planChip(ad)}</div>
       <div class="meta">${I('pin')}<span class="m-place">${esc(ad.area || ad.city)}</span><i class="dot"></i><span>${relDate(ad.date)}</span></div>
       ${opts.status ? statusChip(ad) : ''}
+      ${opts.edit ? editChip(ad) : ''}
+      ${opts.edit ? `<span class="edit-link" role="button" tabindex="0" data-edit="${esc(ad.id)}">✎ عدّل الإعلان</span>` : ''}
       ${opts.del ? `<span class="del" role="button" tabindex="0" data-del="${esc(ad.id)}">${I('trash')}حذف الإعلان</span>` : ''}
     </div>
   </a>`;
@@ -326,6 +336,12 @@ document.addEventListener('click', (e) => {
       document.getElementById('count').textContent = pluralAds(left);
       if (!left) location.reload();
     }
+    return;
+  }
+  const ed = e.target.closest('[data-edit]');
+  if (ed) {
+    e.preventDefault(); e.stopPropagation();
+    location.href = 'add.html?edit=' + encodeURIComponent(ed.dataset.edit);
     return;
   }
   const d = e.target.closest('[data-del]');
@@ -554,6 +570,16 @@ function initAd() {
   document.title = ad.title + ' — KM Online';
   const url = location.origin + location.pathname + '?id=' + ad.id;
   const shareText = 'شوف الإعلان ده على كرم ميديا: ' + ad.title + ' — ' + num(ad.price) + ' ج.م\n' + url;
+  /* صاحب الإعلان: اللي الإعلان محفوظ على جهازه */
+  const mine = KMStore.myAds().some(a => String(a.id) === String(ad.id));
+  let pend = mine ? KMStore.editPendingOf(ad.id) : null;
+  function editBarHTML() {
+    if (!mine) return '';
+    let note = '';
+    if (pend && pend.status === 'pending') note = '<span class="eb pend">تعديل بانتظار موافقة الإدارة</span>';
+    else if (pend && pend.status === 'rejected') note = '<span class="eb rej">طلب تعديلك اترفض — الإعلان زي ما هو</span>';
+    return `<div class="edit-bar">${note}<a class="btn btn-ghost" href="add.html?edit=${encodeURIComponent(ad.id)}">✎ عدّل إعلانك</a></div>`;
+  }
   const adTel = phoneIntl(ad.phone);     /* رقم صاحب الإعلان — مش رقم الزائر */
   const wa = adTel ? 'https://wa.me/' + adTel + '?text=' + encodeURIComponent('السلام عليكم، شفت إعلانك على كرم ميديا: ' + ad.title + ' (' + num(ad.price) + ' ج.م)\n' + url) : '';
   const waShare = 'https://wa.me/?text=' + encodeURIComponent(shareText);
@@ -572,6 +598,7 @@ function initAd() {
     </div>
     <div class="detail">
       ${ad.status && ad.status !== 'approved' ? `<div class="owner-note">${ad.status === 'rejected' ? 'الإعلان ده مرفوض ومش ظاهر للناس.' : 'الإعلان ده مستني موافقة الإدارة ومش ظاهر للناس.'}</div>` : ''}
+      <div id="edit-slot"></div>
       <div class="d-head">
         <div class="d-price">${money(ad.price)}</div>
         <span class="fav big ${isFav(ad.id) ? 'on' : ''}" role="button" tabindex="0" data-fav="${esc(ad.id)}" aria-label="حفظ في المفضلة">${isFav(ad.id) ? I('heartFill') : I('heart')}</span>
@@ -620,6 +647,34 @@ function initAd() {
         </ul>
       </details>
     </div>`;
+
+  /* ---------- شريط «عدّل إعلانك» لصاحب الإعلان (لو الخاصية متاحة على السيرفر) ---------- */
+  if (mine) {
+    KMStore.editsSupported().then(ok => {
+      const slot = document.getElementById('edit-slot');
+      if (slot && ok) slot.innerHTML = editBarHTML();
+    });
+  }
+
+  /* ---------- حالة طلب التعديل: لو الإدارة قررت، بنحدّث الحالة ---------- */
+  if (mine && pend && pend.status === 'pending') {
+    KMStore.editsFor(ad.id).then(list => {
+      const row = list && list[0];
+      if (!row) return;
+      const slot = document.getElementById('edit-slot');
+      if (row.status === 'approved') {
+        KMStore.applyEditLocal(ad.id, row.payload);
+        pend = null;
+        if (slot) slot.innerHTML = editBarHTML();
+        toast('التعديل اتوافق عليه واتنشر');
+        setTimeout(() => location.reload(), 900);
+      } else if (row.status === 'rejected') {
+        KMStore.setEditStatus(ad.id, 'rejected');
+        pend = { status: 'rejected' };
+        if (slot) slot.innerHTML = editBarHTML();
+      }
+    });
+  }
 
   /* ---------- عارض 360: اسحب الصورة تلف ---------- */
   (function initSpin() {
@@ -729,6 +784,10 @@ function initAdd() {
   const phHint = document.getElementById('ph-hint');
   let photos = [];
 
+  /* وضع التعديل: add.html?edit=<رقم الإعلان> — لصاحب الإعلان بس (اللي على الجهاز ده) */
+  const editId = (new URLSearchParams(location.search).get('edit') || '').trim();
+  const editing = editId ? (KMStore.myAds().filter(a => String(a.id) === editId)[0] || null) : null;
+
   nameIn.value = KMStore.myName() || '';
   phoneIn.value = KMStore.myPhone() || '';
   function currentName() { return (nameIn.value || '').trim() || KMStore.myName() || 'مستخدم كرم ميديا'; }
@@ -756,6 +815,39 @@ function initAdd() {
       ? '<option value="">اختار المنطقة</option>' + list.map(a => `<option>${esc(a)}</option>`).join('')
       : '<option value="">اختار المحافظة الأول</option>';
   });
+
+  if (editId) {
+    const h1 = form.querySelector('h1');
+    const sub = form.querySelector('.sub');
+    const btn = form.querySelector('button[type="submit"]');
+    if (!editing) {
+      if (h1) h1.textContent = 'الإعلان مش موجود';
+      if (sub) sub.textContent = 'الإعلان ده مش من إعلاناتك على الجهاز ده، فمش تقدر تعدّله من هنا.';
+      if (btn) { btn.disabled = true; btn.textContent = 'مش متاح'; }
+      return;
+    }
+    KMStore.editsSupported().then(ok => {
+      if (ok) return;
+      if (sub) sub.textContent = 'خاصية التعديل لسه مش مفعّلة على السيرفر — كلم الإدارة.';
+      if (btn) { btn.disabled = true; btn.textContent = 'مش متاح دلوقتي'; }
+    });
+    if (h1) h1.textContent = 'عدّل إعلانك';
+    if (sub) sub.textContent = 'التعديل بيروح للإدارة الأول. إعلانك المنشور بيفضل زي ما هو لحد ما تتوافق عليه.';
+    if (btn) btn.textContent = 'ابعت التعديل للموافقة';
+    document.title = 'تعديل إعلان — KM Online';
+    document.getElementById('f-title').value = editing.title || '';
+    nameIn.value = editing.sellerName || KMStore.myName() || '';
+    phoneIn.value = editing.phone ? phoneNorm(editing.phone) : (KMStore.myPhone() || '');
+    document.getElementById('f-price').value = editing.price || '';
+    if (condSel) condSel.value = editing.cond === 'new' ? 'new' : 'used';
+    if (editing.cat) catSel.value = editing.cat;
+    if (editing.city) { citySel.value = editing.city; citySel.dispatchEvent(new Event('change')); }
+    if (editing.area) areaSel.value = editing.area;
+    document.getElementById('f-desc').value = editing.desc || '';
+    photos = (editing.imgs || []).slice(0, KMStore.planOf(currentName()).maxPhotos);
+    renderPreviews();
+    refreshPlan();
+  }
 
   pick.addEventListener('click', () => fileIn.click());
   fileIn.addEventListener('change', async () => {
@@ -834,6 +926,34 @@ function initAdd() {
     if (!photos.length) return toast('ضيف صورة واحدة على الأقل');
 
     const nm = currentName();
+
+    /* تعديل إعلان موجود: طلب للإدارة، مش إعلان جديد */
+    if (editing) {
+      KMStore.setMyName(nm);
+      KMStore.setMyPhone(phone);
+      const payload = {
+        title: title,
+        description: desc || title,
+        price: price,
+        category: cat,
+        city: city,
+        area: area,
+        cond: cond,
+        phone: phone,
+        seller_name: nm,
+        images: photos
+      };
+      const btn = form.querySelector('button[type="submit"]');
+      if (btn) btn.disabled = true;
+      KMStore.submitEdit(editing.id, payload).then(r => {
+        if (btn) btn.disabled = false;
+        if (r && r.conflict) return toast('عندك طلب تعديل مستني موافقة الإدارة على الإعلان ده');
+        if (!r || !r.ok) return toast('مش عارف أبعت طلب التعديل — اتأكد من النت وجرّب تاني');
+        toast('طلب التعديل راح للإدارة — إعلانك القديم لسه زي ما هو لحد الموافقة');
+        setTimeout(() => location.href = 'myads.html', 1300);
+      });
+      return;
+    }
     const q = KMStore.quota(nm);
     if (!q.ok) {
       return toast(q.plan.tier === 'free'
@@ -874,12 +994,40 @@ function initFavorites() {
 
 /* ---------- إعلاناتي ---------- */
 function initMyAds() {
-  const rows = KMStore.myAds().sort((a, b) => String(b.date).localeCompare(String(a.date)));
   const grid = document.getElementById('grid');
   const empty = document.getElementById('empty');
-  document.getElementById('count').textContent = pluralAds(rows.length);
-  if (!rows.length) { grid.style.display = 'none'; empty.style.display = 'block'; return; }
-  grid.innerHTML = rows.map(a => adCard(a, { del: true, status: true })).join('');
+  let rows = [];
+  let canEdit = false;
+  function draw() {
+    rows = KMStore.myAds().sort((a, b) => String(b.date).localeCompare(String(a.date)));
+    document.getElementById('count').textContent = pluralAds(rows.length);
+    if (!rows.length) { grid.style.display = 'none'; empty.style.display = 'block'; return; }
+    grid.style.display = '';
+    grid.innerHTML = rows.map(a => adCard(a, { del: true, status: true, edit: canEdit })).join('');
+  }
+  draw();
+  KMStore.editsSupported().then(ok => { if (ok) { canEdit = true; draw(); } });
+
+  /* حالة طلبات التعديل: بنسأل السيرفر لو فيه طلب مستني */
+  const waiting = rows.filter(a => {
+    const p = KMStore.editPendingOf(a.id);
+    return p && p.status === 'pending';
+  });
+  if (waiting.length) {
+    Promise.all(waiting.map(a => KMStore.editsFor(a.id).then(list => ({ a: a, row: list && list[0] }))))
+      .then(out => {
+        let changed = false;
+        out.forEach(x => {
+          if (!x.row) return;
+          if (x.row.status === 'approved') { KMStore.applyEditLocal(x.a.id, x.row.payload); changed = true; }
+          else if (x.row.status === 'rejected') { KMStore.setEditStatus(x.a.id, 'rejected'); changed = true; }
+        });
+        if (changed) {
+          draw();
+          toast('حالة طلب التعديل اتحدثت');
+        }
+      });
+  }
 }
 
 /* ---------- صفحة البائع ---------- */
