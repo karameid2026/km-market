@@ -29,7 +29,7 @@ const I = (n) => ICONS[n] || '';
 
 /* ---------- أدوات ---------- */
 const esc = (s) => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-const num = (n) => Number(n || 0).toLocaleString('en-US');
+const num = (n) => Number(n || 0).toLocaleString('ar-EG');
 const AR_D = '٠١٢٣٤٥٦٧٨٩';
 const arNum = (v) => String(v).replace(/[0-9]/g, d => AR_D[+d]);
 const money = (n) => num(n) + ' <span>ج.م</span>';
@@ -65,6 +65,27 @@ function phoneIntl(v) {                /* 2010xxxxxxx للواتساب والا�
 function phonePretty(v) {              /* +20 101 234 5678 */
   const l = phoneNorm(v);
   return l ? '+20 ' + l.slice(1, 4) + ' ' + l.slice(4, 7) + ' ' + l.slice(7) : '';
+}
+
+/* ---------- مودال تأكيد بشكل الموقع ---------- */
+function kmConfirm(opts) {
+  opts = opts || {};
+  return new Promise(resolve => {
+    const wrap = document.createElement('div');
+    wrap.className = 'km-modal';
+    wrap.innerHTML = `<div class="km-modal-box">
+      <h3>${esc(opts.title || 'متأكد؟')}</h3>
+      <p>${esc(opts.text || '')}</p>
+      <div class="km-modal-btns">
+        <button class="km-modal-ok" type="button">${esc(opts.ok || 'تمام')}</button>
+        <button class="km-modal-no" type="button">${esc(opts.no || 'إلغاء')}</button>
+      </div></div>`;
+    document.body.appendChild(wrap);
+    const done = (v) => { wrap.remove(); resolve(v); };
+    wrap.querySelector('.km-modal-ok').addEventListener('click', () => done(true));
+    wrap.querySelector('.km-modal-no').addEventListener('click', () => done(false));
+    wrap.addEventListener('click', (ev) => { if (ev.target === wrap) done(false); });
+  });
 }
 
 /* ---------- بحث متسامح ----------
@@ -347,14 +368,20 @@ document.addEventListener('click', (e) => {
   const d = e.target.closest('[data-del]');
   if (d) {
     e.preventDefault(); e.stopPropagation();
-    if (!confirm('تحذف الإعلان ده؟ مش هينفع ترجع تاني.')) return;
-    const card = d.closest('.card'); if (card) card.remove();
-    const left = document.querySelectorAll('#grid .card').length;
-    const cnt = document.getElementById('count'); if (cnt) cnt.textContent = pluralAds(left);
-    KMStore.remove(d.dataset.del, (ok) => {
-      toast(ok ? 'الإعلان اتحذف' : 'اتشال من إعلاناتك — ولو عايزه يختفي من الموقع كلم الإدارة');
-    });
-    if (!left) location.reload();
+    const id = d.dataset.del;
+    kmConfirm({ title: 'تحذف الإعلان؟', text: 'هيتشال من إعلاناتك على الجهاز ده، وطلب الحذف من الموقع بيروح للإدارة.', ok: 'احذف', no: 'رجوع' })
+      .then(yes => {
+        if (!yes) return;
+        const card = d.closest('.card'); if (card) card.remove();
+        const left = document.querySelectorAll('#grid .card').length;
+        const cnt = document.getElementById('count'); if (cnt) cnt.textContent = pluralAds(left);
+        KMStore.remove(id, () => {});
+        KMStore.requestDelete(id).then(r => {
+          toast(r && r.ok ? 'اتشال من جهازك — طلب الحذف من الموقع راح للإدارة'
+            : 'اتشال من جهازك — عشان يتشال من الموقع كلم الإدارة');
+        });
+        if (!left) setTimeout(() => location.reload(), 1200);
+      });
   }
 });
 
@@ -392,6 +419,8 @@ function initHome() {
   const latest = ads.slice().sort((a, b) => String(b.date).localeCompare(String(a.date))).slice(0, 8);
   const fEl = document.getElementById('featured'), lEl = document.getElementById('latest');
   if (fEl) fEl.innerHTML = feat.map(a => adCard(a)).join('');
+  const featSec = document.getElementById('feat-sec');
+  if (featSec && !feat.length) featSec.style.display = 'none';
   if (lEl) lEl.innerHTML = latest.map(a => adCard(a)).join('');
   bindSuggest(document.getElementById('hero-q'), document.getElementById('sug'));
 }
@@ -438,9 +467,10 @@ function initListings() {
   const sortSel = document.getElementById('sort');
   const minI = document.getElementById('min'), maxI = document.getElementById('max');
 
-  citySel.innerHTML = '<option value="">كل المحافظات</option>' + CITIES.map(x => `<option ${x === state.city ? 'selected' : ''}>${esc(x)}</option>`).join('');
+  const regions = (typeof kmAllRegions === 'function') ? kmAllRegions() : CITIES;
+  citySel.innerHTML = '<option value="">كل المحافظات</option>' + regions.map(x => `<option ${x === state.city ? 'selected' : ''}>${esc(x)}</option>`).join('');
   function fillAreas() {
-    const list = state.city ? (AREAS[state.city] || []) : [].concat.apply([], Object.values(AREAS));
+    const list = state.city ? ((typeof kmCenters === 'function' ? kmCenters(state.city) : []) || []) : [];
     areaSel.innerHTML = '<option value="">كل المناطق</option>' + list.map(x => `<option ${x === state.area ? 'selected' : ''}>${esc(x)}</option>`).join('');
   }
   fillAreas();
@@ -618,7 +648,6 @@ function initAd() {
           <div class="s-name">${esc(s.name)}${planChip(ad)}</div>
           <div class="s-sub">عضو من ${esc(s.since)} · بيبيع في ${esc(c.name)}</div>
         </div>
-        <span class="verified">${I('check')}موثّق</span>
       </a>
       <div class="seller-link-row"><a href="${sellerUrl}">شوف كل إعلانات ${esc(owner)} ←</a></div>
       ${adTel ? `<div class="cta">
@@ -626,7 +655,8 @@ function initAd() {
         <a class="btn btn-call" href="tel:+${adTel}">${I('call')}اتصال</a>
       </div>
       <div class="phone-line" dir="ltr">${esc(phonePretty(ad.phone))}</div>`
-      : `<div class="phone-line off">صاحب الإعلان مبيّنش رقم تليفون — كلّم الإدارة لو محتاج توصله.</div>`}
+      : `<div class="cta"><a class="btn btn-wa" href="https://wa.me/${WA_NUMBER}?text=${encodeURIComponent('السلام عليكم، عايز أستفسر عن الإعلان: ' + ad.title + '\n' + url)}" target="_blank" rel="noopener">${I('wa')}كلّم الإدارة</a></div>
+         <div class="phone-line off">الإعلان ده مش فيه رقم للبائع — تقدر تسأل الإدارة عنه.</div>`}
       <div class="cta-row share-row">
         <a class="btn btn-ghost" href="${waShare}" target="_blank" rel="noopener">${I('wa')}شارك على واتساب</a>
         <button class="btn btn-ghost" type="button" id="copy-btn">${I('copy')}نسخ اللينك</button>
@@ -806,14 +836,32 @@ function initAdd() {
 
   catSel.innerHTML = CATEGORIES.map(c => `<option value="${c.id}" ${c.enabled ? '' : 'disabled'}>${esc(c.name)}${c.enabled ? '' : ' (قريبًا)'}</option>`).join('');
   catSel.value = CATEGORIES.find(c => c.enabled).id;
-  citySel.innerHTML = '<option value="">اختار المحافظة</option>' + CITIES.map(c => `<option>${esc(c)}</option>`).join('');
-  areaSel.innerHTML = '<option value="">اختار المحافظة الأول</option>';
+  /* المكان: الدولة ← المحافظة ← المركز/المدينة/القرية */
+  const countrySel = document.getElementById('f-country');
+  const countries = (typeof KM_COUNTRIES !== 'undefined') ? KM_COUNTRIES : [{ id: 'eg', name: 'مصر', gov: true }];
+  if (countrySel) countrySel.innerHTML = countries.map(c => `<option value="${c.id}">${esc(c.name)}</option>`).join('');
+
+  function fillPlaces() {
+    const cid = countrySel ? countrySel.value : 'eg';
+    const country = countries.filter(c => c.id === cid)[0] || countries[0];
+    if (country.gov && typeof KM_EG !== 'undefined') {
+      citySel.innerHTML = '<option value="">اختار المحافظة</option>' + Object.keys(KM_EG).map(g => `<option>${esc(g)}</option>`).join('');
+      areaSel.innerHTML = '<option value="">اختار المحافظة الأول</option>';
+    } else {
+      citySel.innerHTML = `<option value="${esc(country.name)}">${esc(country.name)}</option>`;
+      citySel.value = country.name;
+      const list = (typeof KM_CITIES !== 'undefined' && KM_CITIES[cid]) ? KM_CITIES[cid] : [];
+      areaSel.innerHTML = '<option value="">اختار المدينة</option>' + list.map(a => `<option>${esc(a)}</option>`).join('');
+    }
+  }
+  if (countrySel) countrySel.addEventListener('change', fillPlaces);
+  fillPlaces();
 
   citySel.addEventListener('change', () => {
-    const list = AREAS[citySel.value] || [];
+    const list = (typeof kmCenters === 'function') ? kmCenters(citySel.value) : [];
     areaSel.innerHTML = list.length
-      ? '<option value="">اختار المنطقة</option>' + list.map(a => `<option>${esc(a)}</option>`).join('')
-      : '<option value="">اختار المحافظة الأول</option>';
+      ? '<option value="">اختار المركز / المدينة / القرية</option>' + list.map(a => `<option>${esc(a)}</option>`).join('')
+      : '<option value="">مفيش قايمة للمحافظة دي</option>';
   });
 
   if (editId) {
@@ -841,7 +889,15 @@ function initAdd() {
     document.getElementById('f-price').value = editing.price || '';
     if (condSel) condSel.value = editing.cond === 'new' ? 'new' : 'used';
     if (editing.cat) catSel.value = editing.cat;
-    if (editing.city) { citySel.value = editing.city; citySel.dispatchEvent(new Event('change')); }
+    if (editing.city) {
+      if (countrySel) {
+        const asCountry = countries.filter(c => c.name === editing.city)[0];
+        countrySel.value = asCountry ? asCountry.id : 'eg';
+        fillPlaces();
+      }
+      citySel.value = editing.city;
+      citySel.dispatchEvent(new Event('change'));
+    }
     if (editing.area) areaSel.value = editing.area;
     document.getElementById('f-desc').value = editing.desc || '';
     photos = (editing.imgs || []).slice(0, KMStore.planOf(currentName()).maxPhotos);
@@ -972,13 +1028,23 @@ function initAdd() {
       phone: phone,
       imgs: photos
     };
+    const sendBtn = form.querySelector('button[type="submit"]');
+    if (sendBtn) { sendBtn.disabled = true; sendBtn.textContent = 'بيتبعت…'; }
     try {
       KMStore.add(ad, (ok) => {
-        if (!ok) toast('مفيش اتصال — الإعلان اتحفظ على جهازك وهيتعاد إرساله لما النت يرجع');
+        if (sendBtn) { sendBtn.disabled = false; sendBtn.textContent = 'إرسال الإعلان للموافقة'; }
+        if (!ok) {
+          toast('مفيش اتصال — الإعلان اتحفظ على جهازك وهيتعاد إرساله لما النت يرجع');
+          setTimeout(() => location.href = 'myads.html', 1100);
+          return;
+        }
+        toast('إعلانك اتبعت وهيظهر بعد موافقة الإدارة');
+        setTimeout(() => location.href = 'myads.html', 900);
       });
-      toast('إعلانك اتبعت وهيظهر بعد موافقة الإدارة');
-      setTimeout(() => location.href = 'myads.html', 1000);
-    } catch (err) { toast('المساحة اتملت — جرّب صور أقل'); }
+    } catch (err) {
+      if (sendBtn) { sendBtn.disabled = false; sendBtn.textContent = 'إرسال الإعلان للموافقة'; }
+      toast('المساحة اتملت — جرّب صور أقل');
+    }
   });
 }
 
@@ -1058,6 +1124,11 @@ function initSeller() {
 
   document.title = name + ' — KM Online';
   const waText = encodeURIComponent('السلام عليكم، عايز أتواصل بخصوص إعلانات ' + name + ' على كرم ميديا');
+  /* رقم البائع نفسه: من أحدث إعلان فيه رقم — مش رقم الإدارة */
+  const sellerTel = (function () {
+    const withTel = all.filter(a => phoneIntl(a.phone)).sort((a, b) => String(b.date).localeCompare(String(a.date)))[0];
+    return withTel ? phoneIntl(withTel.phone) : '';
+  })();
 
   root.innerHTML = `
     <div class="seller-head">
@@ -1071,14 +1142,12 @@ function initSeller() {
         </div>
       </div>
     </div>
-    <div class="sh-acts">
-      <a class="btn btn-wa" href="https://wa.me/${WA_NUMBER}?text=${waText}" target="_blank" rel="noopener">${I('wa')}تواصل على واتساب</a>
-      <a class="btn btn-ghost" href="tel:+${WA_NUMBER}">${I('call')}اتصال</a>
+    ${sellerTel ? `<div class="sh-acts">
+      <a class="btn btn-wa" href="https://wa.me/${sellerTel}?text=${waText}" target="_blank" rel="noopener">${I('wa')}تواصل على واتساب</a>
+      <a class="btn btn-ghost" href="tel:+${sellerTel}">${I('call')}اتصال</a>
     </div>
-    <div class="note sh-note">
-      ${I('info')}
-      <span>الإعلانات بتتحفظ على سيرفر كرم ميديا وبتظهر لكل الناس. والتواصل بيروح لرقم إدارة كرم ميديا.</span>
-    </div>
+    <div class="phone-line" dir="ltr">${esc(phonePretty(sellerTel))}</div>`
+    : `<div class="note sh-note">${I('info')}<span>البائع ده مش حاطط رقم تليفون في إعلاناته.</span></div>`}
     <div class="sec-head"><h2 class="sec-title">إعلانات ${esc(name)}</h2><span class="cnt">${pluralAds(shown.length)}</span></div>
     <div class="grid" id="seller-grid"></div>
     <div class="empty" id="seller-empty" style="display:none"><b>مفيش إعلانات منشورة</b>البائع ده معندهوش إعلانات ظاهرة دلوقتي.</div>
