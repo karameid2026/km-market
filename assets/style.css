@@ -601,3 +601,5 @@ button{font-family:inherit}
 @keyframes kmFootShine{0%,72%{background-position:-150% 0,0 0}100%{background-position:250% 0,0 0}}
 @media (prefers-reduced-motion: reduce){.foot .foot-mark{animation:none}}
 .km-inst-x{font-style:normal;margin-inline-start:3px;padding:0 3px;font-size:15px;line-height:1;opacity:.55;cursor:pointer}
+.phone-line{margin:10px 0 0;text-align:center;font:800 15px/1.4 Cairo,system-ui,sans-serif;color:#0B2A5B;letter-spacing:.5px}
+.phone-line.off{font:600 13px/1.6 Cairo,system-ui,sans-serif;color:#6B7A90;letter-spacing:0}
