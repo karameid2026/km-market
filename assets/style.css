@@ -287,7 +287,7 @@ button{font-family:inherit}
 .gate p{font-size:12.5px;color:var(--muted);margin:0 0 14px}
 .gate input{width:100%;border:1px solid var(--line);border-radius:12px;padding:12px;font-family:inherit;font-size:18px;font-weight:800;text-align:center;letter-spacing:7px;margin-bottom:10px;color:var(--navy)}
 .gate .err{color:#B3261E;font-size:12.5px;font-weight:700;min-height:16px;margin-top:8px}
-.tabs3{display:flex;align-items:center;gap:6px;overflow-x:auto;scrollbar-width:none;-ms-overflow-style:none;background:#fff;border:1px solid var(--line);border-radius:14px;padding:6px;margin:4px 0 14px}
+.tabs3{display:flex;align-items:center;flex-wrap:nowrap;gap:6px;overflow-x:auto;scrollbar-width:none;-ms-overflow-style:none;background:#fff;border:1px solid var(--line);border-radius:14px;padding:6px;margin:4px 0 10px}
 .tabs3::-webkit-scrollbar{display:none}
 .tabs3 button{flex:0 0 auto;display:inline-flex;align-items:center;gap:5px;white-space:nowrap;font-family:inherit;font-size:12px;font-weight:800;color:var(--muted);background:none;border:0;border-radius:10px;padding:9px 11px;cursor:pointer;line-height:1.2}
 .tabs3 button b{display:inline-grid;place-items:center;min-width:18px;height:18px;background:#EEF1F6;border-radius:6px;font-size:10.5px;font-weight:800;padding:0 4px;margin:0;line-height:1}
@@ -340,8 +340,6 @@ button{font-family:inherit}
 .spin-hint{position:absolute;bottom:10px;inset-inline:0;margin:0 auto;width:max-content;max-width:88%;background:rgba(11,42,91,.82);color:#fff;font-size:11px;font-weight:700;border-radius:20px;padding:6px 12px}
 
 /* ====== قائمة الاشتراكات في الإدارة ====== */
-.tabs3{flex-wrap:wrap;overflow:visible}
-.tabs3 button{font-size:12px}
 .sublist{display:flex;flex-direction:column;gap:8px}
 .subrow{display:flex;align-items:center;justify-content:space-between;gap:10px;background:#fff;border:1px solid var(--line);border-radius:12px;padding:10px 12px}
 .subname{min-width:0}
