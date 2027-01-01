@@ -1093,9 +1093,9 @@ function initAdd() {
       if (maxAds == null) {
         planLine.innerHTML = 'عندك إعلانات غير محدودة — استخدمت ' + N(q.used) + '. ولحد ' + N(q.plan.maxPhotos) + ' صور للإعلان.';
       } else if (left === 0) {
-        planLine.innerHTML = 'استخدمت كل إعلاناتك (' + N(q.used) + ' من ' + N(maxAds) + ').';
+        planLine.innerHTML = 'استخدمت كل إعلاناتك (' + N(q.used) + ' من ' + N(maxAds) + '). لو مسحت إعلان، المكان بيفضى بعد ما الحذف يتم.';
       } else {
-        planLine.innerHTML = 'عندك ' + N(maxAds) + ' إعلانات مسموح — استخدمت ' + N(q.used) + '، فاضل ' + N(left) + '. ولحد ' + N(q.plan.maxPhotos) + ' صور للإعلان.';
+        planLine.innerHTML = 'عندك ' + N(maxAds) + ' إعلانات بس — استخدمت ' + N(q.used) + '، فاضل ' + N(left) + '. ولحد ' + N(q.plan.maxPhotos) + ' صور للإعلان.';
       }
     }
     if (phLimit) phLimit.innerHTML = 'تقدر تضيف لحد ' + N(q.plan.maxPhotos) + ' صور · JPG أو PNG';
@@ -1488,6 +1488,16 @@ function initMyAds() {
   function draw() {
     rows = KMStore.myAds().sort((a, b) => String(b.date).localeCompare(String(a.date)));
     document.getElementById('count').textContent = pluralAds(rows.length);
+    const chip = document.getElementById('quota-chip');
+    if (chip) {
+      const q = KMStore.quota(KMStore.myName() || '');
+      const left = Math.max(0, q.plan.maxAds - q.used);
+      chip.innerHTML = q.plan.maxAds > 900
+        ? 'إعلاناتك غير محدودة — استخدمت <b class="num">' + arNum(q.used) + '</b>'
+        : (left === 0
+          ? 'استخدمت كل إعلاناتك (<b class="num">' + arNum(q.used) + '</b> من <b class="num">' + arNum(q.plan.maxAds) + '</b>)'
+          : 'فاضل <b class="num">' + arNum(left) + '</b> من <b class="num">' + arNum(q.plan.maxAds) + '</b> إعلانات');
+    }
     if (!rows.length) { grid.style.display = 'none'; empty.style.display = 'block'; return; }
     grid.style.display = '';
     grid.innerHTML = rows.map(a => '<div class="myad">' + adCard(a, { minimal: true }) + myadBar(a) + '</div>').join('');
