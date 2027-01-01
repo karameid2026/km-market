@@ -20,15 +20,18 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800;900&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="assets/style.css?v=26">
+<link rel="stylesheet" href="assets/style.css?v=27">
 </head>
 <body data-page="add">
 
 <header class="hdr">
   <div class="wrap hdr-in">
+    <div class="hdr-right">
+    <button class="hdr-back" type="button" aria-label="رجوع" onclick="kmBack()"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="m9 5 7 7-7 7"/></svg></button>
     <a class="brand" href="index.html">
       <span class="brand-mark" role="img" aria-label="KM Online"><span class="bm-letters"><span class="bm-k">K</span><span class="bm-m">M</span></span><span class="bm-online">online</span></span>
     </a>
+    </div>
     <a class="hdr-add" href="add.html">+ أضف إعلان</a>
   </div>
 </header>
@@ -94,11 +97,13 @@
     <div class="group">
       <label for="f-city">المحافظة <i>*</i></label>
       <select id="f-city"></select>
+      <input id="f-city-free" type="text" placeholder="أو اكتب المحافظة بإيدك لو مش في القايمة" autocomplete="off" maxlength="40">
     </div>
 
     <div class="group">
       <label for="f-area">المركز / المدينة / القرية</label>
       <select id="f-area"></select>
+      <input id="f-area-free" type="text" placeholder="أو اكتب المركز / القرية بإيدك لو مش في القايمة" autocomplete="off" maxlength="60">
     </div>
 
     <div class="group">
@@ -148,11 +153,11 @@
   </a>
 </nav>
 
-<script src="assets/config.js?v=26"></script>
-<script src="assets/data.js?v=26"></script>
-<script src="assets/locations.js?v=26"></script>
-<script src="assets/storage.js?v=26"></script>
-<script src="assets/app.js?v=26"></script>
+<script src="assets/config.js?v=27"></script>
+<script src="assets/data.js?v=27"></script>
+<script src="assets/locations.js?v=27"></script>
+<script src="assets/storage.js?v=27"></script>
+<script src="assets/app.js?v=27"></script>
 <script src="assets/pwa.js?v=1" defer></script>
 </body>
 </html>
