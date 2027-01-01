@@ -857,6 +857,12 @@ function initAdd() {
   if (countrySel) countrySel.addEventListener('change', fillPlaces);
   fillPlaces();
 
+  /* خانة الكتابة اليدوية: لو المستخدم كتب حاجة بإيده، هي اللي تتاخد */
+  const cityFree = document.getElementById('f-city-free');
+  const areaFree = document.getElementById('f-area-free');
+  if (citySel && cityFree) citySel.addEventListener('change', () => { cityFree.value = ''; });
+  if (areaSel && areaFree) areaSel.addEventListener('change', () => { areaFree.value = ''; });
+
   citySel.addEventListener('change', () => {
     const list = (typeof kmCenters === 'function') ? kmCenters(citySel.value) : [];
     areaSel.innerHTML = list.length
@@ -899,6 +905,8 @@ function initAdd() {
       citySel.dispatchEvent(new Event('change'));
     }
     if (editing.area) areaSel.value = editing.area;
+    if (cityFree && editing.city && !Array.from(citySel.options).some(o => o.value === editing.city)) cityFree.value = editing.city;
+    if (areaFree && editing.area && !Array.from(areaSel.options).some(o => o.value === editing.area)) areaFree.value = editing.area;
     document.getElementById('f-desc').value = editing.desc || '';
     photos = (editing.imgs || []).slice(0, KMStore.planOf(currentName()).maxPhotos);
     renderPreviews();
@@ -969,8 +977,8 @@ function initAdd() {
     e.preventDefault();
     const title = document.getElementById('f-title').value.trim();
     const price = Number(document.getElementById('f-price').value);
-    const city = citySel.value;
-    const area = areaSel.value;
+    const city = ((cityFree && cityFree.value) || '').trim() || citySel.value;
+    const area = ((areaFree && areaFree.value) || '').trim() || areaSel.value;
     const cat = catSel.value;
     const cond = condSel ? (condSel.value || 'used') : 'used';
     const desc = document.getElementById('f-desc').value.trim();
@@ -978,7 +986,7 @@ function initAdd() {
     if (!title) return toast('اكتب عنوان للإعلان');
     if (!phone) return toast('اكتب رقم تليفون صح: 01xxxxxxxxx أو +20xxxxxxxxxx');
     if (!price || price <= 0) return toast('اكتب سعر صحيح');
-    if (!city) return toast('اختار المحافظة');
+    if (!city) return toast('اختار المحافظة أو اكتبها بإيدك');
     if (!photos.length) return toast('ضيف صورة واحدة على الأقل');
 
     const nm = currentName();
