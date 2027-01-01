@@ -74,7 +74,7 @@ const KMStore = (function () {
   }
 
   /* ---------- تحويل بين صف السيرفر وشكل الإعلان في الموقع ---------- */
-  function today() {
+  function utcToday() {
     const d = new Date();
     return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
   }
@@ -120,7 +120,7 @@ const KMStore = (function () {
       featured: !!a.featured,
       cond: a.cond === 'new' ? 'new' : 'used',
       seller_name: a.sellerName || null,
-      ad_date: a.date || today()
+      ad_date: a.date || utcToday()
     };
     if (extras) {
       row.sub = a.sub || null;
@@ -128,6 +128,9 @@ const KMStore = (function () {
       row.old_price = a.offer && Number(a.oldPrice) > 0 ? Number(a.oldPrice) : null;
       row.offer_end = a.offer && a.offerEnd ? String(a.offerEnd).slice(0, 10) : null;
     }
+    /* عمود device بيتبعت بس لو الدالة اللي بتتحقق من الملكية موجودة على السيرفر،
+       وإلا الإدخال نفسه هيفشل لأن العمود مش موجود */
+    if (delOk === true) row.device = deviceId();
     return row;
   }
 
@@ -194,10 +197,14 @@ const KMStore = (function () {
   function load() {
     if (loading) return loading;
     if (!online()) { mode = 'local'; loading = Promise.resolve(mode); return loading; }
-    loading = Promise.all([
+    /* بنسأل الأول لو الحذف الفوري متاح، عشان الإعلانات الجديدة تتسجل باسم الجهاز */
+    loading = deleteSupported()
+      .then(() => serverToday())
+      .then(sc => { if (sc != null && sc > dayLedger().n) write(DAY_KEY, { d: cairoDate(), n: sc }); })
+      .then(() => Promise.all([
       call('/rest/v1/ads?select=*&status=eq.approved&order=created_at.desc', { method: 'GET' }, 6000),
       call('/rest/v1/seller_plans?select=name,tier', { method: 'GET' }, 6000)
-    ]).then(function (res) {
+    ])).then(function (res) {
       const adsRes = res[0], plansRes = res[1];
       if (adsRes.ok && Array.isArray(adsRes.body)) {
         remoteAds = adsRes.body.map(fromRow);
@@ -380,10 +387,74 @@ const KMStore = (function () {
     const k = nameKey(name);
     return ads().filter(a => ownerName(a) === k);
   }
+  /* قايمة إعلانات من غير تكرار (publicAds بيدخل فيها إعلانات الجهاز كمان) */
+  function adsUnique() {
+    const m = {};
+    ads().forEach(a => { if (a && a.id != null) m[String(a.id)] = a; });
+    return Object.keys(m).map(k => m[k]);
+  }
+  function adsByOwnerUnique(name) {
+    const k = nameKey(name);
+    return adsUnique().filter(a => ownerName(a) === k);
+  }
   function quota(name) {
     const plan = planOf(name);
-    const used = adsByOwner(name).length;
+    const used = adsByOwnerUnique(name).length;
     return { plan: plan, used: used, left: Math.max(0, plan.maxAds - used), ok: used < plan.maxAds };
+  }
+
+  /* تاريخ النهاردة بتوقيت القاهرة (مش UTC) — 'YYYY-MM-DD' */
+  function cairoDate(d) {
+    const t = d || new Date();
+    try {
+      return new Intl.DateTimeFormat('en-CA', { timeZone: 'Africa/Cairo', year: 'numeric', month: '2-digit', day: '2-digit' }).format(t);
+    } catch (e) {
+      return t.getFullYear() + '-' + String(t.getMonth() + 1).padStart(2, '0') + '-' + String(t.getDate()).padStart(2, '0');
+    }
+  }
+
+  /* دفتر يومي على الجهاز: العدد بيزيد مع كل نشر ومابينقصش لما يحذف */
+  const DAY_KEY = 'km_day_v1';
+  function dayLedger() {
+    const v = read(DAY_KEY, null) || {};
+    const t = cairoDate();
+    if (v && v.d === t && typeof v.n === 'number') return v;
+    return { d: t, n: 0 };
+  }
+  function bumpDay() {
+    const v = dayLedger();
+    write(DAY_KEY, { d: v.d, n: v.n + 1 });
+  }
+  let todayOk = null;
+  function todaySupported() {
+    if (todayOk !== null) return Promise.resolve(todayOk);
+    if (!online()) return Promise.resolve(false);
+    return rpc('km_ads_today', { p_device: deviceId() }, 6000)
+      .then(r => { todayOk = !!r.ok; return todayOk; })
+      .catch(() => false);
+  }
+  function serverToday() {
+    return todaySupported().then(ok => ok
+      ? rpc('km_ads_today', { p_device: deviceId() }, 6000).then(r => (r.ok && Number(r.body) >= 0) ? Number(r.body) : null).catch(() => null)
+      : null);
+  }
+
+  /* رصيد اليوم: عدد الإعلانات اللي نزّلها صاحب الاسم النهاردة (بيتضمن المستنية للموافقة) */
+  function quotaToday(name) {
+    const plan = planOf(name);
+    const key = nameKey(name);
+    const today = cairoDate();
+    const per = Number(plan.maxAdsPerDay || 0);
+    const fromAds = adsUnique().filter(a => ownerName(a) === key && String(a.date || '') === today).length;
+    const usedToday = Math.max(fromAds, dayLedger().n);   /* الحذف مابيرجّعش رصيد اليوم */
+    return {
+      plan: plan,
+      today: today,
+      usedToday: usedToday,
+      perDay: per,
+      leftToday: per > 0 ? Math.max(0, per - usedToday) : null,
+      okToday: per > 0 ? usedToday < per : true
+    };
   }
   function sellersList() {
     const map = {};
@@ -502,6 +573,30 @@ const KMStore = (function () {
   }
 
   /* طلب حذف من الموقع: بيروح للإدارة (الحذف نفسه صلاحية إدارة) */
+  /* ---------- حذف العضو لإعلانه بنفسه (فوري) ---------- */
+  let delOk = null;
+  function deleteSupported() {
+    if (delOk !== null) return Promise.resolve(delOk);
+    if (!online()) return Promise.resolve(false);
+    return rpc('km_delete_my_ad', { p_id: '__probe__', p_device: deviceId() }, 6000)
+      .then(r => { delOk = !!r.ok; return delOk; })
+      .catch(() => false);
+  }
+  /* بيرجع {ok:true} لو الإعلان اتشال، {unsupported:true} لو الدالة لسه مش على السيرفر */
+  function deleteMine(adId) {
+    return deleteSupported().then(ok => {
+      if (!ok) return { ok: false, unsupported: true };
+      return rpc('km_delete_my_ad', { p_id: String(adId), p_device: deviceId() }, 12000)
+        .then(r => {
+          if (!r.ok) return { ok: false };
+          const done = r.body === true || r.body === 'true';
+          if (done) saveMyAds(myAdsRaw().filter(a => String(a.id) !== String(adId)));
+          return { ok: done };
+        })
+        .catch(() => ({ ok: false }));
+    });
+  }
+
   function requestDelete(adId) {
     if (!online()) return Promise.resolve({ ok: false });
     const a = myAds().filter(x => String(x.id) === String(adId))[0] || {};
@@ -682,7 +777,8 @@ const KMStore = (function () {
     /* المشاهدات + الأعمدة الجديدة */
     trackView, topViewed, extrasSupported,
     /* الأعضاء والدعوات */
-    memberState, deviceId,
+    memberState, deviceId, cairoDate, quotaToday, bumpDay, serverToday, todaySupported,
+    deleteSupported, deleteMine,
     /* حالة الاتصال */
     ready, mode: mode_
   };

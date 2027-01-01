@@ -19,7 +19,7 @@ window.KM_CONFIG = {
   /* خطط الاشتراك
      maxAds: أقصى عدد إعلانات   |   maxPhotos: أقصى عدد صور   |   badge: العلامة جنب الاسم */
   plans: {
-    free:    { label: 'مجاني',     maxAds: 5,    maxPhotos: 5,  badge: '' },
+    free:    { label: 'مجاني',     maxAds: 9999, maxAdsPerDay: 5, maxPhotos: 5, badge: '' },
     basic:   { label: 'مشترك',     maxAds: 5,    maxPhotos: 6,  badge: 'مشترك' },
     premium: { label: 'مشترك عام', maxAds: 9999, maxPhotos: 12, badge: 'مشترك عام' }
   },

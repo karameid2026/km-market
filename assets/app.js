@@ -456,10 +456,25 @@ document.addEventListener('click', (e) => {
     const id = d.dataset.del;
     const pend = KMStore.editPendingOf(id);
     if (pend && pend.status === 'pending') { toast('عندك طلب مستني موافقة الإدارة على الإعلان ده'); return; }
-    kmConfirm({ title: 'تبعت طلب حذف؟', text: 'الإعلان هيفضل منشور زي ما هو لحد ما الإدارة توافق على الحذف.', ok: 'ابعت طلب الحذف', no: 'رجوع' })
-      .then(yes => {
+    Promise.resolve(KMStore.deleteSupported ? KMStore.deleteSupported() : false).then(canInstant => {
+      const title = canInstant ? 'تحذف الإعلان؟' : 'تبعت طلب حذف؟';
+      const text = canInstant
+        ? 'الإعلان هيتشال فورًا من الموقع ومش هيرجع تاني.'
+        : 'الإعلان هيفضل منشور زي ما هو لحد ما الإدارة توافق على الحذف.';
+      const okTxt = canInstant ? 'احذف الإعلان' : 'ابعت طلب الحذف';
+      return kmConfirm({ title: title, text: text, ok: okTxt, no: 'رجوع' }).then(yes => {
         if (!yes) return;
-        KMStore.requestDelete(id).then(r => {
+        if (canInstant) {
+          return KMStore.deleteMine(id).then(r => {
+            if (r && r.ok) {
+              toast('الإعلان اتشال');
+              setTimeout(() => location.reload(), 900);
+            } else {
+              toast('مش عارف أحذف الإعلان — جرّب تاني');
+            }
+          });
+        }
+        return KMStore.requestDelete(id).then(r => {
           if (r && r.ok) {
             KMStore.setEditLocal(id, { action: 'delete' }, 'pending');
             toast('طلب الحذف راح للإدارة — الإعلان لسه منشور لحد الموافقة');
@@ -469,6 +484,7 @@ document.addEventListener('click', (e) => {
           }
         });
       });
+    });
   }
 });
 
@@ -1086,16 +1102,14 @@ function initAdd() {
   /* الأرقام العربية صغيرة الحجم بتتلغبط (٥ تبان زي ٠) — فبنكبّرها بخط أتخن جوه النص الصغير */
   const N = (v) => '<b class="num">' + arNum(v) + '</b>';
   function refreshPlan() {
-    const q = KMStore.quota(currentName());
-    const maxAds = q.plan.maxAds > 900 ? null : q.plan.maxAds;
-    const left = maxAds == null ? null : Math.max(0, maxAds - q.used);
+    const q = KMStore.quotaToday(currentName());
     if (planLine) {
-      if (maxAds == null) {
-        planLine.innerHTML = 'عندك إعلانات غير محدودة — استخدمت ' + N(q.used) + '. ولحد ' + N(q.plan.maxPhotos) + ' صور للإعلان.';
-      } else if (left === 0) {
-        planLine.innerHTML = 'استخدمت كل إعلاناتك (' + N(q.used) + ' من ' + N(maxAds) + '). لو مسحت إعلان، المكان بيفضى بعد ما الحذف يتم.';
+      if (!q.perDay) {
+        planLine.innerHTML = 'عندك إعلانات غير محدودة — نزلت ' + N(q.usedToday) + ' النهاردة. ولحد ' + N(q.plan.maxPhotos) + ' صور للإعلان.';
+      } else if (q.leftToday === 0) {
+        planLine.innerHTML = 'خلصت إعلانات النهاردة. ترجع تاني بعد نص الليل.';
       } else {
-        planLine.innerHTML = 'عندك ' + N(maxAds) + ' إعلانات بس — استخدمت ' + N(q.used) + '، فاضل ' + N(left) + '. ولحد ' + N(q.plan.maxPhotos) + ' صور للإعلان.';
+        planLine.innerHTML = 'عندك ' + N(q.perDay) + ' إعلانات كل يوم — نزلت ' + N(q.usedToday) + ' النهاردة، فاضل ' + N(q.leftToday) + '. ولحد ' + N(q.plan.maxPhotos) + ' صور للإعلان.';
       }
     }
     if (phLimit) phLimit.innerHTML = 'تقدر تضيف لحد ' + N(q.plan.maxPhotos) + ' صور · JPG أو PNG';
@@ -1408,6 +1422,10 @@ function initAdd() {
       });
       return;
     }
+    const qd = KMStore.quotaToday(nm);
+    if (qd.perDay && !qd.okToday) {
+      return toast('خلصت إعلانات النهاردة (' + arNum(qd.perDay) + ' في اليوم). ترجع تاني بعد نص الليل');
+    }
     const q = KMStore.quota(nm);
     if (!q.ok) {
       return toast(q.plan.tier === 'free'
@@ -1421,7 +1439,7 @@ function initAdd() {
       id: 'u' + Date.now(), title, price, cat, sub, city, area, cond,
       offer: isOff, oldPrice: isOff ? wasPrice : 0, offerEnd: isOff ? offEnd : '',
       desc: desc || title,
-      date: new Date().toISOString().slice(0, 10),
+      date: KMStore.cairoDate(),
       featured: false,
       sellerName: nm,
       phone: phone,
@@ -1430,6 +1448,7 @@ function initAdd() {
     const sendBtn = form.querySelector('button[type="submit"]');
     if (sendBtn) { sendBtn.disabled = true; sendBtn.textContent = 'بيتبعت…'; }
     try {
+      KMStore.bumpDay();
       KMStore.add(ad, (ok) => {
         if (sendBtn) { sendBtn.disabled = false; sendBtn.textContent = 'إرسال الإعلان للموافقة'; }
         if (!ok) {
@@ -1490,13 +1509,14 @@ function initMyAds() {
     document.getElementById('count').textContent = pluralAds(rows.length);
     const chip = document.getElementById('quota-chip');
     if (chip) {
-      const q = KMStore.quota(KMStore.myName() || '');
-      const left = Math.max(0, q.plan.maxAds - q.used);
-      chip.innerHTML = q.plan.maxAds > 900
-        ? 'إعلاناتك غير محدودة — استخدمت <b class="num">' + arNum(q.used) + '</b>'
-        : (left === 0
-          ? 'استخدمت كل إعلاناتك (<b class="num">' + arNum(q.used) + '</b> من <b class="num">' + arNum(q.plan.maxAds) + '</b>)'
-          : 'فاضل <b class="num">' + arNum(left) + '</b> من <b class="num">' + arNum(q.plan.maxAds) + '</b> إعلانات');
+      const q = KMStore.quotaToday(KMStore.myName() || '');
+      if (!q.perDay) {
+        chip.innerHTML = 'إعلاناتك غير محدودة — نزلت <b class="num">' + arNum(q.usedToday) + '</b> النهاردة';
+      } else if (q.leftToday === 0) {
+        chip.innerHTML = 'خلصت إعلانات النهاردة — ترجع تاني بعد نص الليل<span class="qc-note">الحذف مابيرجّعش رصيد اليوم — اليومي بيتحسب على اللي نزّلته النهاردة.</span>';
+      } else {
+        chip.innerHTML = 'فاضل <b class="num">' + arNum(q.leftToday) + '</b> من <b class="num">' + arNum(q.perDay) + '</b> النهاردة<span class="qc-note">الحذف مابيرجّعش رصيد اليوم — اليومي بيتحسب على اللي نزّلته النهاردة.</span>';
+      }
     }
     if (!rows.length) { grid.style.display = 'none'; empty.style.display = 'block'; return; }
     grid.style.display = '';
