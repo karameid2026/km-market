@@ -916,9 +916,16 @@ function initAdd() {
       return;
     }
     KMStore.editsSupported().then(ok => {
-      if (ok) return;
-      if (sub) sub.textContent = 'خاصية التعديل لسه مش مفعّلة على السيرفر — كلم الإدارة.';
-      if (btn) { btn.disabled = true; btn.textContent = 'مش متاح دلوقتي'; }
+      if (!ok) {
+        if (sub) sub.textContent = 'خاصية التعديل لسه مش مفعّلة على السيرفر — كلم الإدارة.';
+        if (btn) { btn.disabled = true; btn.textContent = 'مش متاح دلوقتي'; }
+        return;
+      }
+      return KMStore.editsUsed(editing.id).then(used => {
+        if (!used) return;
+        if (sub) sub.textContent = 'التعديل متاح مرة واحدة للإعلان ده، وانت استخدمتها.';
+        if (btn) { btn.disabled = true; btn.textContent = 'التعديل متاح مرة واحدة'; }
+      });
     });
     if (h1) h1.textContent = 'عدّل إعلانك';
     if (sub) sub.textContent = 'التعديل بيروح للإدارة الأول. إعلانك المنشور بيفضل زي ما هو لحد ما تتوافق عليه.';
@@ -1107,16 +1114,24 @@ function initMyAds() {
   const empty = document.getElementById('empty');
   let rows = [];
   let canEdit = false;
-  /* شريط الحالة والأزرار تحت الإعلان — منفصل عن الكارت */
+  let usedMap = {};
+  /* شريط هادي تحت الإعلان: الحالة + التعديل (مرة واحدة) + الحذف */
   function myadBar(a) {
     const st = a.status || KMStore.PENDING;
     const label = st === KMStore.APPROVED ? 'منشور' : st === KMStore.REJECTED ? 'مرفوض' : 'مستني الموافقة';
+    const used = !!usedMap[String(a.id)];
+    let editBit = '';
+    if (canEdit) {
+      editBit = used
+        ? '<span class="myedit-note">التعديل متاح مرة واحدة</span>'
+        : `<button class="lnk edit" type="button" data-edit="${esc(a.id)}">عدّل</button>`;
+    }
     return `<div class="myad-actions">
       <span class="st st-${st}">${label}</span>
       ${editChip(a)}
       <div class="myad-btns">
-        ${canEdit ? `<a class="mybtn edit" href="add.html?edit=${encodeURIComponent(a.id)}">عدّل الإعلان</a>` : ''}
-        <button class="mybtn del" type="button" data-del="${esc(a.id)}">${I('trash')}حذف الإعلان</button>
+        ${editBit}
+        <button class="lnk del" type="button" data-del="${esc(a.id)}">${I('trash')}حذف</button>
       </div>
     </div>`;
   }
@@ -1128,7 +1143,12 @@ function initMyAds() {
     grid.innerHTML = rows.map(a => '<div class="myad">' + adCard(a, { minimal: true }) + myadBar(a) + '</div>').join('');
   }
   draw();
-  KMStore.editsSupported().then(ok => { if (ok) { canEdit = true; draw(); } });
+  KMStore.editsSupported().then(ok => {
+    if (!ok) return;
+    canEdit = true; draw();
+    Promise.all(KMStore.myAds().map(a => KMStore.editsUsed(a.id).then(u => [String(a.id), u])))
+      .then(pairs => { usedMap = {}; pairs.forEach(p => { usedMap[p[0]] = p[1]; }); draw(); });
+  });
 
   /* حالة طلبات التعديل: بنسأل السيرفر لو فيه طلب مستني */
   const waiting = rows.filter(a => {
