@@ -626,7 +626,7 @@ button{font-family:inherit}
 .dthumbs span{font-size:10px;font-weight:800;opacity:.7}
 
 /* ---------- إصلاحات الفحص ---------- */
-.kc-sep{font-size:11px;font-weight:800;color:#FFE9A8;opacity:.65;margin:0 1px}
+.kc-sep{font-size:11px;font-weight:800;color:#FFE9A8;opacity:.65;margin:0}
 .toast{z-index:99999}
 .sug{z-index:9000;background:#fff}
 .km-install{z-index:9000}
@@ -645,5 +645,5 @@ body{padding-bottom:calc(84px + env(safe-area-inset-bottom,0px))}
 .km-modal-no{background:#EEF3FB;color:#0B2A5B}
 
 /* الساعة: نمنع أي قلب في ترتيب الأرقام */
-.kc-time{direction:ltr;display:inline-flex;align-items:center;gap:1px;unicode-bidi:isolate}
+.kc-time{direction:ltr;display:inline-flex;align-items:center;gap:0;unicode-bidi:isolate}
 .kc-hm,.kc-sep,.kc-sec{unicode-bidi:isolate}
