@@ -28,6 +28,8 @@ const pluralAds = (n) => n === 1 ? 'إعلان واحد' : n === 2 ? 'إعلان
   let rows = [];
   let sellers = [];
   let edits = [];
+  let editRows = [];
+  let delRows = [];
   let members = null;
   let counts = { pending: 0, approved: 0, rejected: 0, total: 0 };
   let busy = false;
@@ -91,14 +93,16 @@ const pluralAds = (n) => n === 1 ? 'إعلان واحد' : n === 2 ? 'إعلان
       KMStore.adminCounts(),
       (isSubs || isStats) ? KMStore.adminSellers() : Promise.resolve(null),
       isStats ? KMStore.membersCount() : Promise.resolve(null),
-      (isSubs || isStats) ? Promise.resolve(null) : KMStore.adminList(tab),
-      tab === KMStore.PENDING ? KMStore.adminEdits() : Promise.resolve([])
+      (isSubs || isStats || tab === 'edits' || tab === 'dels') ? Promise.resolve(null) : KMStore.adminList(tab),
+      KMStore.adminEdits()
     ]).then((res) => {
       counts = res[0] || counts;
       if (isSubs || isStats) sellers = res[1] || [];
       if (isStats) members = res[2];
       if (!isSubs && !isStats) rows = res[3] || [];
-      edits = (tab === KMStore.PENDING) ? (res[4] || []) : [];
+      edits = res[4] || [];
+      editRows = edits.filter(e => ((e.payload || {}).action || '') !== 'delete');
+      delRows  = edits.filter(e => ((e.payload || {}).action || '') === 'delete');
       busy = false;
       render();
     }).catch(() => {
@@ -169,6 +173,31 @@ const pluralAds = (n) => n === 1 ? 'إعلان واحد' : n === 2 ? 'إعلان
       <div class="aacts">
         <button class="ab ok" data-eok="${esc(e.id)}" data-ad="${esc(e.ad_id)}" data-act="${isDel ? 'del' : 'edit'}">${isDel ? 'موافقة والحذف' : 'موافقة ونشر'}</button>
         <button class="ab no" data-eno="${esc(e.id)}" data-ad="${esc(e.ad_id)}" data-act="${isDel ? 'del' : 'edit'}">رفض</button>
+        <a class="ab view" href="ad.html?id=${encodeURIComponent(e.ad_id)}" target="_blank" rel="noopener">عرض الإعلان</a>
+      </div>
+    </article>`;
+  }
+
+  /* طلب حذف: اسم الإعلان + صاحبه + تاريخ الطلب + موافقة/رفض */
+  function delHTML(e) {
+    const orig = KMStore.byId(e.ad_id);
+    const p = e.payload || {};
+    const title = (orig && orig.title) || p.title || ('إعلان رقم ' + e.ad_id);
+    const owner = (orig && KMStore.ownerName(orig)) || p.seller_name || '—';
+    const when = e.created_at ? new Date(e.created_at).toLocaleDateString('ar-EG', { day: 'numeric', month: 'long', year: 'numeric' }) : '';
+    const status = e.status === 'pending' ? '' : '<span class="st st-' + e.status + '">' + (e.status === 'approved' ? 'اتوافق عليه' : 'مرفوض') + '</span>';
+    return `<article class="arow erow">
+      <div class="ehead">
+        <span class="st st-pending">طلب حذف</span>
+        <b>${esc(title)}</b>
+        ${status}
+      </div>
+      <div class="diff"><div class="drow"><span class="dl">صاحب الإعلان</span><div class="dnew">${esc(owner)}</div></div>
+        <div class="drow"><span class="dl">تاريخ الطلب</span><div class="dnew">${esc(when || '—')}</div></div>
+        <div class="drow"><span class="dl">الإعلان</span><div class="dnew">${esc(e.ad_id)}</div></div></div>
+      <div class="aacts">
+        <button class="ab ok" data-eok="${esc(e.id)}" data-ad="${esc(e.ad_id)}" data-act="del">موافقة على الحذف</button>
+        <button class="ab no" data-eno="${esc(e.id)}" data-ad="${esc(e.ad_id)}" data-act="del">رفض</button>
         <a class="ab view" href="ad.html?id=${encodeURIComponent(e.ad_id)}" target="_blank" rel="noopener">عرض الإعلان</a>
       </div>
     </article>`;
@@ -245,9 +274,12 @@ const pluralAds = (n) => n === 1 ? 'إعلان واحد' : n === 2 ? 'إعلان
   }
 
   function render() {
-    document.getElementById('c-pending').textContent = counts.pending;
-    document.getElementById('c-approved').textContent = counts.approved;
-    document.getElementById('c-rejected').textContent = counts.rejected;
+    document.getElementById('c-pending').textContent = num(counts.pending);
+    document.getElementById('c-approved').textContent = num(counts.approved);
+    document.getElementById('c-rejected').textContent = num(counts.rejected);
+    const ce = document.getElementById('c-edits'), cd = document.getElementById('c-dels');
+    if (ce) ce.textContent = num(editRows.length);
+    if (cd) cd.textContent = num(delRows.length);
     document.querySelectorAll('#tabs button').forEach(b => b.classList.toggle('on', b.dataset.tab === tab));
 
     const isSubs = tab === 'subs';
@@ -259,10 +291,16 @@ const pluralAds = (n) => n === 1 ? 'إعلان واحد' : n === 2 ? 'إعلان
     if (isSubs) { emptyEl.style.display = 'none'; renderSubs(); return; }
     if (isStats) { emptyEl.style.display = 'none'; renderStats(); return; }
 
-    list.innerHTML = (tab === KMStore.PENDING && edits.length ? edits.map(editHTML).join('') : '') + rows.map(rowHTML).join('');
-    emptyEl.style.display = (rows.length || (tab === KMStore.PENDING && edits.length)) ? 'none' : 'block';
+    let extra = '';
+    if (tab === 'edits') extra = editRows.map(editHTML).join('');
+    if (tab === 'dels') extra = delRows.map(delHTML).join('');
+    list.innerHTML = extra + rows.map(rowHTML).join('');
+    const shown = rows.length + (tab === 'edits' ? editRows.length : tab === 'dels' ? delRows.length : 0);
+    emptyEl.style.display = shown ? 'none' : 'block';
     emptyEl.textContent = tab === KMStore.PENDING ? 'مفيش إعلانات مستنية الموافقة'
-      : tab === KMStore.APPROVED ? 'مفيش إعلانات موافق عليها' : 'مفيش إعلانات مرفوضة';
+      : tab === KMStore.APPROVED ? 'مفيش إعلانات موافق عليها'
+      : tab === KMStore.REJECTED ? 'مفيش إعلانات مرفوضة'
+      : tab === 'edits' ? 'مفيش طلبات تعديل' : 'مفيش طلبات حذف';
   }
 
   /* ---------- الدخول (المفتاح السري بس) ---------- */
