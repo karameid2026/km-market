@@ -580,6 +580,11 @@ function initHome() {
   const featSec = document.getElementById('feat-sec');
   if (featSec && !feat.length) featSec.style.display = 'none';
   if (lEl) lEl.innerHTML = latest.map(a => adCard(a)).join('');
+  const lEmpty = document.getElementById('latest-empty');
+  if (lEmpty) {
+    if (latest.length) { lEmpty.style.display = 'none'; if (lEl) lEl.style.display = 'grid'; }
+    else { if (lEl) lEl.style.display = 'none'; lEmpty.style.display = 'block'; }
+  }
   bindSuggest(document.getElementById('hero-q'), document.getElementById('sug'));
 
   /* ⭐ عروض وخصومات — العروض السارية بس، واللي تاريخه عدّى بيشيل نفسه لوحده */
@@ -860,16 +865,22 @@ function initListings() {
       grid.style.display = 'none';
       empty.style.display = 'block';
       const onlyOffers = state.offers && !state.q && !state.cat && !state.city && !state.area && !state.cond && !state.min && !state.max;
-      empty.innerHTML = onlyOffers
-        ? `<b>مفيش عروض سارية دلوقتي</b>العروض اللي تاريخها بيخلص بتشيل نفسها لوحدها.`
-        : `<b>مفيش نتايج مطابقة</b>
+      /* فيه فلتر أو بحث متطبّق؟ */
+      const filtered = !!(state.q || state.cat || state.city || state.area || state.cond || state.min || state.max || state.offers);
+      if (onlyOffers) {
+        empty.innerHTML = `<b>مفيش عروض سارية دلوقتي</b>العروض اللي تاريخها بيخلص بتشيل نفسها لوحدها.`;
+      } else if (!filtered) {
+        /* مفيش فلتر ومفيش بحث: دي حالة «السوق لسه فاضي» مش «مفيش نتايج» */
+        empty.innerHTML = `<b>مفيش إعلانات لسه</b>كن أول واحد ينشر إعلانك — مجانًا.<div class="empty-acts"><a class="btn btn-orange" href="add.html">+ أضف إعلان</a></div>`;
+      } else {
+        empty.innerHTML = `<b>مفيش نتايج مطابقة</b>
         ${state.q ? `مفيش حاجة فيها «${esc(state.q)}». جرّب كلمة أقصر أو حروف مختلفة.` : 'جرّب تغيّر المحافظة أو نطاق السعر أو الحالة.'}
         <div class="empty-acts">
           <button type="button" class="btn btn-ghost" id="empty-reset">امسح كل الفلاتر</button>
-        </div>
-        <div class="empty-cats">${CATEGORIES.filter(x => x.enabled).map(x => `<a class="chip" href="listings.html?cat=${x.id}">${esc(x.name)}</a>`).join('')}</div>`;
-      const er = document.getElementById('empty-reset');
-      if (er) er.addEventListener('click', resetAll);
+        </div>`;
+        const er = document.getElementById('empty-reset');
+        if (er) er.addEventListener('click', resetAll);
+      }
     }
   }
   render();
