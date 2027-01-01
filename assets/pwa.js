@@ -50,6 +50,20 @@
       } else { removeAll(); }
     });
     document.body.appendChild(b);
+    autoHide();
+  }
+
+  /* الشريط ميفضلش مغطي أزرار: بيختفي لوحده بعد شوية أو أول سكرول */
+  var autoTimer = null;
+  function autoHide() {
+    if (autoTimer) clearTimeout(autoTimer);
+    autoTimer = setTimeout(function () { removeAll(); }, 6500);
+    if (!window.__kmInstScroll) {
+      window.__kmInstScroll = true;
+      window.addEventListener('scroll', function () {
+        if (window.scrollY > 30) { if (autoTimer) clearTimeout(autoTimer); removeAll(); }
+      }, { passive: true });
+    }
   }
 
   function showIosTip() {
@@ -61,6 +75,7 @@
       '<div>لتثبيت التطبيق على الآيفون: دوس على <b>المشاركة</b> تحت، وبعدين اختار <b>إضافة إلى الشاشة الرئيسية</b>.' +
       '<button class="km-tip-x" type="button" aria-label="قفل">×</button></div>';
     document.body.appendChild(d);
+    autoHide();
     var x = d.querySelector('.km-tip-x');
     if (x) x.addEventListener('click', dismiss);
   }
