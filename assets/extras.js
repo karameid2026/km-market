@@ -226,6 +226,7 @@
         بعد ما ينضم (أو يدخل من لينك إعلان مشارك) مفيش بوابة تاني.
      ============================================================ */
   var GATE_PAGES = ['home', 'listings', 'category', 'ad', 'add', 'favorites', 'myads', 'seller'];
+  var GATE_SKIP = 'km_gate_skip_v1';                        /* تخطى البوابة في الجلسة دي */
 
   function pageName() { return (document.body && document.body.dataset.page) || ''; }
 
@@ -233,6 +234,7 @@
     var page = pageName();
     if (GATE_PAGES.indexOf(page) < 0) return false;         /* الإدارة والصفحات الداخلية مستثناة */
     if (store(JOINED_KEY) === '1') return false;            /* عضو خلاص */
+    try { if (sessionStorage.getItem(GATE_SKIP) === '1') return false; } catch (e) {}   /* تخطاها بنفسه */
     if (page === 'ad') {                                    /* اللي داخل على إعلان من لينك مشارك ميشوفهاش */
       var ref = document.referrer || '';
       if (!ref || ref.indexOf(location.origin) !== 0) return false;
@@ -249,10 +251,11 @@
     wrap.innerHTML =
       '<div class="kg-card">' +
         '<div class="kg-mark"><b>KM</b><span>online</span></div>' +
-        '<h2>انضم لـ KM</h2>' +
-        '<p>سوق بيع وشراء في مصر. انضم الأول، وبعدها ابدأ تنشر إعلانك وتتابع إعلاناتك من جهازك.</p>' +
-        '<button class="kg-join" type="button" id="kg-join">انضم لـ KM</button>' +
-        '<div class="kg-free"><b>تطبيق مجاني تماماً للأفراد والمحلات التجارية</b><span>والإعلان مجاني ٧ أيام — وكل ٣ أصحاب ينضموا بلينكك تاخد ٧ أيام كمان</span></div>' +
+        '<h2>ابدأ تنشر مجاناً</h2>' +
+        '<p>انضم في ثانية، وانشر إعلانك النهاردة. مجاني بالكامل للأفراد والمحلات.</p>' +
+        '<button class="kg-join" type="button" id="kg-join">انضم مجاناً</button>' +
+        '<div class="kg-hint">٧ أيام مجانية + لينك تجيب بيه ٧ أيام كمان.</div>' +
+        '<button class="kg-skip" type="button" id="kg-skip">كمّل تصفح من غير ما تنضم</button>' +
         '<div class="kg-msg" id="kg-msg" hidden></div>' +
       '</div>';
 
@@ -265,18 +268,37 @@
       wrap.classList.remove('on');
       setTimeout(function () { if (wrap.parentNode) wrap.parentNode.removeChild(wrap); }, 320);
     }
+    var skipBtn = wrap.querySelector('#kg-skip');
+    if (skipBtn) skipBtn.addEventListener('click', function () {
+      try { sessionStorage.setItem(GATE_SKIP, '1'); } catch (e) {}
+      unlock();
+    });
+
     function enter(num) {
       store(JOINED_KEY, '1');
-      joinBtn.hidden = true;
-      msgEl.hidden = false;
-      msgEl.textContent = (SHOW_MEMBERS_COUNT && isFinite(num) && num > 0) ? ('بقيت عضو رقم ' + ar(num)) : 'بقيت عضو في KM';
       /* كارت الأعضاء في الهيرو يتحدّث كمان */
       var t = document.getElementById('km-mem-title'), b = document.getElementById('km-mem-btn'), c = document.getElementById('km-mem-n');
       if (t) t.textContent = 'أنت عضو ✓';
       if (b) b.hidden = true;
       if (c && SHOW_MEMBERS_COUNT && isFinite(num) && num > 0) { c.hidden = false; c.textContent = ar(num) + ' عضو'; }
       else if (c) { c.hidden = true; }
-      setTimeout(unlock, 1500);
+
+      /* بعد الانضمام: القواعد باختصار */
+      var card = wrap.querySelector('.kg-card');
+      if (!card) { unlock(); return; }
+      card.innerHTML =
+        '<div class="kg-mark"><b>KM</b><span>online</span></div>' +
+        '<h2>بقيت عضو ✓</h2>' +
+        '<div class="kg-rules">' +
+          '<div class="kg-rule"><b>٧ أيام مجانية</b><span>تنشر فيهم من أول يوم</span></div>' +
+          '<div class="kg-rule"><b>كل ٣ أصحاب = ٧ أيام زيادة</b><span>ابعت لينكك من «إعلاناتي» وكل ٣ ينضموا بيحسبولك أسبوع</span></div>' +
+          '<div class="kg-rule"><b>العرض شغال شهر</b><span>شهر واحد بس من إطلاق النظام</span></div>' +
+        '</div>' +
+        '<a class="kg-join" href="add.html" style="display:block;text-decoration:none">أضف إعلانك الأول</a>' +
+        '<button class="kg-skip" type="button" id="kg-go">كمّل تصفح</button>';
+      var go = card.querySelector('#kg-go');
+      if (go) go.addEventListener('click', unlock);
+      setTimeout(unlock, 12000);
     }
 
     joinBtn.addEventListener('click', function () {

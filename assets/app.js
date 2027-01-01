@@ -1087,16 +1087,34 @@ function initAdd() {
   const N = (v) => '<b class="num">' + arNum(v) + '</b>';
   function refreshPlan() {
     const q = KMStore.quota(currentName());
-    const maxAds = q.plan.maxAds > 900 ? '∞' : N(q.plan.maxAds);
-    const freeLine = (q.plan.tier === 'free') ? ' — ' + N(q.plan.maxAds) + ' إعلانات مجانًا' : '';
-    if (planLine) planLine.innerHTML = 'خطتك الحالية: <b>' + esc(q.plan.label) + '</b>' + freeLine +
-      ' · استخدمت ' + N(q.used) + ' من ' + maxAds + ' إعلان · لحد ' + N(q.plan.maxPhotos) + ' صورة';
+    const maxAds = q.plan.maxAds > 900 ? null : q.plan.maxAds;
+    const left = maxAds == null ? null : Math.max(0, maxAds - q.used);
+    if (planLine) {
+      if (maxAds == null) {
+        planLine.innerHTML = 'عندك إعلانات غير محدودة — استخدمت ' + N(q.used) + '. ولحد ' + N(q.plan.maxPhotos) + ' صور للإعلان.';
+      } else if (left === 0) {
+        planLine.innerHTML = 'استخدمت كل إعلاناتك (' + N(q.used) + ' من ' + N(maxAds) + ').';
+      } else {
+        planLine.innerHTML = 'عندك ' + N(maxAds) + ' إعلانات مسموح — استخدمت ' + N(q.used) + '، فاضل ' + N(left) + '. ولحد ' + N(q.plan.maxPhotos) + ' صور للإعلان.';
+      }
+    }
     if (phLimit) phLimit.innerHTML = 'تقدر تضيف لحد ' + N(q.plan.maxPhotos) + ' صور · JPG أو PNG';
     if (phHint) phHint.innerHTML = 'أول صورة هي اللي تظهر في كارت الإعلان. تقدر تضيف لحد ' + N(q.plan.maxPhotos) + ' صور، وكل صورة بتتضغط أوتوماتيك عشان الإعلان يفضل خفيف.';
     return q;
   }
   nameIn.addEventListener('input', refreshPlan);
   refreshPlan();
+
+  /* النشر محتاج انضمام — التصفح مفتوح، بس الإعلان الجديد لأ */
+  let joined = false;
+  try { joined = localStorage.getItem('km_joined_v1') === '1'; } catch (e) {}
+  if (!joined && !editId) {
+    const n = document.createElement('div');
+    n.className = 'join-note';
+    n.innerHTML = '<b>النشر محتاج انضمام — والانضمام مجاني</b><span>٧ أيام مجانية تنشر فيهم من أول يوم.</span>' +
+      '<a class="jn-btn" href="index.html">انضم مجاناً</a>';
+    form.parentNode.insertBefore(n, form);
+  }
 
   catSel.innerHTML = CATEGORIES.map(c => `<option value="${c.id}" ${c.enabled ? '' : 'disabled'}>${esc(c.name)}${c.enabled ? '' : ' (قريبًا)'}</option>`).join('');
   catSel.value = CATEGORIES.find(c => c.enabled).id;
@@ -1340,6 +1358,12 @@ function initAdd() {
     const isOff = !!(offerChk && offerChk.checked);
     const wasPrice = isOff ? Number(oldPriceIn && oldPriceIn.value) : 0;
     const offEnd = isOff ? String(offerEndIn && offerEndIn.value || '').slice(0, 10) : '';
+    if (!joined && !editing) {
+      toast('انضم مجاناً الأول — زرار «انضم مجاناً» فوق النموذج');
+      const nb = document.querySelector('.join-note');
+      if (nb) nb.scrollIntoView({ behavior: 'smooth', block: 'center' });
+      return;
+    }
     if (!title) return toast('اكتب عنوان للإعلان');
     if (!phone) return toast('اكتب رقم تليفون صح: 01xxxxxxxxx أو +20xxxxxxxxxx');
     if (!price || price <= 0) return toast('اكتب سعر صحيح');
@@ -1590,21 +1614,30 @@ function drawReferralCard(st) {
   const active = !!st.active && days > 0 && st.plan !== 'blocked';
   const link = refLink(code);
 
+  const pct = per > 0 ? Math.min(100, Math.round((inCycle / per) * 100)) : 0;
+  const waText = 'انضم لـ KM Online — سوق بيع وشراء في مصر: ' + link;
   box.innerHTML = `
     <div class="rc-top">
-      <b>${active ? 'فاضل ' + arNum(days) + ' يوم' : 'الاشتراك'}</b>
-      <span class="rc-plan ${active ? 'ok' : 'off'}">${active ? (st.plan === 'paid' ? 'مدفوع' : 'مجاني') : 'خلصت الأيام'}</span>
+      <b>الاشتراك</b>
+      <span class="rc-plan ${active ? 'ok' : 'off'}">${active ? (st.plan === 'paid' ? 'مدفوع · فاضل ' + arNum(days) + ' يوم' : 'مجاني · فاضل ' + arNum(days) + ' يوم') : 'خلصت الأيام'}</span>
     </div>
-    <div class="rc-inv">دعيت <b>${arNum(inCycle)}</b> من ${arNum(per)} · ${active ? 'وكل ' + arNum(per) + ' أصحاب ياخدوا ' + arNum(c.bonusDays) + ' أيام زيادة' : 'جب ' + arNum(per - inCycle) + ' كمان عشان تاخد ' + arNum(c.bonusDays) + ' أيام'}</div>
-    ${active ? '' : `<div class="rc-sub">مقدرتش تنشر إعلان جديد لحد ما تجيب ${arNum(per - inCycle)} أصحاب بلينكك أو تشترك. إعلاناتك المنشورة زي ما هي.</div>`}
+    <div class="rc-big">+${arNum(c.bonusDays)} أيام مجانية</div>
+    <div class="rc-line">ابعت لينكك لـ${arNum(per)} أصحاب. أول ما ينضموا، بنحط لك ${arNum(c.bonusDays)} أيام زيادة.</div>
+    <div class="rc-prog">
+      <div class="rc-prog-bar"><i style="width:${pct}%"></i></div>
+      <div class="rc-prog-txt"><b class="num">${arNum(inCycle)}</b> من <b class="num">${arNum(per)}</b></div>
+    </div>
     <div class="rc-link" dir="ltr">${esc(link)}</div>
     <div class="rc-acts">
-      <button class="rc-btn" type="button" id="rc-share">${I('share')}شارك لينكك</button>
-      ${active ? '' : `<a class="rc-btn ghost" href="${adminWa()}" target="_blank" rel="noopener">تواصل مع الإدارة</a>`}
-    </div>`;
+      <a class="rc-btn wa" href="https://wa.me/?text=${encodeURIComponent(waText)}" target="_blank" rel="noopener">${I('wa')}شارك على واتساب</a>
+      <button class="rc-btn ghost" type="button" id="rc-copy">انسخ اللينك</button>
+    </div>
+    ${active ? '' : `<div class="rc-sub">مقدرتش تنشر إعلان جديد لحد ما تجيب ${arNum(per - inCycle)} أصحاب بلينكك أو تشترك. إعلاناتك المنشورة زي ما هي.</div>
+    <div class="rc-acts"><a class="rc-btn ghost" href="${adminWa()}" target="_blank" rel="noopener">تواصل مع الإدارة</a></div>`}
+    <div class="rc-foot">العرض شغال لشهر واحد بس من الإطلاق.</div>`;
 
-  const shareBtn = document.getElementById('rc-share');
-  if (shareBtn) shareBtn.addEventListener('click', () => shareLink(link));
+  const copyBtn = document.getElementById('rc-copy');
+  if (copyBtn) copyBtn.addEventListener('click', () => copyText(link, 'اتنسخ لينكك — ابعته لأصحابك'));
 }
 
 /* ---------- صفحة البائع ---------- */
