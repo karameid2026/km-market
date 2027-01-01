@@ -288,13 +288,31 @@ function statusChip(ad) {
 }
 
 function relDate(iso) {
-  const d = new Date(iso + 'T12:00:00');
+  const d = safeDate(iso);
+  if (!d) return '';
   const now = new Date();
   const days = Math.round((new Date(now.getFullYear(), now.getMonth(), now.getDate()) - new Date(d.getFullYear(), d.getMonth(), d.getDate())) / 86400000);
   if (days <= 0) return 'النهاردة';
   if (days === 1) return 'امبارح';
   if (days < 11) return 'منذ ' + days + ' أيام';
   return d.toLocaleDateString('ar-EG', { day: 'numeric', month: 'short' });
+}
+
+/* تاريخ آمن: بيقبل ISO أو رقم أو أي صيغة، وبيرجع null بدل Invalid Date */
+function safeDate(v) {
+  if (v == null || v === '') return null;
+  let d = null;
+  if (typeof v === 'number') d = new Date(v);
+  else {
+    const t = String(v).trim();
+    if (/^\d{4}-\d{2}-\d{2}$/.test(t)) d = new Date(t + 'T12:00:00');
+    else if (/^\d+$/.test(t)) d = new Date(Number(t));
+    else d = new Date(t);
+  }
+  if (!d || isNaN(d.getTime())) return null;
+  const y = d.getFullYear();
+  if (y < 2000 || y > 2100) return null;
+  return d;
 }
 
 function toast(msg) {
@@ -330,7 +348,7 @@ function adCard(ad, opts) {
       <div class="p-row"><div class="price">${money(ad.price)}</div><span class="cond cond-${cond}">${COND_LABEL[cond]}</span></div>
       <p class="card-title">${esc(ad.title)}</p>
       <div class="c-seller">${esc(KMStore.ownerName(ad))}${planChip(ad)}</div>
-      <div class="meta">${I('pin')}<span class="m-place">${esc(ad.area || ad.city)}</span><i class="dot"></i><span>${relDate(ad.date)}</span></div>
+      <div class="meta">${I('pin')}<span class="m-place">${esc(ad.area || ad.city || '')}</span>${relDate(ad.date) ? '<i class="dot"></i><span>' + relDate(ad.date) + '</span>' : ''}</div>
       ${opts.status ? statusChip(ad) : ''}
       ${opts.edit ? editChip(ad) : ''}
       ${opts.edit ? `<span class="edit-link" role="button" tabindex="0" data-edit="${esc(ad.id)}">✎ عدّل الإعلان</span>` : ''}
@@ -641,7 +659,7 @@ function initAd() {
         <span class="tag">${I(c.icon)}${esc(c.name)}</span>
         <span class="tag">${I('pin')}${esc(ad.area ? ad.area + '، ' + ad.city : ad.city)}</span>
         <span class="tag ${cond === 'new' ? 'g' : 'o'}">${COND_LABEL[cond]}</span>
-        <span class="tag o">${relDate(ad.date)}</span>
+        ${relDate(ad.date) ? '<span class="tag o">' + relDate(ad.date) + '</span>' : ''}
       </div>
       <p class="desc">${esc(ad.desc)}</p>
       <a class="seller" href="${sellerUrl}">
