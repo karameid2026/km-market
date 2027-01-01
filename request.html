@@ -11,7 +11,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800;900&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="assets/style.css?v=61">
+<link rel="stylesheet" href="assets/style.css?v=62">
 </head>
 <body data-page="request">
 
@@ -105,12 +105,12 @@
   </a>
 </nav>
 
-<script src="assets/config.js?v=61"></script>
-<script src="assets/data.js?v=61"></script>
-<script src="assets/storage.js?v=61"></script>
-<script src="assets/app.js?v=61"></script>
-<script src="assets/requests.js?v=61"></script>
-<script src="assets/extras.js?v=61"></script>
+<script src="assets/config.js?v=62"></script>
+<script src="assets/data.js?v=62"></script>
+<script src="assets/storage.js?v=62"></script>
+<script src="assets/app.js?v=62"></script>
+<script src="assets/requests.js?v=62"></script>
+<script src="assets/extras.js?v=62"></script>
 <script src="assets/pwa.js?v=1" defer></script>
 <script>
 (function () {
@@ -120,7 +120,8 @@
   var catSel = document.getElementById('q-cat');
   var planEl = document.getElementById('req-plan');
 
-  catSel.innerHTML = (window.CATEGORIES || []).filter(function (c) { return c.enabled; })
+  var cats = (window.CATEGORIES || []).filter(function (c) { return c.enabled; });
+  catSel.innerHTML = '<option value="">اختار القسم</option>' + cats
     .map(function (c) { return '<option value="' + KMReq.esc(c.id) + '">' + KMReq.esc(c.name) + '</option>'; }).join('');
 
   function paintPlan() {
@@ -149,6 +150,7 @@
     var name = document.getElementById('q-name').value.trim();
 
     if (!title) { alert('اكتب مطلوب إيه'); return; }
+    if (!catSel.value) { alert('اختار القسم'); return; }
     if (!city) { alert('اكتب المنطقة'); return; }
     if (!phone || phone.replace(/[^\d]/g, '').length < 9) { alert('اكتب رقم تليفون صح'); return; }
 

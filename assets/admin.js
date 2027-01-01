@@ -304,7 +304,7 @@ const pluralAds = (n) => n === 1 ? 'إعلان واحد' : n === 2 ? 'إعلان
     const ce = document.getElementById('c-edits'), cd = document.getElementById('c-dels');
     if (ce) ce.textContent = num(editRows.length);
     if (cd) cd.textContent = num(delRows.length);
-    const topOf = { pending: 'pending', edits: 'pending', dels: 'pending', approved: 'approved', rejected: 'approved', members: 'members', subs: 'subs', stats: 'subs' };
+    const topOf = { pending: 'pending', edits: 'pending', dels: 'pending', approved: 'approved', rejected: 'approved', members: 'members', subs: 'subs', stats: 'subs', requests: 'requests' };
     const top = topOf[tab] || 'pending';
     document.querySelectorAll('#tabs button').forEach(b => b.classList.toggle('on', b.dataset.tab === top));
     document.querySelectorAll('#subtabs button').forEach(b => b.classList.toggle('on', b.dataset.tab === tab));
@@ -320,6 +320,7 @@ const pluralAds = (n) => n === 1 ? 'إعلان واحد' : n === 2 ? 'إعلان
     if (mlist) mlist.style.display = isMembers ? 'flex' : 'none';
     list.style.display = (isSubs || isStats || isMembers) ? 'none' : 'flex';
 
+    if (top === 'requests') { list.style.display = 'flex'; emptyEl.style.display = 'none'; renderRequests(); return; }
     if (isMembers) { emptyEl.style.display = 'none'; renderMembers(); return; }
     if (isSubs) { emptyEl.style.display = 'none'; renderSubs(); return; }
     if (isStats) { emptyEl.style.display = 'none'; renderStats(); return; }
@@ -334,6 +335,31 @@ const pluralAds = (n) => n === 1 ? 'إعلان واحد' : n === 2 ? 'إعلان
       : tab === KMStore.APPROVED ? 'مفيش إعلانات موافق عليها'
       : tab === KMStore.REJECTED ? 'مفيش إعلانات مرفوضة'
       : tab === 'edits' ? 'مفيش طلبات تعديل' : 'مفيش طلبات حذف';
+  }
+
+  /* ---------- طلبات «مطلوب» ---------- */
+  let reqRows = [];
+  function renderRequests() {
+    const box = document.getElementById('list');
+    if (!box) return;
+    const c = document.getElementById('c-reqs');
+    if (c) c.textContent = num(reqRows.length);
+    if (!reqRows.length) {
+      box.innerHTML = '<div class="empty">مفيش طلبات لسه</div>';
+      return;
+    }
+    box.innerHTML = reqRows.map(r => `<div class="arow" data-req="${esc(r.id)}">
+      <div class="arow-main">
+        <b>${esc(r.title)}</b>
+        <span>${esc(r.city || '')}${r.area ? ' · ' + esc(r.area) : ''} · ${esc(r.name || '')} · ${esc(r.phone || '')}</span>
+        ${r.desc ? `<span>${esc(r.desc)}</span>` : ''}
+      </div>
+      <div class="arow-acts"><button type="button" class="abtn abtn-del" data-hide="${esc(r.id)}">شيل الطلب</button></div>
+    </div>`).join('');
+  }
+  function loadRequests() {
+    if (!window.KMReq) return;
+    KMReq.load().then(() => { reqRows = KMReq.all(); if (tab === 'requests') render(); });
   }
 
   /* ---------- الأعضاء: قايمة + تحديد الاشتراك والمدة ---------- */
@@ -369,6 +395,18 @@ const pluralAds = (n) => n === 1 ? 'إعلان واحد' : n === 2 ? 'إعلان
       </div>`;
     }).join('');
   }
+
+  document.addEventListener('click', (e) => {
+    const hb = e.target.closest('[data-hide]');
+    if (!hb) return;
+    const id = hb.getAttribute('data-hide');
+    hb.disabled = true;
+    KMStore.adminHideRequest(id).then(ok => {
+      hb.disabled = false;
+      if (ok) { reqRows = reqRows.filter(x => String(x.id) !== String(id)); renderRequests(); }
+      else if (typeof toastA === 'function') toastA('مش عارف أشيل الطلب — جرّب تاني');
+    });
+  });
 
   if (mlist) mlist.addEventListener('click', (e) => {
     const b = e.target.closest('[data-save]');
@@ -413,6 +451,7 @@ const pluralAds = (n) => n === 1 ? 'إعلان واحد' : n === 2 ? 'إعلان
   document.querySelectorAll('#tabs button, #subtabs button').forEach(b => b.addEventListener('click', () => {
     tab = b.dataset.tab;
     rows = []; sellers = []; members = null;
+    if (tab === 'requests') loadRequests();
     render();
     refresh();
   }));

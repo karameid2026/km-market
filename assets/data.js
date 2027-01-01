@@ -153,3 +153,6 @@ const SEED_ADS = [
 
 /* كل الإعلانات اللي فوق تجريبية — العلامة دي بتظهر للمستخدم على الكارت وفي صفحة الإعلان */
 try { SEED_ADS.forEach(a => { a.demo = true; }); } catch (e) {}
+
+
+try { window.CATEGORIES = CATEGORIES; } catch (e) {}

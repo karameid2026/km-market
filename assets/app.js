@@ -1554,6 +1554,20 @@ function initMyAds() {
       grid.hidden = !ads;
       empty.style.display = (!ads || rows.length) ? 'none' : 'block';
       document.getElementById('count').textContent = ads ? pluralAds(rows.length) : (KMReq ? (KMReq.mine().length ? arNum(KMReq.mine().length) + ' طلب' : 'مفيش طلبات') : '');
+      const chip = document.getElementById('quota-chip');
+      if (chip) {
+        if (ads) {
+          const q = KMStore.quotaToday(KMStore.myName() || '');
+          if (!q.perDay) chip.innerHTML = 'إعلاناتك غير محدودة — نزلت <b class="num">' + arNum(q.usedToday) + '</b> النهاردة';
+          else if (q.leftToday === 0) chip.innerHTML = 'خلصت إعلانات النهاردة — ترجع تاني بعد نص الليل<span class="qc-note">الحذف مابيرجّعش رصيد اليوم — اليومي بيتحسب على اللي نزّلته النهاردة.</span>';
+          else chip.innerHTML = 'فاضل <b class="num">' + arNum(q.leftToday) + '</b> من <b class="num">' + arNum(q.perDay) + '</b> النهاردة<span class="qc-note">الحذف مابيرجّعش رصيد اليوم — اليومي بيتحسب على اللي نزّلته النهاردة.</span>';
+        } else if (KMReq) {
+          const rq = KMReq.quotaToday();
+          chip.innerHTML = rq.left === 0
+            ? 'خلصت طلبات النهاردة — ترجع تاني بعد نص الليل<span class="qc-note">الحذف مابيرجّعش رصيد اليوم.</span>'
+            : 'فاضل <b class="num">' + arNum(rq.left) + '</b> من <b class="num">' + arNum(rq.per) + '</b> طلبات النهاردة<span class="qc-note">الحذف مابيرجّعش رصيد اليوم.</span>';
+        }
+      }
       if (ads) { if (!rows.length) empty.style.display = 'block'; reqBox.hidden = true; reqEmpty.style.display = 'none'; }
       else { paintReqs(); }
     });

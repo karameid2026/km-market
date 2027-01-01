@@ -649,6 +649,14 @@ const KMStore = (function () {
       .catch(() => false);
   }
 
+  /* الإدارة تشيل طلب من قسم «مطلوب» */
+  function adminHideRequest(id) {
+    if (!online()) return Promise.resolve(false);
+    return rpc('km_admin_hide_request', { p_token: secret(), p_id: String(id) }, 12000)
+      .then(r => !!(r.ok && r.body === true))
+      .catch(() => false);
+  }
+
   function adminEdits() {
     if (!online()) return Promise.resolve([]);
     return rpc('km_admin_edits', { p_token: secret() }, 12000)
@@ -777,7 +785,7 @@ const KMStore = (function () {
     /* المشاهدات + الأعمدة الجديدة */
     trackView, topViewed, extrasSupported,
     /* الأعضاء والدعوات */
-    memberState, deviceId, cairoDate, quotaToday, bumpDay, serverToday, todaySupported,
+    memberState, deviceId, cairoDate, quotaToday, bumpDay, serverToday, todaySupported, adminHideRequest,
     deleteSupported, deleteMine,
     /* حالة الاتصال */
     ready, mode: mode_
