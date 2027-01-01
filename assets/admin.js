@@ -349,7 +349,7 @@ const pluralAds = (n) => n === 1 ? 'إعلان واحد' : n === 2 ? 'إعلان
       const joined = adate(m.joined_at);
       const joinedTxt = joined ? joined.toLocaleDateString('ar-EG', { day: 'numeric', month: 'short', year: 'numeric' }) : '';
       const left = Number(m.days_left || 0);
-      const active = !!m.active;
+      const active = !!m.active && left > 0;
       return `<div class="mrow" data-dev="${esc(m.device)}">
         <div class="mrow-top">
           <b>${esc(m.name || 'عضو')}</b>
