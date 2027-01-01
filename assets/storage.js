@@ -14,6 +14,7 @@ const KMStore = (function () {
   const SUBS_KEY   = 'km_subs_v1';       /* نسخة محلية من الاشتراكات */
   const ME_KEY     = 'km_me_v1';
   const TEL_KEY    = 'km_tel_v1';        /* رقم التليفون اللي اتكتب آخر مرة */
+  const EDIT_KEY   = 'km_edits_v1';      /* طلبات تعديل الإعلانات (محلي) */
   const SECRET_KEY = 'km_secret_v1';     /* المفتاح السري — على جهاز الإدارة بس */
   const SNAP_KEY   = 'km_snapshot_v1';   /* آخر نسخة جت من السيرفر */
   const ADMIN_CACHE = 'km_admin_cache_v1'; /* إعلانات شافها الإدارة — عشان يقدر يعاينها */
@@ -371,6 +372,88 @@ const KMStore = (function () {
   function myPhone() { return read(TEL_KEY, ''); }
   function setMyPhone(v) { write(TEL_KEY, String(v == null ? '' : v).trim()); }
 
+  /* ---------- طلبات تعديل الإعلان ----------
+     التعديل مبيتطبقش على طول: بيتبعت كطلب للإدارة، والإعلان
+     المنشور بيفضل زي ما هو لحد ما تتوافق عليه. */
+  function editMap() { const m = read(EDIT_KEY, {}); return (m && typeof m === 'object') ? m : {}; }
+  function editPendingOf(adId) { return editMap()[String(adId)] || null; }
+  function setEditLocal(adId, payload, status) {
+    const m = editMap();
+    m[String(adId)] = { payload: payload || (m[String(adId)] || {}).payload || {}, status: status || 'pending', at: new Date().toISOString() };
+    write(EDIT_KEY, m);
+  }
+  function setEditStatus(adId, status) {
+    const m = editMap();
+    if (m[String(adId)]) { m[String(adId)].status = status; write(EDIT_KEY, m); }
+  }
+  function clearEditLocal(adId) { const m = editMap(); delete m[String(adId)]; write(EDIT_KEY, m); }
+
+  /* التعديل اتوافق عليه: بنطبّقه على النسخة المحلية كمان */
+  function applyEditLocal(adId, payload) {
+    const rows = myAdsRaw();
+    const a = rows.filter(x => String(x.id) === String(adId))[0];
+    if (a && payload) {
+      const map = { title: 'title', description: 'desc', price: 'price', category: 'cat', city: 'city',
+                    area: 'area', cond: 'cond', phone: 'phone', seller_name: 'sellerName', images: 'imgs' };
+      Object.keys(map).forEach(k => {
+        const v = payload[k];
+        if (v === undefined || v === null || v === '') return;
+        a[map[k]] = v;
+      });
+      saveMyAds(rows);
+    }
+    clearEditLocal(adId);
+  }
+
+  /* هل السيرفر جاهز لطلبات التعديل؟ (جدول ad_edits موجود؟) */
+  let editsOk = null;
+  function editsSupported() {
+    if (editsOk !== null) return Promise.resolve(editsOk);
+    if (!online()) return Promise.resolve(false);
+    return call('/rest/v1/ad_edits?select=id&limit=1', { method: 'GET' }, 6000)
+      .then(r => { editsOk = !!r.ok; return editsOk; })
+      .catch(() => { editsOk = false; return false; });
+  }
+
+  function submitEdit(adId, payload) {
+    const body = {
+      id: 'ed:' + String(adId),
+      ad_id: String(adId),
+      payload: payload || {},
+      status: 'pending'
+    };
+    setEditLocal(adId, body.payload, 'pending');
+    if (!online()) return Promise.resolve({ ok: true, offline: true });
+    return call('/rest/v1/ad_edits', {
+      method: 'POST',
+      headers: { 'Prefer': 'return=minimal' },
+      body: JSON.stringify(body)
+    }, 20000).then(r => {
+      if (r.ok || r.status === 201) return { ok: true };
+      if (r.status === 409) return { ok: false, conflict: true };
+      return { ok: false, status: r.status };
+    }).catch(() => ({ ok: false, status: 0 }));
+  }
+
+  function editsFor(adId) {
+    if (!online()) return Promise.resolve([]);
+    return call('/rest/v1/ad_edits?select=id,status,payload,created_at&ad_id=eq.' + encodeURIComponent(String(adId)), { method: 'GET' }, 8000)
+      .then(r => (r.ok && Array.isArray(r.body)) ? r.body : [])
+      .catch(() => []);
+  }
+
+  function adminEdits() {
+    if (!online()) return Promise.resolve([]);
+    return call('/rest/v1/ad_edits?select=id,ad_id,status,payload,created_at&status=eq.pending&order=created_at.desc', { method: 'GET' }, 10000)
+      .then(r => (r.ok && Array.isArray(r.body)) ? r.body : [])
+      .catch(() => []);
+  }
+
+  function decideEdit(id, approve) {
+    return rpc('km_admin_decide_edit', { p_token: secret(), p_id: String(id), p_approve: !!approve }, 15000)
+      .then(r => r.ok && r.body === true).catch(() => false);
+  }
+
   /* ---------- المفضلة ---------- */
   function favs() { return read(FAV_KEY, []); }
   function isFav(id) { return favs().indexOf(id) >= 0; }
@@ -473,6 +556,8 @@ const KMStore = (function () {
     add, setStatus, remove, counts,
     /* اشتراكات */
     ownerName, tierOf, setTier, planOf, adsByOwner, quota, sellersList, myName, setMyName, myPhone, setMyPhone,
+    /* تعديل الإعلان */
+    submitEdit, editsFor, adminEdits, decideEdit, editsSupported, editPendingOf, setEditStatus, clearEditLocal, applyEditLocal,
     /* مفضلة */
     favs, isFav, toggleFav,
     /* جلسة الإدارة */
