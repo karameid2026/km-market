@@ -1135,7 +1135,7 @@ function initAdd() {
   if (!joined && !editId) {
     const n = document.createElement('div');
     n.className = 'join-note';
-    n.innerHTML = '<b>النشر محتاج انضمام — والانضمام مجاني</b><span>٧ أيام مجانية تنشر فيهم من أول يوم.</span>' +
+    n.innerHTML = '<b>النشر محتاج انضمام — والانضمام مجاني</b><span>انضم وانشر إعلانك على طول.</span>' +
       '<a class="jn-btn" href="index.html">انضم مجاناً</a>';
     form.parentNode.insertBefore(n, form);
   }
@@ -1273,39 +1273,6 @@ function initAdd() {
     photos = (editing.imgs || []).slice(0, KMStore.planOf(currentName()).maxPhotos);
     renderPreviews();
     refreshPlan();
-  }
-
-  /* قفل النشر بعد ما الأيام المجانية تخلص (لو النظام شغال ووصلنا للسيرفر) */
-  if (!editId && referralOn() && KMStore.memberState) {
-    KMStore.memberState().then(st => {
-      if (!st || st.member === false) return;      /* مش عضو أو الداتابيز مش متاحة: مش بنقفل على حد */
-      if (st.active || st.plan === 'paid') return;
-      lockForm(st);
-    }).catch(() => {});
-  }
-  function lockForm(st) {
-    if (!form || document.getElementById('lock-card')) return;
-    form.style.display = 'none';
-    const c = referralCfg();
-    const per = c.invitesPerBonus;
-    const inv = Number(st.invites || 0);
-    const need = per - (inv % per);
-    const link = refLink(st.ref_code || '');
-    const d = document.createElement('div');
-    d.id = 'lock-card';
-    d.className = 'lock-card';
-    d.innerHTML = `<div class="lk-ic">${I('info')}</div>
-      <h2>عضويتك</h2>
-      <p>خلصت الـ${arNum(c.freeDays)} أيام المجانية. تنشر إعلان جديد لما تجيب ${arNum(need)} أصحاب بلينكك، أو تواصل مع الإدارة.</p>
-      <div class="rc-link" dir="ltr">${esc(link)}</div>
-      <div class="rc-acts">
-        <button class="rc-btn" type="button" id="lk-share">${I('share')}شارك لينكك</button>
-        <a class="rc-btn ghost" href="${adminWa()}" target="_blank" rel="noopener">تواصل مع الإدارة</a>
-      </div>
-      <a class="lk-myads" href="myads.html">إعلاناتي</a>`;
-    form.parentNode.insertBefore(d, form);
-    const b = document.getElementById('lk-share');
-    if (b) b.addEventListener('click', () => shareLink(link));
   }
 
   pick.addEventListener('click', () => fileIn.click());
@@ -1607,26 +1574,8 @@ function initMyAds() {
   }
 }
 
-/* ---------- كارت الدعوات والاشتراك (إعلاناتي) ---------- */
-function referralCfg() {
-  const r = (window.KM_CONFIG || {}).referral || {};
-  return {
-    launch: String(r.launch || ''),
-    windowDays: Number(r.windowDays == null ? 30 : r.windowDays),
-    freeDays: Number(r.freeDays || 7),
-    invitesPerBonus: Number(r.invitesPerBonus || 3),
-    bonusDays: Number(r.bonusDays || 7)
-  };
-}
-/* النظام شغال؟ (لمدة windowDays من تاريخ الإطلاق) */
-function referralOn() {
-  const c = referralCfg();
-  if (c.windowDays <= 0) return false;
-  const start = safeDate(c.launch);
-  if (!start) return false;
-  const end = new Date(start.getTime() + c.windowDays * 86400000);
-  return new Date() <= end;
-}
+/* ---------- كارت العضوية واللينك (إعلاناتي) ---------- */
+/* مفيش أي مدة ولا أيام ولا قفل نشر — النشر بيتحدد بالحد اليومي بس */
 function refLink(code) {
   return location.origin + location.pathname.replace(/[^/]*$/, '') + 'index.html?ref=' + encodeURIComponent(code || '');
 }
@@ -1660,8 +1609,6 @@ function adminWa() {
 function drawReferralCard(st) {
   const box = document.getElementById('ref-card');
   if (!box) return;
-  const c = referralCfg();
-  if (!referralOn()) { box.hidden = true; return; }
   box.hidden = false;
 
   /* حالة السيرفر: مش قادرين نوصل — دي حاجة تانية خالص عن «مش عضو» */
@@ -1679,43 +1626,33 @@ function drawReferralCard(st) {
     return;
   }
 
-  /* مش عضو لسه: محتاج ينضم، مش محتاج دعم */
+  /* مش عضو لسه */
   if (st.member === false) {
     box.innerHTML = `<div class="rc-top"><b>عضويتك</b><span class="rc-plan off">لسه ما انضمش</span></div>
-      <div class="rc-sub">اضغط «انضم لـ KM» في الرئيسية، وهتاخد <b class="num">${arNum(c.freeDays)}</b> أيام مجانية ولينكك الشخصي اللي تشاركه مع أصحابك.</div>
+      <div class="rc-sub">اضغط «انضم لـ KM» في الرئيسية، وهتاخد لينكك الشخصي اللي تشاركه مع أصحابك.</div>
       <div class="rc-acts"><a class="rc-btn" href="index.html">انضم من الرئيسية</a></div>`;
     return;
   }
 
-  const days = Number(st.days_left || 0);
-  const inv = Number(st.invites || 0);
-  const per = c.invitesPerBonus;
-  const inCycle = inv % per;
   const code = st.ref_code || '';
-  const active = !!st.active && days > 0 && st.plan !== 'blocked';
   const link = refLink(code);
-
-  const pct = per > 0 ? Math.min(100, Math.round((inCycle / per) * 100)) : 0;
+  const q = KMStore.quotaToday(KMStore.myName() || '');
+  const left = q.perDay ? q.leftToday : null;
   const waText = 'انضم لـ KM Online — سوق بيع وشراء في مصر: ' + link;
+
   box.innerHTML = `
     <div class="rc-top">
       <b>عضويتك</b>
-      <span class="rc-plan ${active ? 'ok' : 'off'}">${active ? (st.plan === 'paid' ? 'عضوية مميزة · فاضل ' + arNum(days) + ' يوم' : 'مجاني · فاضل ' + arNum(days) + ' يوم') : 'خلصت الأيام'}</span>
+      <span class="rc-plan ok">عضو مجاني</span>
     </div>
-    <div class="rc-big">+${arNum(c.bonusDays)} أيام مجانية</div>
-    <div class="rc-line">ابعت لينكك لـ${arNum(per)} أصحاب. أول ما ينضموا، بنحط لك ${arNum(c.bonusDays)} أيام زيادة.</div>
-    <div class="rc-prog">
-      <div class="rc-prog-bar"><i style="width:${pct}%"></i></div>
-      <div class="rc-prog-txt"><b class="num">${arNum(inCycle)}</b> من <b class="num">${arNum(per)}</b></div>
-    </div>
+    <div class="rc-line">${left === null
+      ? 'نزلت <b class="num">' + arNum(q.usedToday) + '</b> النهاردة.'
+      : 'فاضل <b class="num">' + arNum(left) + '</b> من <b class="num">' + arNum(q.perDay) + '</b> النهاردة.'}</div>
     <div class="rc-link" dir="ltr">${esc(link)}</div>
     <div class="rc-acts">
-      <a class="rc-btn wa" href="https://wa.me/?text=${encodeURIComponent(waText)}" target="_blank" rel="noopener">${I('wa')}شارك على واتساب</a>
+      <a class="rc-btn wa" href="https://wa.me/?text=${encodeURIComponent(waText)}" target="_blank" rel="noopener">${I('wa')}شارك التطبيق</a>
       <button class="rc-btn ghost" type="button" id="rc-copy">انسخ اللينك</button>
-    </div>
-    ${active ? '' : `<div class="rc-sub">مقدرتش تنشر إعلان جديد لحد ما تجيب ${arNum(per - inCycle)} أصحاب بلينكك، أو كلّم الإدارة. إعلاناتك المنشورة زي ما هي.</div>
-    <div class="rc-acts"><a class="rc-btn ghost" href="${adminWa()}" target="_blank" rel="noopener">تواصل مع الإدارة</a></div>`}
-    <div class="rc-foot">العرض شغال لشهر واحد بس من الإطلاق.</div>`;
+    </div>`;
 
   const copyBtn = document.getElementById('rc-copy');
   if (copyBtn) copyBtn.addEventListener('click', () => copyText(link, 'اتنسخ لينكك — ابعته لأصحابك'));

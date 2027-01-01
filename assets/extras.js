@@ -254,7 +254,7 @@
         '<h2>ابدأ تنشر مجاناً</h2>' +
         '<p>انضم في ثانية، وانشر إعلانك النهاردة. مجاني بالكامل للأفراد والمحلات.</p>' +
         '<button class="kg-join" type="button" id="kg-join">انضم مجاناً</button>' +
-        '<div class="kg-hint">٧ أيام مجانية + لينك تجيب بيه ٧ أيام كمان.</div>' +
+        '<div class="kg-hint">مجاني بالكامل — وانضم في ثانية.</div>' +
         '<button class="kg-skip" type="button" id="kg-skip">كمّل تصفح من غير ما تنضم</button>' +
         '<div class="kg-msg" id="kg-msg" hidden></div>' +
       '</div>';
@@ -290,9 +290,9 @@
         '<div class="kg-mark"><b>KM</b><span>online</span></div>' +
         '<h2>بقيت عضو ✓</h2>' +
         '<div class="kg-rules">' +
-          '<div class="kg-rule"><b>٧ أيام مجانية</b><span>تنشر فيهم من أول يوم</span></div>' +
-          '<div class="kg-rule"><b>كل ٣ أصحاب = ٧ أيام زيادة</b><span>ابعت لينكك من «إعلاناتي» وكل ٣ ينضموا بيحسبولك أسبوع</span></div>' +
-          '<div class="kg-rule"><b>العرض شغال شهر</b><span>شهر واحد بس من إطلاق النظام</span></div>' +
+          '<div class="kg-rule"><b>انضم مجاناً</b><span>من غير أي رسوم ولا مدة</span></div>' +
+          '<div class="kg-rule"><b>٥ إعلانات و٥ طلبات كل يوم</b><span>ترجع تاني تاني يوم عادي</span></div>' +
+          '<div class="kg-rule"><b>لينكك الشخصي</b><span>من «إعلاناتي» تقدر تشاركه مع أصحابك</span></div>' +
         '</div>' +
         '<a class="kg-join" href="add.html" style="display:block;text-decoration:none">أضف إعلانك الأول</a>' +
         '<button class="kg-skip" type="button" id="kg-go">كمّل تصفح</button>';
