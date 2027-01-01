@@ -480,8 +480,18 @@ document.addEventListener('click', (e) => {
         if (canInstant) {
           return KMStore.deleteMine(id).then(r => {
             if (r && r.ok) {
+              /* شيل الكارت على طول — من غير ما نستنى تحميل الصفحة كلها */
+              const box = d.closest('.myad') || d.closest('.card');
+              if (box) box.remove();
+              const left = document.querySelectorAll('#grid .myad').length;
+              const cnt = document.getElementById('count');
+              if (cnt) cnt.textContent = pluralAds(left);
+              if (!left) {
+                const g = document.getElementById('grid'), em = document.getElementById('empty');
+                if (g) g.style.display = 'none';
+                if (em) em.style.display = 'block';
+              }
               toast('الإعلان اتشال');
-              setTimeout(() => location.reload(), 900);
             } else {
               /* الإعلان مش متسجل على الجهاز ده (جهاز جديد أو بيانات متصفح اتمسحت):
                  بنبعت طلب حذف للإدارة بدل ما نسيبه واقف */

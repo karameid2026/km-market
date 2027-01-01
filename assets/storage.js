@@ -837,6 +837,13 @@ const KMStore = (function () {
     }).catch(() => { lastWhy = 'net'; return { ok: false, why: 'net' }; });
   }
 
+  /* المفتاح السري صح؟ (بنسأل بس لما النداء يفشل، عشان نعرف السبب الحقيقي) */
+  function adminKeyOk() {
+    if (!online()) return Promise.resolve(true);
+    return rpc('km_admin_ok', { p_token: secret() }, 8000)
+      .then(r => !!(r.ok && r.body === true))
+      .catch(() => false);
+  }
   function adminRemove(id) {
     return rpc('km_admin_delete', { p_token: secret(), p_id: String(id) }, 15000)
       .then(r => {
@@ -892,7 +899,7 @@ const KMStore = (function () {
     /* المفتاح السري */
     hasSecret, setSecret, clearSecret, checkSecret, secret,
     /* لوحة الإدارة */
-    adminList, adminCounts, adminSellers, adminSet, adminRemove, membersCount, lastWhy: () => lastWhy,
+    adminList, adminCounts, adminSellers, adminSet, adminRemove, membersCount, adminKeyOk, lastWhy: () => lastWhy,
     adminMembers, adminSetMemberPlan, adminActivity,
     /* المشاهدات + الأعمدة الجديدة */
     trackView, topViewed, extrasSupported,

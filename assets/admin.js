@@ -126,7 +126,10 @@ const pluralAds = (n) => n === 1 ? 'إعلان واحد' : n === 2 ? 'إعلان
       (isSubs || isStats || tab === 'members' || tab === 'edits' || tab === 'dels') ? Promise.resolve(null) : KMStore.adminList(tab),
       KMStore.adminEdits(),
       KMStore.adminMembers(),   /* دايمًا — عشان عدّاد «الأعضاء» يبان صح من غير ما تفتح التاب */
-      tab === 'activity' ? KMStore.adminActivity(200) : Promise.resolve(null)
+      tab === 'activity' ? KMStore.adminActivity(200) : Promise.resolve(null),
+      /* في تاب «طلبات الحذف» بنجيب كل الإعلانات الموجودة عشان نعرف إيه اللي إعلانه اتمسح خلاص */
+      tab === 'dels' ? KMStore.adminList('pending') : Promise.resolve(null),
+      tab === 'dels' ? KMStore.adminList('approved') : Promise.resolve(null)
     ]).then((res) => {
       if (res[0]) counts = res[0];
       if (isSubs || isStats) sellers = res[1] || [];
@@ -142,6 +145,14 @@ const pluralAds = (n) => n === 1 ? 'إعلان واحد' : n === 2 ? 'إعلان
       }
       members = res[5] || members || [];
       if (tab === 'activity' && Array.isArray(res[6])) actRows = res[6];
+      /* لو المفتاح سليم (عدّادات وصلت) يبقى ليستة الإعلانات حقيقية — نقفل الطلبات المعلّقة
+         اللي إعلاناتها اتمسحت خلاص بهدوء */
+      if (tab === 'dels' && res[0] && Array.isArray(res[7]) && Array.isArray(res[8])) {
+        const known = {};
+        res[7].forEach(a => { if (a && a.id != null) known[String(a.id)] = 1; });
+        res[8].forEach(a => { if (a && a.id != null) known[String(a.id)] = 1; });
+        closeStaleDels(known);
+      }
       busy = false;
       render();
       if (refreshQueued) { refreshQueued = false; refresh(); }
@@ -535,6 +546,20 @@ const pluralAds = (n) => n === 1 ? 'إعلان واحد' : n === 2 ? 'إعلان
     refresh();
   }));
 
+  /* طلب حذف إعلانه اتمسح خلاص: بنقفله لوحدنا من غير ما حد يدوس «موافقة» */
+  const staleTried = {};
+  function closeStaleDels(known) {
+    const stale = delRows.filter(e => !known[String(e.ad_id)] && !staleTried[String(e.id)]);
+    if (!stale.length) return;
+    stale.forEach(e => { staleTried[String(e.id)] = 1; });
+    Promise.all(stale.map(e => KMStore.decideEdit(e.id, true))).then(list => {
+      const done = list.filter(r => r && r.ok).length;
+      if (!done) return;
+      toast(done === 1 ? 'طلب حذف إعلان اتمسح خلاص — اتقفل' : num(done) + ' طلبات حذف اتقفلت — إعلاناتها متمسوحة خلاص');
+      refresh();
+    });
+  }
+
   /* ---------- رسايل الفشل: كل سبب ورسالته ---------- */
   function whyText(why) {
     if (why === 'auth') return 'المفتاح السري مش صح';
@@ -564,14 +589,22 @@ const pluralAds = (n) => n === 1 ? 'إعلان واحد' : n === 2 ? 'إعلان
       /* نقفل الطلب نفسه — ولو السيرفر قال «مش موجود» يبقى اتحسم قبله */
       const closeReq = (msgOnOk) => KMStore.decideEdit(id, true).then(r => {
         if (r.ok) return done(msgOnOk);
-        if (r.why === 'nope') return done('الطلب ده اتحسم خلاص — اتشال من الليستة');
+        if (r.why === 'nope') {
+          /* «مش موجود» ممكن تكون الطلب اتحسم، وممكن تكون المفتاح غلط — بنسأل */
+          return KMStore.adminKeyOk().then(k => done(k ? 'الطلب ده اتحسم خلاص — اتشال من الليستة' : whyMsg('auth')));
+        }
         done(whyMsg(r.why));
       });
       if (approve && isDel) {
         KMStore.adminRemove(adId).then(res => {
           if (res.ok) return closeReq('الإعلان اتحذف والطلب اتقفل');
           /* الإعلان متمسوح خلاص: الحذف حاصل أصلًا — بنقفل الطلب بهدوء من غير رسالة خطأ */
-          if (res.why === 'nope') return closeReq('الإعلان كان متمسوح خلاص — الطلب اتقفل');
+          if (res.why === 'nope') {
+            return KMStore.adminKeyOk().then(k => {
+              if (!k) return done(whyMsg('auth'));
+              closeReq('الإعلان كان متمسوح خلاص — الطلب اتقفل');
+            });
+          }
           /* فشل حقيقي (نت/مفتاح/سيرفر): الطلب يفضل مفتوح ومنقولش إنه اتحفظ */
           done(whyMsg(res.why));
         });
