@@ -577,7 +577,7 @@ const KMStore = (function () {
     /* جلسة الإدارة */
     logout,
     /* المفتاح السري */
-    hasSecret, setSecret, clearSecret, checkSecret,
+    hasSecret, setSecret, clearSecret, checkSecret, secret,
     /* لوحة الإدارة */
     adminList, adminCounts, adminSellers, adminSet, adminRemove, membersCount,
     /* حالة الاتصال */
