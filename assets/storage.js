@@ -417,21 +417,24 @@ const KMStore = (function () {
 
   function submitEdit(adId, payload) {
     const body = {
-      id: 'ed:' + String(adId),
+      id: 'ed:' + String(adId) + ':' + Date.now(),
       ad_id: String(adId),
       payload: payload || {},
       status: 'pending'
     };
     setEditLocal(adId, body.payload, 'pending');
     if (!online()) return Promise.resolve({ ok: true, offline: true });
-    return call('/rest/v1/ad_edits', {
-      method: 'POST',
-      headers: { 'Prefer': 'return=minimal' },
-      body: JSON.stringify(body)
-    }, 20000).then(r => {
-      if (r.ok || r.status === 201) return { ok: true };
-      if (r.status === 409) return { ok: false, conflict: true };
-      return { ok: false, status: r.status };
+    return editsFor(adId).then(list => {
+      if ((list || []).some(x => x.status === 'pending')) return { ok: false, conflict: true };
+      return call('/rest/v1/ad_edits', {
+        method: 'POST',
+        headers: { 'Prefer': 'return=minimal' },
+        body: JSON.stringify(body)
+      }, 20000).then(r => {
+        if (r.ok || r.status === 201) return { ok: true };
+        if (r.status === 409) return { ok: false, conflict: true };
+        return { ok: false, status: r.status };
+      });
     }).catch(() => ({ ok: false, status: 0 }));
   }
 
@@ -441,7 +444,7 @@ const KMStore = (function () {
     return call('/rest/v1/ad_edits', {
       method: 'POST',
       headers: { 'Prefer': 'return=minimal' },
-      body: JSON.stringify({ id: 'del:' + String(adId), ad_id: String(adId), payload: { action: 'delete' }, status: 'pending' })
+      body: JSON.stringify({ id: 'del:' + String(adId) + ':' + Date.now(), ad_id: String(adId), payload: { action: 'delete' }, status: 'pending' })
     }, 15000).then(r => ({ ok: !!(r.ok || r.status === 201), conflict: r.status === 409 }))
       .catch(() => ({ ok: false }));
   }
