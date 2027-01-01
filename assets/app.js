@@ -50,7 +50,7 @@ const esc = (s) => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({'&':'&a
 const num = (n) => Number(n || 0).toLocaleString('ar-EG');
 const AR_D = '٠١٢٣٤٥٦٧٨٩';
 const arNum = (v) => String(v).replace(/[0-9]/g, d => AR_D[+d]);
-const money = (n) => { const v = Number(n || 0); return v > 0 ? num(v) + ' <span>ج.م</span>' : '<span class="p-ask">السعر عند التواصل</span>'; };
+const money = (n) => { const v = Number(n || 0); return v > 0 ? formatPrice(v) + ' <span>ج.م</span>' : '<span class="p-ask">السعر عند التواصل</span>'; };
 /* صورة بديلة بحتة (KM) لأي إعلان من غير صورة — مش اللوجو القديم */
 const PH = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent("<svg xmlns='http://www.w3.org/2000/svg' width='240' height='240'><rect width='240' height='240' fill='#0B2A5B'/><text x='120' y='150' font-family='Cairo,Arial,sans-serif' font-size='76' font-weight='900' fill='#F0B429' text-anchor='middle'>KM</text></svg>");
 const imgOf = (a, i) => { const arr = (a && a.imgs) || []; const v = arr[i || 0]; return (typeof v === 'string' && v) ? v : PH; };
@@ -280,7 +280,7 @@ function suggestHTML(q) {
   }
   if (s.ads.length) {
     parts.push('<div class="sug-h">إعلانات</div>');
-    parts.push(s.ads.map(a => `<a class="sug-i" href="ad.html?id=${encodeURIComponent(a.id)}"><img src="${esc(imgOf(a))}" alt="" loading="lazy" decoding="async"><span class="sug-t">${esc(a.title)}</span><span class="sug-p">${num(a.price)}</span></a>`).join(''));
+    parts.push(s.ads.map(a => `<a class="sug-i" href="ad.html?id=${encodeURIComponent(a.id)}"><img src="${esc(imgOf(a))}" alt="" loading="lazy" decoding="async"><span class="sug-t">${esc(a.title)}</span><span class="sug-p">${formatPrice(a.price)}</span></a>`).join(''));
   }
   if (s.total) {
     parts.push(`<a class="sug-all" href="listings.html?q=${encodeURIComponent(q)}">${I('search')}شوف كل النتايج (${s.total})</a>`);
@@ -852,7 +852,7 @@ function initAd() {
   } catch (e) { if (KMStore.trackView) KMStore.trackView(ad.id); }
   document.title = ad.title + ' — KM Online';
   const url = location.origin + location.pathname + '?id=' + ad.id;
-  const shareText = 'شوف الإعلان ده على كرم ميديا: ' + ad.title + ' — ' + num(ad.price) + ' ج.م\n' + url;
+  const shareText = 'شوف الإعلان ده على كرم ميديا: ' + ad.title + ' — ' + formatPrice(ad.price) + ' ج.م\n' + url;
   /* صاحب الإعلان: اللي الإعلان محفوظ على جهازه */
   const mine = KMStore.myAds().some(a => String(a.id) === String(ad.id));
   let pend = mine ? KMStore.editPendingOf(ad.id) : null;
@@ -864,7 +864,7 @@ function initAd() {
     return `<div class="edit-bar">${note}<a class="btn btn-ghost" href="add.html?edit=${encodeURIComponent(ad.id)}">✎ عدّل إعلانك</a></div>`;
   }
   const adTel = phoneIntl(ad.phone);     /* رقم صاحب الإعلان — مش رقم الزائر */
-  const wa = adTel ? 'https://wa.me/' + adTel + '?text=' + encodeURIComponent('السلام عليكم، شفت إعلانك على كرم ميديا: ' + ad.title + ' (' + num(ad.price) + ' ج.م)\n' + url) : '';
+  const wa = adTel ? 'https://wa.me/' + adTel + '?text=' + encodeURIComponent('السلام عليكم، شفت إعلانك على كرم ميديا: ' + ad.title + ' (' + formatPrice(ad.price) + ' ج.م)\n' + url) : '';
   const waShare = 'https://wa.me/?text=' + encodeURIComponent(shareText);
   const sellerUrl = 'seller.html?name=' + encodeURIComponent(owner);
 

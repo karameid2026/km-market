@@ -52,6 +52,7 @@
   /* الميزانية بأرقام لاتينية بفواصل: الصفر العربي (٠) في خط Cairo بيطلع نقطة،
      فـ«٤٠٠٠» بتتقري «٤...». الأرقام اللاتينية هنا بتشيل اللبس خالص. */
   function money(v) {
+    if (typeof window.formatPrice === 'function') return window.formatPrice(v);
     const n = Number(v || 0);
     try { return n.toLocaleString('en-US'); } catch (e) { return String(n); }
   }

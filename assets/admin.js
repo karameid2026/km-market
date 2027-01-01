@@ -152,7 +152,7 @@ const pluralAds = (n) => n === 1 ? 'إعلان واحد' : n === 2 ? 'إعلان
     if (v == null || v === '') return '—';
     if (k === 'category') return catName(v);
     if (k === 'cond') return condName(v);
-    if (k === 'price') return num(v) + ' ج.م';
+    if (k === 'price') return formatPrice(v) + ' ج.م';
     return String(v);
   };
   const FIELD_LABEL = {
@@ -235,7 +235,7 @@ const pluralAds = (n) => n === 1 ? 'إعلان واحد' : n === 2 ? 'إعلان
       <img src="${esc((a.imgs && a.imgs[0]) || PH)}" alt="">
       <div class="ainfo">
         <div class="arow-top">
-          <span class="aprice">${num(a.price)} <span>ج.م</span></span>
+          <span class="aprice">${formatPrice(a.price)} <span>ج.م</span></span>
           <span class="st st-${st}">${badge}</span>
         </div>
         <div class="atitle">${esc(a.title)}</div>

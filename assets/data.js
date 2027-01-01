@@ -156,3 +156,12 @@ try { SEED_ADS.forEach(a => { a.demo = true; }); } catch (e) {}
 
 
 try { window.CATEGORIES = CATEGORIES; } catch (e) {}
+
+/* ---------- تنسيق الفلوس: أرقام لاتينية بفواصل الآلاف (4,500) ---------- */
+function formatPrice(v) {
+  const n = Number(v || 0);
+  if (!isFinite(n)) return '0';
+  try { return n.toLocaleString('en-US', { maximumFractionDigits: 0 }); }
+  catch (e) { return String(Math.round(n)); }
+}
+try { window.formatPrice = formatPrice; } catch (e) {}
