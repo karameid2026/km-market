@@ -152,10 +152,8 @@ const KMStore = (function () {
   }
   function saveMyAds(rows) { write(ADS_KEY, rows); }
 
-  function seedAds() {
-    if (typeof SEED_ADS === 'undefined' || !Array.isArray(SEED_ADS)) return [];
-    return SEED_ADS.map(a => Object.assign({ status: APPROVED }, a));
-  }
+  /* مفيش إعلانات تجريبية خالص — لو الداتا فاضية بنعرض حالة فاضية محترمة */
+  function seedAds() { return []; }
   /* ---------- التحميل من السيرفر ---------- */
   let remoteAds = null;     /* مصفوفة الإعلانات الموافق عليها، أو null */
   let remotePlans = null;   /* {اسم: خطة} */
@@ -255,8 +253,7 @@ const KMStore = (function () {
       return out;
     }
 
-    /* القاعدة فاضية (أو مش متاحة): بنعرض الـ33 التجريبيين زي ما الموقع كان */
-    seedAds().forEach(add);
+    /* القاعدة فاضية (أو مش متاحة): بنعرض إعلانات الجهاز ده بس، ومفيش أي بيانات مزيفة */
     myAdsRaw().forEach(a => { if (a.status === APPROVED) add(a); });
     return out;
   }

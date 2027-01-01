@@ -94,7 +94,7 @@ function offerDaysLeft(end) {
   const days = Math.round((new Date(d.getFullYear(), d.getMonth(), d.getDate()) - new Date(now.getFullYear(), now.getMonth(), now.getDate())) / 86400000);
   return Math.max(0, days);
 }
-const sellerOf = (k) => SELLERS[k] || { name: 'بائع', since: '2026' };
+const sellerOf = (k) => ({ name: 'بائع', since: '' });   /* مفيش بائعين وهميين */
 /* التخزين كله في assets/storage.js — الدوال دي مجرد اختصارات */
 const localAds = () => KMStore.myAds();
 const allAds = () => KMStore.publicAds();   /* اللي بيظهر للناس: الموافق عليه بس */
@@ -1744,7 +1744,6 @@ function initSeller() {
 
   /* تاريخ الانضمام: من بيانات البائع، وإلا أقدم إعلان، وإلا السنة الحالية */
   let since = '';
-  Object.keys(SELLERS).forEach(k => { if (SELLERS[k].name === name) since = SELLERS[k].since; });
   if (!since && all.length) {
     since = all.map(a => String(a.date || '').slice(0, 4)).filter(Boolean).sort()[0];
   }
