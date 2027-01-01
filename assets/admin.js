@@ -26,6 +26,7 @@ const pluralAds = (n) => n === 1 ? 'إعلان واحد' : n === 2 ? 'إعلان
   let tab = KMStore.PENDING;
   let rows = [];
   let sellers = [];
+  let edits = [];
   let members = null;
   let counts = { pending: 0, approved: 0, rejected: 0, total: 0 };
   let busy = false;
@@ -54,12 +55,14 @@ const pluralAds = (n) => n === 1 ? 'إعلان واحد' : n === 2 ? 'إعلان
       KMStore.adminCounts(),
       (isSubs || isStats) ? KMStore.adminSellers() : Promise.resolve(null),
       isStats ? KMStore.membersCount() : Promise.resolve(null),
-      (isSubs || isStats) ? Promise.resolve(null) : KMStore.adminList(tab)
+      (isSubs || isStats) ? Promise.resolve(null) : KMStore.adminList(tab),
+      tab === KMStore.PENDING ? KMStore.adminEdits() : Promise.resolve([])
     ]).then((res) => {
       counts = res[0] || counts;
       if (isSubs || isStats) sellers = res[1] || [];
       if (isStats) members = res[2];
       if (!isSubs && !isStats) rows = res[3] || [];
+      edits = (tab === KMStore.PENDING) ? (res[4] || []) : [];
       busy = false;
       render();
     }).catch(() => {
@@ -73,6 +76,65 @@ const pluralAds = (n) => n === 1 ? 'إعلان واحد' : n === 2 ? 'إعلان
     const p = KMStore.planOf(name);
     if (!p.badge) return '';
     return `<span class="pl pl-${p.tier}">${esc(p.badge)}</span>`;
+  }
+
+  /* ---------- طلبات تعديل الإعلانات: قبل / بعد ---------- */
+  const catName = (id) => {
+    const c = (typeof CATEGORIES !== 'undefined' ? CATEGORIES : []).filter(x => x.id === id)[0];
+    return c ? c.name : (id || '');
+  };
+  const condName = (v) => v === 'new' ? 'جديد' : 'مستعمل';
+  const showVal = (k, v) => {
+    if (v == null || v === '') return '—';
+    if (k === 'category') return catName(v);
+    if (k === 'cond') return condName(v);
+    if (k === 'price') return num(v) + ' ج.م';
+    return String(v);
+  };
+  const FIELD_LABEL = {
+    title: 'العنوان', description: 'الوصف', price: 'السعر', category: 'القسم',
+    city: 'المحافظة', area: 'المنطقة', cond: 'الحالة', phone: 'التليفون', seller_name: 'اسم البائع'
+  };
+
+  function diffHTML(payload, orig) {
+    const parts = [];
+    Object.keys(FIELD_LABEL).forEach(k => {
+      const before = orig ? orig[k === 'category' ? 'cat' : k === 'seller_name' ? 'sellerName' : k === 'description' ? 'desc' : k] : undefined;
+      const after = payload[k];
+      if (after === undefined || after === null) return;
+      const b = showVal(k, before);
+      const a = showVal(k, after);
+      if (String(b) === String(a)) return;
+      parts.push(`<div class="drow"><span class="dl">${FIELD_LABEL[k]}</span>
+        <div class="dold"><i>قبل</i>${esc(b)}</div>
+        <div class="dnew"><i>بعد</i>${esc(a)}</div></div>`);
+    });
+    const oldImgs = (orig && orig.imgs) || [];
+    const newImgs = Array.isArray(payload.images) ? payload.images : null;
+    if (newImgs && (newImgs.length !== oldImgs.length || newImgs.some((x, i) => x !== oldImgs[i]))) {
+      const th = (arr, cls) => `<div class="dthumbs ${cls}">${arr.slice(0, 6).map(src => `<img src="${esc(src)}" alt="">`).join('')}<span>${arr.length} صورة</span></div>`;
+      parts.push(`<div class="drow"><span class="dl">الصور</span>
+        <div class="dold"><i>قبل</i>${th(oldImgs, 'o')}</div>
+        <div class="dnew"><i>بعد</i>${th(newImgs, 'n')}</div></div>`);
+    }
+    return parts.length ? parts.join('') : '<div class="drow"><span class="dl">—</span><div class="dnew">مفيش فرق ظاهر</div></div>';
+  }
+
+  function editHTML(e) {
+    const orig = KMStore.byId(e.ad_id);
+    const payload = e.payload || {};
+    return `<article class="arow erow">
+      <div class="ehead">
+        <span class="st st-pending">طلب تعديل</span>
+        <b>${esc(orig ? orig.title : e.ad_id)}</b>
+      </div>
+      <div class="diff">${diffHTML(payload, orig)}</div>
+      <div class="aacts">
+        <button class="ab ok" data-eok="${esc(e.id)}">موافقة ونشر</button>
+        <button class="ab no" data-eno="${esc(e.id)}">رفض</button>
+        <a class="ab view" href="ad.html?id=${encodeURIComponent(e.ad_id)}" target="_blank" rel="noopener">عرض الإعلان</a>
+      </div>
+    </article>`;
   }
 
   function rowHTML(a) {
@@ -160,8 +222,8 @@ const pluralAds = (n) => n === 1 ? 'إعلان واحد' : n === 2 ? 'إعلان
     if (isSubs) { emptyEl.style.display = 'none'; renderSubs(); return; }
     if (isStats) { emptyEl.style.display = 'none'; renderStats(); return; }
 
-    list.innerHTML = rows.map(rowHTML).join('');
-    emptyEl.style.display = rows.length ? 'none' : 'block';
+    list.innerHTML = (tab === KMStore.PENDING && edits.length ? edits.map(editHTML).join('') : '') + rows.map(rowHTML).join('');
+    emptyEl.style.display = (rows.length || (tab === KMStore.PENDING && edits.length)) ? 'none' : 'block';
     emptyEl.textContent = tab === KMStore.PENDING ? 'مفيش إعلانات مستنية الموافقة'
       : tab === KMStore.APPROVED ? 'مفيش إعلانات موافق عليها' : 'مفيش إعلانات مرفوضة';
   }
@@ -203,6 +265,19 @@ const pluralAds = (n) => n === 1 ? 'إعلان واحد' : n === 2 ? 'إعلان
     const no = e.target.closest('[data-no]');
     const feat = e.target.closest('[data-feat]');
     const del = e.target.closest('[data-del]');
+
+    const eok = e.target.closest('[data-eok]');
+    const eno = e.target.closest('[data-eno]');
+    if (eok || eno) {
+      const id = (eok || eno).dataset[eok ? 'eok' : 'eno'];
+      const approve = !!eok;
+      (eok || eno).disabled = true;
+      KMStore.decideEdit(id, approve).then(done => {
+        toast(done ? (approve ? 'التعديل اتوافق عليه واتنشر' : 'طلب التعديل اترفض') : 'مش اتحفظ — اتأكد من النت');
+        refresh();
+      });
+      return;
+    }
 
     if (ok) {
       KMStore.adminSet(ok.dataset.ok, { status: KMStore.APPROVED })
