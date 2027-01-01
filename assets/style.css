@@ -989,3 +989,29 @@ body.has-ad-sticky{padding-bottom:152px}
 .echip.sold{background:#EEF2FA;color:#3A4A63;border-color:#D7E0EF}
 .lnk.sold{color:#0B6B3A}
 .lnk.unsold{color:var(--orange)}
+
+/* ---------- كارت «ادعُ أصحابك» ---------- */
+.invite-card{background:#fff;border:1px solid var(--line);border-radius:16px;box-shadow:var(--shadow);padding:13px 14px;margin:0 0 14px}
+.iv-top{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.iv-top b{font-size:15px;font-weight:900;color:var(--navy)}
+.iv-badge{font-size:10.5px;font-weight:800;color:#0B6B3A;background:#E9F8EF;border:1px solid #BFE9D0;border-radius:20px;padding:3px 9px;white-space:nowrap}
+.iv-sub{margin:6px 0 0;font-size:11.5px;color:var(--muted);line-height:1.6}
+.iv-link{margin-top:9px;background:#F5F8FD;border:1px dashed #C9D6EA;border-radius:10px;padding:9px 10px;font-size:11.5px;font-weight:700;color:#41506A;overflow-wrap:anywhere;text-align:left}
+.iv-acts{display:flex;gap:7px;margin-top:9px;flex-wrap:wrap}
+.iv-btn{flex:1 1 0;min-width:74px;display:inline-flex;align-items:center;justify-content:center;gap:5px;font-family:inherit;font-size:12px;font-weight:800;border:1px solid var(--line);border-radius:11px;padding:10px 6px;background:#fff;color:var(--navy);cursor:pointer;text-decoration:none}
+.iv-btn svg{width:14px;height:14px;stroke:currentColor;fill:none;stroke-width:2}
+.iv-btn.copy{background:linear-gradient(135deg,#F0B429,#FFCE5A);color:#3B2A00;border-color:transparent}
+.iv-btn.copy svg{stroke:#3B2A00}
+.iv-btn.wa{background:#25D366;color:#fff;border-color:transparent}
+.iv-btn.wa svg{stroke:#fff}
+.iv-btn.fb{background:#1877F2;color:#fff;border-color:transparent}
+.iv-btn.fb svg{stroke:#fff}
+.iv-btn:active{opacity:.75}
+
+/* ---------- تاب «النشاط» في الإدارة ---------- */
+.act-row{align-items:flex-start;gap:10px}
+.act-dot{width:9px;height:9px;border-radius:50%;margin-top:6px;flex:0 0 auto;background:#9AA7BC}
+.act-dot.act-join{background:#0B6B3A}
+.act-dot.act-ad{background:var(--orange)}
+.act-dot.act-request{background:var(--navy)}
+.act-dot.act-delete{background:#A32020}

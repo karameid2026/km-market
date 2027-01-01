@@ -226,19 +226,16 @@
         بعد ما ينضم (أو يدخل من لينك إعلان مشارك) مفيش بوابة تاني.
      ============================================================ */
   var GATE_PAGES = ['home', 'listings', 'category', 'ad', 'add', 'favorites', 'myads', 'seller', 'requests', 'request'];
-  var GATE_SKIP = 'km_gate_skip_v1';                        /* تخطى البوابة في الجلسة دي */
 
   function pageName() { return (document.body && document.body.dataset.page) || ''; }
 
+  /* البوابة إجبارية: مش عضو = بوابة، ومفيش أي طريق يتخطاها.
+     حتى اللي جاي من لينك إعلان مشترك بيشوفها الأول — وبعد الانضمام
+     بيكمّل على نفس اللينك عادي. */
   function gateNeeded() {
     var page = pageName();
     if (GATE_PAGES.indexOf(page) < 0) return false;         /* الإدارة والصفحات الداخلية مستثناة */
     if (store(JOINED_KEY) === '1') return false;            /* عضو خلاص */
-    try { if (sessionStorage.getItem(GATE_SKIP) === '1') return false; } catch (e) {}   /* تخطاها بنفسه */
-    if (page === 'ad') {                                    /* اللي داخل على إعلان من لينك مشارك ميشوفهاش */
-      var ref = document.referrer || '';
-      if (!ref || ref.indexOf(location.origin) !== 0) return false;
-    }
     return true;
   }
 
@@ -255,7 +252,6 @@
         '<p>انضم في ثانية، وانشر إعلانك النهاردة. مجاني بالكامل للأفراد والمحلات.</p>' +
         '<button class="kg-join" type="button" id="kg-join">انضم مجاناً</button>' +
         '<div class="kg-hint">مجاني بالكامل — وانضم في ثانية.</div>' +
-        '<button class="kg-skip" type="button" id="kg-skip">كمّل تصفح من غير ما تنضم</button>' +
         '<div class="kg-msg" id="kg-msg" hidden></div>' +
       '</div>';
 
@@ -268,12 +264,6 @@
       wrap.classList.remove('on');
       setTimeout(function () { if (wrap.parentNode) wrap.parentNode.removeChild(wrap); }, 320);
     }
-    var skipBtn = wrap.querySelector('#kg-skip');
-    if (skipBtn) skipBtn.addEventListener('click', function () {
-      try { sessionStorage.setItem(GATE_SKIP, '1'); } catch (e) {}
-      unlock();
-    });
-
     function enter(num) {
       store(JOINED_KEY, '1');
       /* كارت الأعضاء في الهيرو يتحدّث كمان */
@@ -325,7 +315,7 @@
     startClock(); startMembers();
     /* أول زيارة: البوابة بدل السبلاش — هي أول حاجة في وش الزائر */
     if (gateNeeded()) { startJoinGate(); return; }
-    startSplash();
+    if (pageName() !== 'ad') startSplash();   /* صفحة الإعلان من لينك مشترك: بدون سبلاش */
   }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot);
   else boot();

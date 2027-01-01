@@ -447,7 +447,8 @@ const KMStore = (function () {
     const plan = planOf(name);
     const key = nameKey(name);
     const today = cairoDate();
-    const per = Number(plan.maxAdsPerDay || 0);
+    /* الحد اليومي واحد لكل الخطط: لو الخطة مش حاطة رقم، بناخد بتاع «مجاني» */
+    const per = Number(plan.maxAdsPerDay || (plans().free || {}).maxAdsPerDay || 0);
     const fromAds = adsUnique().filter(a => ownerName(a) === key && String(a.date || '') === today).length;
     const usedToday = Math.max(fromAds, dayLedger().n);   /* الحذف مابيرجّعش رصيد اليوم */
     return {
@@ -710,6 +711,13 @@ const KMStore = (function () {
   }
 
   /* الإدارة تشيل طلب من قسم «مطلوب» */
+  /* تاب «النشاط» — آخر الانضمامات والإعلانات والطلبات والحذف */
+  function adminActivity(limit) {
+    return rpc('km_activity', { p_token: secret(), p_limit: Number(limit || 200) }, 15000)
+      .then(r => (r.ok && Array.isArray(r.body)) ? r.body : [])
+      .catch(() => []);
+  }
+
   function adminHideRequest(id) {
     if (!online()) return Promise.resolve(false);
     return rpc('km_admin_hide_request', { p_token: secret(), p_id: String(id) }, 12000)
@@ -841,7 +849,7 @@ const KMStore = (function () {
     hasSecret, setSecret, clearSecret, checkSecret, secret,
     /* لوحة الإدارة */
     adminList, adminCounts, adminSellers, adminSet, adminRemove, membersCount,
-    adminMembers, adminSetMemberPlan,
+    adminMembers, adminSetMemberPlan, adminActivity,
     /* المشاهدات + الأعمدة الجديدة */
     trackView, topViewed, extrasSupported,
     /* الأعضاء والدعوات */

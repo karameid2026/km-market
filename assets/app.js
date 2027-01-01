@@ -1663,6 +1663,8 @@ function drawReferralCard(st) {
 
   /* حالة السيرفر: مش قادرين نوصل — دي حاجة تانية خالص عن «مش عضو» */
   if (!st) {
+    const inv1 = document.getElementById('invite-card');
+    if (inv1) { inv1.hidden = true; inv1.innerHTML = ''; }
     box.innerHTML = `<div class="rc-top"><b>عضويتك</b><span class="rc-plan off">مش متاح دلوقتي</span></div>
       <div class="rc-sub">مش قادرين نوصل بالسيرفر دلوقتي — جرّب تاني بعد شوية.</div>
       <div class="rc-acts"><button class="rc-btn ghost" type="button" id="rc-retry">جرّب تاني</button></div>`;
@@ -1678,6 +1680,8 @@ function drawReferralCard(st) {
 
   /* مش عضو لسه */
   if (st.member === false) {
+    const inv0 = document.getElementById('invite-card');
+    if (inv0) { inv0.hidden = true; inv0.innerHTML = ''; }
     box.innerHTML = `<div class="rc-top"><b>عضويتك</b><span class="rc-plan off">لسه ما انضمش</span></div>
       <div class="rc-sub">اضغط «انضم لـ KM» في الرئيسية، وهتاخد لينكك الشخصي اللي تشاركه مع أصحابك.</div>
       <div class="rc-acts"><a class="rc-btn" href="index.html">انضم من الرئيسية</a></div>`;
@@ -1706,6 +1710,35 @@ function drawReferralCard(st) {
 
   const copyBtn = document.getElementById('rc-copy');
   if (copyBtn) copyBtn.addEventListener('click', () => copyText(link, 'اتنسخ لينكك — ابعته لأصحابك'));
+
+  drawInviteCard(link);
+}
+
+/* ---------- كارت «ادعُ أصحابك» ---------- */
+function drawInviteCard(link) {
+  const box = document.getElementById('invite-card');
+  if (!box) return;
+  box.hidden = false;
+  const shareText = 'انضم لـ KM Online — سوق بيع وشراء في مصر: ' + link;
+  const wa = 'https://wa.me/?text=' + encodeURIComponent(shareText);
+  const fb = 'https://www.facebook.com/sharer/sharer.php?u=' + encodeURIComponent(link);
+  const canShare = !!(navigator.share);
+
+  box.innerHTML = `
+    <div class="iv-top"><b>ادعُ أصحابك</b><span class="iv-badge">لينكك الشخصي</span></div>
+    <p class="iv-sub">ابعت اللينك ده لأصحابك — أي حد ينضم منه بيتسجل إنك اللي جبته.</p>
+    <div class="iv-link" dir="ltr" id="iv-link">${esc(link)}</div>
+    <div class="iv-acts">
+      <button class="iv-btn copy" type="button" id="iv-copy">${I('copy')}انسخ</button>
+      <a class="iv-btn wa" href="${wa}" target="_blank" rel="noopener">${I('wa')}واتساب</a>
+      <a class="iv-btn fb" href="${fb}" target="_blank" rel="noopener">${I('share')}فيسبوك</a>
+      ${canShare ? '<button class="iv-btn share" type="button" id="iv-share">' + I('share') + 'مشاركة</button>' : ''}
+    </div>`;
+
+  const cb = document.getElementById('iv-copy');
+  if (cb) cb.addEventListener('click', () => copyText(link, 'اتنسخ لينكك — ابعته لأصحابك'));
+  const sb = document.getElementById('iv-share');
+  if (sb) sb.addEventListener('click', () => shareLink(link));
 }
 
 /* ---------- صفحة البائع ---------- */

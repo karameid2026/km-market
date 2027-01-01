@@ -117,7 +117,8 @@ const pluralAds = (n) => n === 1 ? 'إعلان واحد' : n === 2 ? 'إعلان
       isStats ? KMStore.membersCount() : Promise.resolve(null),
       (isSubs || isStats || tab === 'members' || tab === 'edits' || tab === 'dels') ? Promise.resolve(null) : KMStore.adminList(tab),
       KMStore.adminEdits(),
-      tab === 'members' ? KMStore.adminMembers() : Promise.resolve(null)
+      tab === 'members' ? KMStore.adminMembers() : Promise.resolve(null),
+      tab === 'activity' ? KMStore.adminActivity(200) : Promise.resolve(null)
     ]).then((res) => {
       counts = res[0] || counts;
       if (isSubs || isStats) sellers = res[1] || [];
@@ -125,6 +126,7 @@ const pluralAds = (n) => n === 1 ? 'إعلان واحد' : n === 2 ? 'إعلان
       if (!isSubs && !isStats && tab !== 'members') rows = res[3] || [];
       edits = res[4] || [];
       if (tab === 'members') members = res[5] || [];
+      if (tab === 'activity') actRows = res[6] || [];
       editRows = edits.filter(e => ((e.payload || {}).action || '') !== 'delete');
       delRows  = edits.filter(e => ((e.payload || {}).action || '') === 'delete');
       busy = false;
@@ -304,7 +306,7 @@ const pluralAds = (n) => n === 1 ? 'إعلان واحد' : n === 2 ? 'إعلان
     const ce = document.getElementById('c-edits'), cd = document.getElementById('c-dels');
     if (ce) ce.textContent = num(editRows.length);
     if (cd) cd.textContent = num(delRows.length);
-    const topOf = { pending: 'pending', edits: 'pending', dels: 'pending', approved: 'approved', rejected: 'approved', members: 'members', subs: 'subs', stats: 'subs', requests: 'requests' };
+    const topOf = { pending: 'pending', edits: 'pending', dels: 'pending', approved: 'approved', rejected: 'approved', members: 'members', subs: 'subs', stats: 'subs', requests: 'requests', activity: 'activity' };
     const top = topOf[tab] || 'pending';
     document.querySelectorAll('#tabs button').forEach(b => b.classList.toggle('on', b.dataset.tab === top));
     document.querySelectorAll('#subtabs button').forEach(b => b.classList.toggle('on', b.dataset.tab === tab));
@@ -321,6 +323,7 @@ const pluralAds = (n) => n === 1 ? 'إعلان واحد' : n === 2 ? 'إعلان
     list.style.display = (isSubs || isStats || isMembers) ? 'none' : 'flex';
 
     if (top === 'requests') { list.style.display = 'flex'; emptyEl.style.display = 'none'; renderRequests(); return; }
+    if (top === 'activity') { list.style.display = 'flex'; emptyEl.style.display = 'none'; renderActivity(); return; }
     if (isMembers) { emptyEl.style.display = 'none'; renderMembers(); return; }
     if (isSubs) { emptyEl.style.display = 'none'; renderSubs(); return; }
     if (isStats) { emptyEl.style.display = 'none'; renderStats(); return; }
@@ -337,8 +340,56 @@ const pluralAds = (n) => n === 1 ? 'إعلان واحد' : n === 2 ? 'إعلان
       : tab === 'edits' ? 'مفيش طلبات تعديل' : 'مفيش طلبات حذف';
   }
 
+  /* ---------- تاب «النشاط» ---------- */
+  function actTail(dev) {
+    const d = String(dev || '').replace(/[^a-z0-9]/gi, '');
+    return d.slice(-4) || '؟';
+  }
+  function actTime(v) {
+    const d = adate(v);
+    if (!d) return '';
+    const now = new Date();
+    const days = Math.round((new Date(now.getFullYear(), now.getMonth(), now.getDate()) - new Date(d.getFullYear(), d.getMonth(), d.getDate())) / 86400000);
+    const t = d.toLocaleTimeString('ar-EG', { hour: '2-digit', minute: '2-digit' });
+    if (days <= 0) return 'النهاردة ' + t;
+    if (days === 1) return 'إمبارح ' + t;
+    return d.toLocaleDateString('ar-EG', { day: 'numeric', month: 'short' }) + ' · ' + t;
+  }
+  function actText(r) {
+    const kind = r.kind;
+    if (kind === 'join') {
+      const who = r.name || ('عضو ' + actTail(r.device));
+      if (r.ref) return who + ' انضم من لينك ' + r.ref;
+      if (r.ref_device) return who + ' انضم من لينك عضو ' + actTail(r.ref_device);
+      return who + ' انضم من غير لينك';
+    }
+    if (kind === 'ad') return 'إعلان جديد: ' + (r.title || '—') + (r.name ? ' — ' + r.name : '');
+    if (kind === 'request') return 'طلب جديد: ' + (r.title || '—') + (r.name ? ' — ' + r.name : '');
+    if (kind === 'delete') return 'حذف إعلان: ' + (r.title || '—');
+    return 'حدث';
+  }
+  function renderActivity() {
+    const box = document.getElementById('list');
+    if (!box) return;
+    if (!actRows.length) {
+      box.innerHTML = '<div class="empty">مفيش نشاط لسه</div>';
+      return;
+    }
+    box.innerHTML = actRows.map(r => {
+      const kind = r.kind || '';
+      return `<div class="arow act-row">
+        <span class="act-dot act-${esc(kind)}"></span>
+        <div class="arow-main">
+          <b>${esc(actText(r))}</b>
+          <span>${esc(actTime(r.at))}</span>
+        </div>
+      </div>`;
+    }).join('');
+  }
+
   /* ---------- طلبات «مطلوب» ---------- */
   let reqRows = [];
+  let actRows = [];
   function renderRequests() {
     const box = document.getElementById('list');
     if (!box) return;
@@ -451,6 +502,7 @@ const pluralAds = (n) => n === 1 ? 'إعلان واحد' : n === 2 ? 'إعلان
   document.querySelectorAll('#tabs button, #subtabs button').forEach(b => b.addEventListener('click', () => {
     tab = b.dataset.tab;
     rows = []; sellers = []; members = null;
+    if (tab === 'activity') actRows = [];
     if (tab === 'requests') loadRequests();
     render();
     refresh();
