@@ -97,6 +97,7 @@ const KMStore = (function () {
       phone: r.phone || '',
       sellerName: r.seller_name || '',
       featured: !!r.featured,
+      soldAt: r.sold_at ? String(r.sold_at) : '',
       status: r.status || APPROVED,
       date: String(r.ad_date || (r.created_at ? String(r.created_at).slice(0, 10) : today())).slice(0, 10),
       imgs: Array.isArray(r.images) ? r.images : []
@@ -241,6 +242,8 @@ const KMStore = (function () {
 
     const add = (a) => {
       if (!a || ids[a.id]) return;
+      /* متباع من أكتر من ٢٤ ساعة = اتشال من الموقع لوحده */
+      if (soldExpired(a)) return;
       ids[a.id] = true;
       out.push(a);
     };
@@ -597,6 +600,63 @@ const KMStore = (function () {
     });
   }
 
+  /* ---------- «تم البيع» ----------
+     الإعلان المتباع بيفضل ظاهر ٢٤ ساعة وبعدها بيتشال من القوايم،
+     والحساب من sold_at عند كل قراءة (مفيش كرون). */
+  let soldOk = null;
+  const SOLD_WINDOW_MS = 24 * 60 * 60 * 1000;
+
+  function soldSupported() {
+    if (soldOk !== null) return Promise.resolve(soldOk);
+    if (!online()) return Promise.resolve(false);
+    return rpc('km_mark_sold', { p_id: '__probe__', p_device: deviceId() }, 6000)
+      .then(r => { soldOk = !!r.ok; return soldOk; })
+      .catch(() => false);
+  }
+  /* عدّى على «تم البيع» أكتر من ٢٤ ساعة؟ */
+  function soldExpired(a) {
+    const t = a && a.soldAt ? Date.parse(a.soldAt) : NaN;
+    if (!isFinite(t)) return false;
+    return (Date.now() - t) > SOLD_WINDOW_MS;
+  }
+  function isSold(a) { return !!(a && a.soldAt); }
+
+  function markSold(adId) {
+    return soldSupported().then(ok => {
+      if (!ok) return { ok: false, unsupported: true };
+      return rpc('km_mark_sold', { p_id: String(adId), p_device: deviceId() }, 12000)
+        .then(r => {
+          if (!r.ok) return { ok: false };
+          const done = r.body === true || r.body === 'true';
+          if (done) {
+            const rows = myAdsRaw();
+            const i = rows.findIndex(a => String(a.id) === String(adId));
+            if (i >= 0) { rows[i].soldAt = new Date().toISOString(); saveMyAds(rows); }
+          }
+          return { ok: done };
+        })
+        .catch(() => ({ ok: false }));
+    });
+  }
+
+  function unmarkSold(adId) {
+    return soldSupported().then(ok => {
+      if (!ok) return { ok: false, unsupported: true };
+      return rpc('km_unsold', { p_id: String(adId), p_device: deviceId() }, 12000)
+        .then(r => {
+          if (!r.ok) return { ok: false };
+          const done = r.body === true || r.body === 'true';
+          if (done) {
+            const rows = myAdsRaw();
+            const i = rows.findIndex(a => String(a.id) === String(adId));
+            if (i >= 0) { rows[i].soldAt = ''; saveMyAds(rows); }
+          }
+          return { ok: done };
+        })
+        .catch(() => ({ ok: false }));
+    });
+  }
+
   function requestDelete(adId) {
     if (!online()) return Promise.resolve({ ok: false });
     const a = myAds().filter(x => String(x.id) === String(adId))[0] || {};
@@ -787,6 +847,7 @@ const KMStore = (function () {
     /* الأعضاء والدعوات */
     memberState, deviceId, cairoDate, quotaToday, bumpDay, serverToday, todaySupported, adminHideRequest,
     deleteSupported, deleteMine,
+    soldSupported, markSold, unmarkSold, isSold, soldExpired,
     /* حالة الاتصال */
     ready, mode: mode_
   };

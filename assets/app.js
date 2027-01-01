@@ -393,17 +393,22 @@ function editChip(ad) {
   return '<span class="echip">' + (isDel ? 'حذف بانتظار الموافقة' : 'تعديل بانتظار الموافقة') + '</span>';
 }
 
+/* «تم البيع» — الإعلان بيفضل ظاهر ٢٤ ساعة وبعدها بيتشال من القوايم */
+function isSoldAd(ad) { return !!(ad && ad.soldAt); }
+
 function adCard(ad, opts) {
   opts = opts || {};
   const c = catOf(ad.cat);
   const feat = !!ad.featured;
   const off = offerOf(ad);
-  const badge = (off ? '<span class="badge offer-b">عرض</span>' : '')
+  const sold = isSoldAd(ad);
+  const badge = (sold ? '<span class="badge sold-b">تم البيع</span>' : '')
+    + (off && !sold ? '<span class="badge offer-b">عرض</span>' : '')
     + (feat ? '<span class="badge">مميز</span>'
     : (c.enabled ? '' : '<span class="badge soon-b">' + esc(c.name) + '</span>'))
     + (ad.demo ? '<span class="badge demo-b">إعلان تجريبي</span>' : '');
   const cond = condOf(ad);
-  return `<a class="card${feat ? ' feat' : ''}" href="ad.html?id=${encodeURIComponent(ad.id)}">
+  return `<a class="card${feat ? ' feat' : ''}${sold ? ' sold' : ''}" href="ad.html?id=${encodeURIComponent(ad.id)}">
     <div class="card-img">
       <img src="${esc(imgOf(ad))}" alt="${esc(ad.title)}" loading="lazy" decoding="async">
       ${badge}
@@ -496,6 +501,38 @@ document.addEventListener('click', (e) => {
       });
     });
   }
+});
+
+/* «تم البيع» و«رجّع الإعلان» */
+document.addEventListener('click', (e) => {
+  const sm = e.target.closest('[data-sold]');
+  const um = e.target.closest('[data-unsold]');
+  if (!sm && !um) return;
+  e.preventDefault(); e.stopPropagation();
+  const el = sm || um;
+  const id = sm ? sm.dataset.sold : um.dataset.unsold;
+  const sold = !!sm;
+  kmConfirm({
+    title: sold ? 'تم بيع الإعلان؟' : 'ترجّع الإعلان؟',
+    text: sold
+      ? 'الإعلان هيفضل ظاهر ٢٤ ساعة وعليه شارة «تم البيع»، وأزرار الاتصال والواتساب هتتقفل. بعد الـ٢٤ ساعة هيتشال من الموقع لوحده.'
+      : 'الإعلان هيرجع معروض للبيع زي الأول، وأرقام التواصل هتشتغل تاني.',
+    ok: sold ? 'أيوه، اتباع' : 'رجّعه',
+    no: 'رجوع'
+  }).then(yes => {
+    if (!yes) return;
+    const p = sold ? KMStore.markSold(id) : KMStore.unmarkSold(id);
+    Promise.resolve(p).then(r => {
+      if (r && r.ok) {
+        toast(sold ? 'الإعلان اتعلّم «تم البيع»' : 'الإعلان رجع معروض');
+        setTimeout(() => location.reload(), 900);
+      } else if (r && r.unsupported) {
+        toast('الميزة دي لسه مش متاحة — لازم يتشغّل km-sold.sql');
+      } else {
+        toast(sold ? 'مش عارف أعلّمه متباع — جرّب تاني' : 'مش عارف أرجّعه — جرّب تاني');
+      }
+    });
+  });
 });
 
 /* ---------- الأقسام ---------- */
@@ -854,6 +891,7 @@ function initAd() {
   const url = location.origin + location.pathname + '?id=' + ad.id;
   const shareText = 'شوف الإعلان ده على كرم ميديا: ' + ad.title + ' — ' + formatPrice(ad.price) + ' ج.م\n' + url;
   /* صاحب الإعلان: اللي الإعلان محفوظ على جهازه */
+  const sold = isSoldAd(ad);
   const mine = KMStore.myAds().some(a => String(a.id) === String(ad.id));
   let pend = mine ? KMStore.editPendingOf(ad.id) : null;
   function editBarHTML() {
@@ -882,6 +920,7 @@ function initAd() {
     <div class="detail">
       ${ad.status && ad.status !== 'approved' ? `<div class="owner-note">${ad.status === 'rejected' ? 'الإعلان ده مرفوض ومش ظاهر للناس.' : 'الإعلان ده مستني موافقة الإدارة ومش ظاهر للناس.'}</div>` : ''}
       <div id="edit-slot"></div>
+      ${sold ? '<div class="sold-note">' + I('star') + '<span><b>تم البيع</b> — الإعلان ده خلص، والأرقام اتقفلت.</span></div>' : ''}
       <div class="d-head">
         <div class="d-price">${money(ad.price)}${off ? `<s class="price-was">${money(off.was)}</s>` : ''}</div>
         <div class="d-acts">
@@ -910,13 +949,15 @@ function initAd() {
         </div>
       </a>
       <div class="seller-link-row"><a href="${sellerUrl}">شوف كل إعلانات ${esc(owner)} ←</a></div>
-      ${adTel ? `<div class="cta">
+      ${sold ? `<div class="cta"><span class="btn btn-sold" aria-disabled="true">اتباع</span></div>
+      <div class="phone-line off">الإعلان ده اتباع — أرقام التواصل اتقفلت. بص على إعلانات تانية في نفس القسم تحت.</div>`
+      : (adTel ? `<div class="cta">
         <a class="btn btn-wa" href="${wa}" target="_blank" rel="noopener">${I('wa')}واتساب</a>
         <a class="btn btn-call" href="tel:+${adTel}">${I('call')}اتصال</a>
       </div>
       <div class="phone-line" dir="ltr">${esc(phonePretty(ad.phone))}</div>`
       : `<div class="cta"><a class="btn btn-wa" href="https://wa.me/${WA_NUMBER}?text=${encodeURIComponent('السلام عليكم، عايز أستفسر عن الإعلان: ' + ad.title + '\n' + url)}" target="_blank" rel="noopener">${I('wa')}كلّم الإدارة</a></div>
-         <div class="phone-line off">الإعلان ده مش فيه رقم للبائع — تقدر تسأل الإدارة عنه.</div>`}
+         <div class="phone-line off">الإعلان ده مش فيه رقم للبائع — تقدر تسأل الإدارة عنه.</div>`)}
       <div class="cta-row share-row">
         <a class="btn btn-ghost" href="${waShare}" target="_blank" rel="noopener">${I('wa')}شارك على واتساب</a>
         <button class="btn btn-ghost" type="button" id="copy-btn">${I('copy')}نسخ اللينك</button>
@@ -1012,8 +1053,8 @@ function initAd() {
     paint();
   })();
 
-  /* ---------- شريط ثابت تحت: اتصال + واتساب ---------- */
-  if (adTel) {
+  /* ---------- شريط ثابت تحت: اتصال + واتساب (مش بيظهر على إعلان متباع) ---------- */
+  if (adTel && !sold) {
     document.body.classList.add('has-ad-sticky');
     const bar = document.createElement('div');
     bar.className = 'ad-sticky';
@@ -1466,17 +1507,26 @@ function initMyAds() {
     const st = a.status || KMStore.PENDING;
     const label = st === KMStore.APPROVED ? 'منشور' : st === KMStore.REJECTED ? 'مرفوض' : 'مستني الموافقة';
     const used = !!usedMap[String(a.id)];
+    const sold = isSoldAd(a);
+    const gone = sold && KMStore.soldExpired(a);
     let editBit = '';
-    if (canEdit) {
+    if (canEdit && !sold) {
       editBit = used
         ? '<span class="myedit-note">التعديل متاح مرة واحدة</span>'
         : `<button class="lnk edit" type="button" data-edit="${esc(a.id)}">عدّل</button>`;
     }
+    const soldBit = sold
+      ? `<span class="echip sold">تم البيع${gone ? ' · اتشال من الموقع' : ''}</span>`
+      : '';
     return `<div class="myad-actions">
       <span class="st st-${st}">${label}</span>
+      ${soldBit}
       ${editChip(a)}
       <div class="myad-btns">
         ${editBit}
+        ${sold
+          ? `<button class="lnk unsold" type="button" data-unsold="${esc(a.id)}">رجّع الإعلان</button>`
+          : `<button class="lnk sold" type="button" data-sold="${esc(a.id)}">تم البيع</button>`}
         <button class="lnk del" type="button" data-del="${esc(a.id)}">${I('trash')}حذف</button>
       </div>
     </div>`;
