@@ -558,6 +558,26 @@ update public.members set plan_until = joined_at + interval '7 days' where plan_
 create unique index if not exists members_ref_code_uidx on public.members (ref_code) where ref_code is not null;
 create index if not exists members_invited_by_idx on public.members (invited_by);
 
+-- إعدادات صغيرة على السيرفر (تاريخ إطلاق نظام الدعوات مثلاً)
+create table if not exists public.km_settings (
+  key   text primary key,
+  value text not null
+);
+alter table public.km_settings enable row level security;
+revoke all on public.km_settings from anon, authenticated;
+insert into public.km_settings (key, value)
+values ('referral_launch', current_date::text)
+on conflict (key) do nothing;
+
+create or replace function public.km_setting(p_key text)
+returns text
+language sql
+security definer
+set search_path = public
+as $$ select value from public.km_settings where key = p_key $$;
+
+grant execute on function public.km_setting(text) to anon, authenticated;
+
 -- حالة العضو: أيام فاضلة + عدد الدعوات (كل الحساب على السيرفر)
 create or replace function public.km_member_state(p_device text)
 returns jsonb
@@ -572,6 +592,13 @@ begin
   end if;
   select * into m from public.members where device = left(trim(p_device), 64);
   if not found then return jsonb_build_object('member', false); end if;
+  -- أي عضو انضم قبل إطلاق نظام الدعوات: الـ٧ أيام بتبدأ من يوم الإطلاق
+  -- عشان محدش يتفاجئ إنه مقفول من أول يوم.
+  if m.joined_at < (coalesce(public.km_setting('referral_launch'), current_date::text))::timestamptz then
+    m.plan_until := greatest(m.plan_until,
+      (coalesce(public.km_setting('referral_launch'), current_date::text))::timestamptz + interval '7 days');
+  end if;
+
   return jsonb_build_object(
     'member', true,
     'ref_code', m.ref_code,
@@ -582,7 +609,8 @@ begin
     'joined_at', m.joined_at,
     'plan_until', m.plan_until,
     'days_left', greatest(0, ceil(extract(epoch from (m.plan_until - now())) / 86400))::int,
-    'active', m.plan_until > now()
+    'active', m.plan_until > now(),
+    'launch', public.km_setting('referral_launch')
   );
 end;
 $$;

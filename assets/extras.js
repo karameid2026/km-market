@@ -167,11 +167,13 @@
       btn.disabled = true;
       btn.textContent = 'بنضم…';
       say('');
-      rpc('km_join', { p_device: deviceId() }, 10000).then(function (n) {
+      var ref2 = '';
+      try { ref2 = (new URLSearchParams(location.search).get('ref') || '').trim(); } catch (e) {}
+      rpc('km_join', ref2 ? { p_device: deviceId(), p_ref: ref2 } : { p_device: deviceId() }, 10000).then(function (n) {
         busy = false;
         btn.disabled = false;
         btn.textContent = old;
-        markJoined(Number(n));
+        markJoined((n && typeof n === 'object') ? Number(n.days_left || 0) : Number(n));
       }).catch(function () {
         busy = false;
         btn.disabled = false;
@@ -282,8 +284,10 @@
       busy = true;
       joinBtn.disabled = true;
       joinBtn.textContent = 'بنضم…';
-      rpc('km_join', { p_device: deviceId() }, 10000).then(function (n) {
-        enter(Number(n));
+      var refCode = '';
+      try { refCode = (new URLSearchParams(location.search).get('ref') || '').trim(); } catch (e) {}
+      rpc('km_join', refCode ? { p_device: deviceId(), p_ref: refCode } : { p_device: deviceId() }, 10000).then(function (n) {
+        enter((n && typeof n === 'object') ? Number(n.days_left || 0) : Number(n));
       }).catch(function () {
         /* السيرفر مش متاح: بنسجّله عضو على الجهاز من غير أي رقم مخترع */
         enter(0);

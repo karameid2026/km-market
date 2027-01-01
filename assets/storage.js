@@ -460,6 +460,14 @@ const KMStore = (function () {
     return id;
   }
 
+  /* ---------- حالة العضو (أيام فاضلة + دعوات) — من السيرفر بس ---------- */
+  function memberState() {
+    if (!online()) return Promise.resolve(null);
+    return rpc('km_member_state', { p_device: deviceId() }, 8000)
+      .then(r => (r.ok && r.body && typeof r.body === 'object') ? r.body : null)
+      .catch(() => null);
+  }
+
   /* هل السيرفر جاهز لطلبات التعديل؟ (دالة km_my_edit موجودة؟) */
   let editsOk = null;
   function editsSupported() {
@@ -657,6 +665,8 @@ const KMStore = (function () {
     adminList, adminCounts, adminSellers, adminSet, adminRemove, membersCount,
     /* المشاهدات + الأعمدة الجديدة */
     trackView, topViewed, extrasSupported,
+    /* الأعضاء والدعوات */
+    memberState, deviceId,
     /* حالة الاتصال */
     ready, mode: mode_
   };
