@@ -3,7 +3,7 @@
    بيخزّن هيكل الموقع (الصفحات + الستايل + السكربتات + اللوجو)
    عشان التطبيق يفتح من غير نت. بيانات Supabase مبتتخزّنش خالص.
    ============================================================ */
-const VERSION = 'km-pwa-v4';
+const VERSION = 'km-pwa-v5';
 
 const SHELL = [
   './',
@@ -65,6 +65,8 @@ self.addEventListener('fetch', (e) => {
   let url;
   try { url = new URL(req.url); } catch (err) { return; }
   if (url.origin !== self.location.origin) return;           /* Supabase والخطوط: لايف بس */
+  /* أي مسار API ميتخزّنش أبدًا (Supabase على أصل تاني، وده احتياط) */
+  if (url.pathname.indexOf('/rest/v1/') === 0 || url.pathname.indexOf('/storage/v1/') === 0) return;
   const SCOPE = self.registration ? self.registration.scope : new URL('./', self.location.href).href;
   if (url.href.indexOf(SCOPE) !== 0) return;
 
