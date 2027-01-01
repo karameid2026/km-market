@@ -647,3 +647,10 @@ body{padding-bottom:calc(84px + env(safe-area-inset-bottom,0px))}
 /* الساعة: نمنع أي قلب في ترتيب الأرقام */
 .kc-time{direction:ltr;display:inline-flex;align-items:center;gap:0;unicode-bidi:isolate}
 .kc-hm,.kc-sep,.kc-sec{unicode-bidi:isolate}
+
+/* الساعة: كل الأرقام بنفس الخط والحجم، والنقطتين عاديين */
+.kc-time{direction:ltr;display:inline-flex;align-items:baseline;gap:0;unicode-bidi:isolate;font-variant-numeric:tabular-nums}
+.kc-time .kc-hm,.kc-time .kc-sec,.kc-time .kc-sep{font-size:inherit;font-weight:inherit;letter-spacing:inherit;background:none;padding:0;opacity:1;color:inherit;border-radius:0}
+.kc-time .kc-sep{opacity:.75;margin:0 1px}
+/* سطر «مفيش رقم» بيلف صح في أي عرض */
+.phone-line.off{max-width:100%;white-space:normal;overflow-wrap:anywhere;padding:0 8px;line-height:1.7;text-align:center;box-sizing:border-box}
