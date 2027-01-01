@@ -131,8 +131,8 @@ const pluralAds = (n) => n === 1 ? 'إعلان واحد' : n === 2 ? 'إعلان
       </div>
       <div class="diff">${isDel ? '<div class="drow"><span class="dl">الحذف</span><div class="dnew">صاحب الإعلان طالب إن الإعلان يتشال من الموقع</div></div>' : diffHTML(payload, orig)}</div>
       <div class="aacts">
-        <button class="ab ok" data-eok="${esc(e.id)}">${isDel ? 'موافقة والحذف' : 'موافقة ونشر'}</button>
-        <button class="ab no" data-eno="${esc(e.id)}">رفض</button>
+        <button class="ab ok" data-eok="${esc(e.id)}" data-ad="${esc(e.ad_id)}" data-act="${isDel ? 'del' : 'edit'}">${isDel ? 'موافقة والحذف' : 'موافقة ونشر'}</button>
+        <button class="ab no" data-eno="${esc(e.id)}" data-ad="${esc(e.ad_id)}" data-act="${isDel ? 'del' : 'edit'}">رفض</button>
         <a class="ab view" href="ad.html?id=${encodeURIComponent(e.ad_id)}" target="_blank" rel="noopener">عرض الإعلان</a>
       </div>
     </article>`;
@@ -270,16 +270,18 @@ const pluralAds = (n) => n === 1 ? 'إعلان واحد' : n === 2 ? 'إعلان
     const eok = e.target.closest('[data-eok]');
     const eno = e.target.closest('[data-eno]');
     if (eok || eno) {
-      const id = (eok || eno).dataset[eok ? 'eok' : 'eno'];
+      const btn = eok || eno;
+      const id = btn.dataset[eok ? 'eok' : 'eno'];
+      const adId = btn.dataset.ad || id.replace(/^(ed|del):/, '').split(':')[0];
       const approve = !!eok;
-      const isDel = id.indexOf('del:') === 0;
+      const isDel = btn.dataset.act ? btn.dataset.act === 'del' : id.indexOf('del:') === 0;
       (eok || eno).disabled = true;
       const finish = (done) => {
         toast(done ? (approve ? (isDel ? 'الإعلان اتحذف' : 'التعديل اتوافق عليه واتنشر') : 'الطلب اترفض') : 'مش اتحفظ — اتأكد من النت');
         refresh();
       };
       if (approve && isDel) {
-        KMStore.adminRemove(id.slice(4)).then(removed => {
+        KMStore.adminRemove(adId).then(removed => {
           if (!removed) return finish(false);
           KMStore.decideEdit(id, true).then(finish);
         });
