@@ -441,10 +441,16 @@ const KMStore = (function () {
   /* طلب حذف من الموقع: بيروح للإدارة (الحذف نفسه صلاحية إدارة) */
   function requestDelete(adId) {
     if (!online()) return Promise.resolve({ ok: false });
+    const a = myAds().filter(x => String(x.id) === String(adId))[0] || {};
     return call('/rest/v1/ad_edits', {
       method: 'POST',
       headers: { 'Prefer': 'return=minimal' },
-      body: JSON.stringify({ id: 'del:' + String(adId) + ':' + Date.now(), ad_id: String(adId), payload: { action: 'delete' }, status: 'pending' })
+      body: JSON.stringify({
+        id: 'del:' + String(adId) + ':' + Date.now(),
+        ad_id: String(adId),
+        payload: { action: 'delete', title: a.title || '', seller_name: a.sellerName || '', area: a.area || '', city: a.city || '' },
+        status: 'pending'
+      })
     }, 15000).then(r => ({ ok: !!(r.ok || r.status === 201), conflict: r.status === 409 }))
       .catch(() => ({ ok: false }));
   }
@@ -571,7 +577,7 @@ const KMStore = (function () {
     /* اشتراكات */
     ownerName, tierOf, setTier, planOf, adsByOwner, quota, sellersList, myName, setMyName, myPhone, setMyPhone,
     /* تعديل الإعلان */
-    submitEdit, requestDelete, editsFor, adminEdits, decideEdit, editsSupported, editPendingOf, setEditStatus, clearEditLocal, applyEditLocal,
+    submitEdit, requestDelete, editsFor, setEditLocal, adminEdits, decideEdit, editsSupported, editPendingOf, setEditStatus, clearEditLocal, applyEditLocal,
     /* مفضلة */
     favs, isFav, toggleFav,
     /* جلسة الإدارة */
