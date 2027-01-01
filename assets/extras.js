@@ -215,86 +215,86 @@
   };
 
   /* ============================================================
-     4) شيت «انضم لـ KM» — مرة واحدة لكل جهاز، على الرئيسية بس
+     4) بوابة «انضم لـ KM» — أول حاجة في وش الزائر أول مرة
+        بعد ما ينضم (أو يدخل من لينك إعلان مشارك) مفيش بوابة تاني.
      ============================================================ */
-  var SKIP_KEY = 'km_join_skip_v1';
+  var GATE_PAGES = ['home', 'listings', 'category', 'ad', 'add', 'favorites', 'myads', 'seller'];
 
-  function startJoinSheet() {
-    if (!document.body || document.body.dataset.page !== 'home') return;   /* مش في صفحة إعلان من لينك مشارك */
-    if (store(JOINED_KEY) === '1' || store(SKIP_KEY) === '1') return;      /* عضو بالفعل أو قفلها قبل كده */
+  function pageName() { return (document.body && document.body.dataset.page) || ''; }
 
+  function gateNeeded() {
+    var page = pageName();
+    if (GATE_PAGES.indexOf(page) < 0) return false;         /* الإدارة والصفحات الداخلية مستثناة */
+    if (store(JOINED_KEY) === '1') return false;            /* عضو خلاص */
+    if (page === 'ad') {                                    /* اللي داخل على إعلان من لينك مشارك ميشوفهاش */
+      var ref = document.referrer || '';
+      if (!ref || ref.indexOf(location.origin) !== 0) return false;
+    }
+    return true;
+  }
+
+  function startJoinGate() {
     var wrap = document.createElement('div');
-    wrap.className = 'km-join';
-    wrap.id = 'km-join';
+    wrap.className = 'km-gate';
+    wrap.id = 'km-gate';
     wrap.setAttribute('role', 'dialog');
     wrap.setAttribute('aria-modal', 'true');
     wrap.innerHTML =
-      '<div class="kj-card">' +
-        '<button class="kj-x" type="button" aria-label="قفل">×</button>' +
-        '<div class="kj-mark"><b>KM</b><span>online</span></div>' +
-        '<h2>انضم لـ KM online</h2>' +
-        '<p>بيع واشتري بسهولة — إعلانك يوصل لناس قريبة منك، ومجاني.</p>' +
-        '<button class="kj-join" type="button" id="kj-join">انضم</button>' +
-        '<button class="kj-skip" type="button" id="kj-skip">مش دلوقتي</button>' +
-        '<div class="kj-msg" id="kj-msg" hidden></div>' +
+      '<div class="kg-card">' +
+        '<div class="kg-mark"><b>KM</b><span>online</span></div>' +
+        '<h2>انضم لـ KM</h2>' +
+        '<p>سوق بيع وشراء في مصر. انضم الأول، وبعدها ابدأ تنشر إعلانك وتتابع إعلاناتك من جهازك.</p>' +
+        '<button class="kg-join" type="button" id="kg-join">انضم لـ KM</button>' +
+        '<div class="kg-free"><b>التطبيق مجاني للأفراد</b><span>والإعلان مجاني ١٥ يوم — مقابل إنك تشارك لينك التطبيق مع أصحابك.</span></div>' +
+        '<div class="kg-msg" id="kg-msg" hidden></div>' +
       '</div>';
 
-    function close() {
-      wrap.classList.remove('on');
-      setTimeout(function () { if (wrap.parentNode) wrap.parentNode.removeChild(wrap); }, 260);
-    }
-    function skip() { store(SKIP_KEY, '1'); close(); }
-
-    wrap.querySelector('.kj-x').addEventListener('click', skip);
-    wrap.querySelector('#kj-skip').addEventListener('click', skip);
-    wrap.addEventListener('click', function (e) { if (e.target === wrap) skip(); });
-
-    var joinBtn = wrap.querySelector('#kj-join');
-    var msgEl = wrap.querySelector('#kj-msg');
+    var joinBtn = wrap.querySelector('#kg-join');
+    var msgEl = wrap.querySelector('#kg-msg');
     var busy = false;
+
+    function unlock() {
+      try { document.documentElement.classList.remove('km-gate-lock'); } catch (e) {}
+      wrap.classList.remove('on');
+      setTimeout(function () { if (wrap.parentNode) wrap.parentNode.removeChild(wrap); }, 320);
+    }
+    function enter(num) {
+      store(JOINED_KEY, '1');
+      joinBtn.hidden = true;
+      msgEl.hidden = false;
+      msgEl.textContent = (isFinite(num) && num > 0) ? ('بقيت عضو رقم ' + ar(num)) : 'بقيت عضو في KM';
+      /* كارت الأعضاء في الهيرو يتحدّث كمان */
+      var t = document.getElementById('km-mem-title'), b = document.getElementById('km-mem-btn'), c = document.getElementById('km-mem-n');
+      if (t) t.textContent = 'أنت عضو ✓';
+      if (b) b.hidden = true;
+      if (c && isFinite(num) && num > 0) { c.hidden = false; c.textContent = ar(num) + ' عضو'; }
+      setTimeout(unlock, 1500);
+    }
+
     joinBtn.addEventListener('click', function () {
       if (busy) return;
       busy = true;
       joinBtn.disabled = true;
       joinBtn.textContent = 'بنضم…';
       rpc('km_join', { p_device: deviceId() }, 10000).then(function (n) {
-        var num = Number(n);
-        store(JOINED_KEY, '1');
-        joinBtn.hidden = true;
-        var sk = wrap.querySelector('#kj-skip');
-        if (sk) sk.hidden = true;
-        msgEl.hidden = false;
-        msgEl.textContent = (isFinite(num) && num > 0) ? ('بقيت عضو رقم ' + ar(num)) : 'بقيت عضو في KM';
-        /* نحدّث كارت الأعضاء اللي فوق كمان */
-        var t = document.getElementById('km-mem-title'), b = document.getElementById('km-mem-btn'), c = document.getElementById('km-mem-n');
-        if (t) t.textContent = 'أنت عضو ✓';
-        if (b) b.hidden = true;
-        if (c && isFinite(num) && num > 0) { c.hidden = false; c.textContent = ar(num) + ' عضو'; }
-        setTimeout(close, 2400);
+        enter(Number(n));
       }).catch(function () {
-        busy = false;
-        joinBtn.disabled = false;
-        joinBtn.textContent = 'انضم';
-        msgEl.hidden = false;
-        msgEl.textContent = 'مش عارفين نوصل دلوقتي — جرّب تاني';
+        /* السيرفر مش متاح: بنسجّله عضو على الجهاز من غير أي رقم مخترع */
+        enter(0);
       });
     });
 
     document.body.appendChild(wrap);
+    try { document.documentElement.classList.add('km-gate-lock'); } catch (e) {}
     requestAnimationFrame(function () { wrap.classList.add('on'); });
   }
 
-  /* بيستنى السبلاش يخلص الأول، وبعدين يطلع الشيت */
-  function scheduleJoinSheet() {
-    if (!document.body || document.body.dataset.page !== 'home') return;
-    var tries = 0;
-    (function wait() {
-      if (document.getElementById('km-splash') && tries++ < 60) { setTimeout(wait, 200); return; }
-      setTimeout(startJoinSheet, 450);
-    })();
+  function boot() {
+    startClock(); startMembers();
+    /* أول زيارة: البوابة بدل السبلاش — هي أول حاجة في وش الزائر */
+    if (gateNeeded()) { startJoinGate(); return; }
+    startSplash();
   }
-
-  function boot() { startSplash(); startClock(); startMembers(); scheduleJoinSheet(); }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot);
   else boot();
 })();
