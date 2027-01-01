@@ -20,7 +20,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800;900&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="assets/style.css?v=20">
+<link rel="stylesheet" href="assets/style.css?v=21">
 </head>
 <body data-page="add">
 
@@ -65,6 +65,12 @@
     <div class="group">
       <label for="f-name">اسمك</label>
       <input id="f-name" type="text" placeholder="الاسم اللي هيظهر للمشتري" maxlength="40">
+    </div>
+
+    <div class="group">
+      <label for="f-phone">رقم التليفون <i>*</i></label>
+      <input id="f-phone" type="tel" inputmode="tel" dir="ltr" autocomplete="tel" placeholder="01xxxxxxxxx" maxlength="17">
+      <div class="hint">الرقم ده هو اللي هيظهر للمشتري عشان يتصل أو يبعت واتساب. اكتبه 01xxxxxxxxx أو 0020xxxxxxxxxx.</div>
     </div>
 
     <div class="group">
@@ -143,10 +149,10 @@
   </a>
 </nav>
 
-<script src="assets/config.js?v=20"></script>
-<script src="assets/data.js?v=20"></script>
-<script src="assets/storage.js?v=20"></script>
-<script src="assets/app.js?v=20"></script>
+<script src="assets/config.js?v=21"></script>
+<script src="assets/data.js?v=21"></script>
+<script src="assets/storage.js?v=21"></script>
+<script src="assets/app.js?v=21"></script>
 <script src="assets/pwa.js?v=1" defer></script>
 </body>
 </html>
