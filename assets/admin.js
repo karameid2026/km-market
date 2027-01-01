@@ -345,15 +345,27 @@ const pluralAds = (n) => n === 1 ? 'إعلان واحد' : n === 2 ? 'إعلان
     const d = String(dev || '').replace(/[^a-z0-9]/gi, '');
     return d.slice(-4) || '؟';
   }
+  /* وقت الحدث: الساعة والدقايق بأرقام لاتينية (زي الأسعار).
+     الأرقام العربية في خط Cairo بتتقري غلط في الأحجام الصغيرة
+     (٥ بتطلع زي ٠، و٣ زي نقطة)، والوقت لازم يبان بالظبط.
+     الدقايق دايمًا رقمين: 05 · 30 · 00. */
+  function clockText(d) {
+    const h24 = d.getHours();
+    const m = d.getMinutes();
+    const suffix = h24 < 12 ? 'ص' : 'م';
+    let h12 = h24 % 12;
+    if (h12 === 0) h12 = 12;
+    return h12 + ':' + (m < 10 ? '0' + m : String(m)) + ' ' + suffix;
+  }
   function actTime(v) {
     const d = adate(v);
     if (!d) return '';
     const now = new Date();
     const days = Math.round((new Date(now.getFullYear(), now.getMonth(), now.getDate()) - new Date(d.getFullYear(), d.getMonth(), d.getDate())) / 86400000);
-    const t = d.toLocaleTimeString('ar-EG', { hour: '2-digit', minute: '2-digit' });
+    const t = clockText(d);
     if (days <= 0) return 'النهاردة ' + t;
     if (days === 1) return 'إمبارح ' + t;
-    return d.toLocaleDateString('ar-EG', { day: 'numeric', month: 'short' }) + ' · ' + t;
+    return d.getDate() + ' ' + d.toLocaleDateString('ar-EG', { month: 'short' }) + ' · ' + t;
   }
   function actText(r) {
     const kind = r.kind;
