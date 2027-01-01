@@ -700,3 +700,19 @@ body[data-page="myads"] .card-img{aspect-ratio:16/10}
 .lnk.del{color:#A32020;opacity:.85}
 .lnk:active{opacity:.6}
 .myedit-note{font-size:11.5px;font-weight:800;color:#8A94A6}
+
+/* شيت «انضم لـ KM» */
+.km-join{position:fixed;inset:0;z-index:9990;display:flex;align-items:flex-end;justify-content:center;background:rgba(8,24,52,0);transition:background .25s ease;padding:0 0 env(safe-area-inset-bottom,0)}
+.km-join.on{background:rgba(8,24,52,.55)}
+.kj-card{width:100%;max-width:460px;background:#fff;border-radius:22px 22px 0 0;padding:20px 18px calc(18px + env(safe-area-inset-bottom,0));text-align:center;transform:translateY(110%);transition:transform .28s cubic-bezier(.2,.8,.2,1);position:relative;box-shadow:0 -10px 30px rgba(8,24,52,.18)}
+.km-join.on .kj-card{transform:translateY(0)}
+.kj-x{position:absolute;top:10px;left:12px;width:34px;height:34px;border-radius:50%;border:0;background:#F1F4F9;color:#5A6A82;font-size:20px;line-height:1;cursor:pointer}
+.kj-mark{display:flex;flex-direction:column;align-items:center;gap:2px;margin:4px 0 8px}
+.kj-mark b{font-size:34px;font-weight:900;color:#0B2A5B;letter-spacing:2px;line-height:1}
+.kj-mark span{font-size:10px;font-weight:800;letter-spacing:4px;color:#C9902A}
+.kj-card h2{font-size:19px;font-weight:900;color:var(--navy);margin:6px 0 6px}
+.kj-card p{font-size:13.5px;line-height:1.7;color:#5A6A82;margin:0 0 16px}
+.kj-join{width:100%;border:0;border-radius:14px;padding:14px;font-family:inherit;font-size:16px;font-weight:900;color:#0B2A5B;background:linear-gradient(135deg,#FFE9A8,#F0B429);box-shadow:0 8px 20px rgba(240,180,41,.35);cursor:pointer}
+.kj-join:active{transform:translateY(1px)}
+.kj-skip{width:100%;margin-top:10px;border:0;background:none;font-family:inherit;font-size:13px;font-weight:800;color:#8A94A6;padding:10px;cursor:pointer}
+.kj-msg{margin-top:12px;font-size:14px;font-weight:800;color:#1E7B3D;background:#E7F6EC;border:1px solid #BFE5CC;border-radius:12px;padding:11px}
