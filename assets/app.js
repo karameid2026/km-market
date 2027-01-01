@@ -1295,7 +1295,7 @@ function initAdd() {
     d.id = 'lock-card';
     d.className = 'lock-card';
     d.innerHTML = `<div class="lk-ic">${I('info')}</div>
-      <h2>الاشتراك</h2>
+      <h2>عضويتك</h2>
       <p>خلصت الـ${arNum(c.freeDays)} أيام المجانية. تنشر إعلان جديد لما تجيب ${arNum(need)} أصحاب بلينكك، أو تواصل مع الإدارة.</p>
       <div class="rc-link" dir="ltr">${esc(link)}</div>
       <div class="rc-acts">
@@ -1666,7 +1666,7 @@ function drawReferralCard(st) {
 
   /* حالة السيرفر: مش قادرين نوصل — دي حاجة تانية خالص عن «مش عضو» */
   if (!st) {
-    box.innerHTML = `<div class="rc-top"><b>الاشتراك</b><span class="rc-plan off">مش متاح دلوقتي</span></div>
+    box.innerHTML = `<div class="rc-top"><b>عضويتك</b><span class="rc-plan off">مش متاح دلوقتي</span></div>
       <div class="rc-sub">مش قادرين نوصل بالسيرفر دلوقتي — جرّب تاني بعد شوية.</div>
       <div class="rc-acts"><button class="rc-btn ghost" type="button" id="rc-retry">جرّب تاني</button></div>`;
     const rb = document.getElementById('rc-retry');
@@ -1681,7 +1681,7 @@ function drawReferralCard(st) {
 
   /* مش عضو لسه: محتاج ينضم، مش محتاج دعم */
   if (st.member === false) {
-    box.innerHTML = `<div class="rc-top"><b>الاشتراك</b><span class="rc-plan off">لسه ما انضمش</span></div>
+    box.innerHTML = `<div class="rc-top"><b>عضويتك</b><span class="rc-plan off">لسه ما انضمش</span></div>
       <div class="rc-sub">اضغط «انضم لـ KM» في الرئيسية، وهتاخد <b class="num">${arNum(c.freeDays)}</b> أيام مجانية ولينكك الشخصي اللي تشاركه مع أصحابك.</div>
       <div class="rc-acts"><a class="rc-btn" href="index.html">انضم من الرئيسية</a></div>`;
     return;
@@ -1699,8 +1699,8 @@ function drawReferralCard(st) {
   const waText = 'انضم لـ KM Online — سوق بيع وشراء في مصر: ' + link;
   box.innerHTML = `
     <div class="rc-top">
-      <b>الاشتراك</b>
-      <span class="rc-plan ${active ? 'ok' : 'off'}">${active ? (st.plan === 'paid' ? 'مدفوع · فاضل ' + arNum(days) + ' يوم' : 'مجاني · فاضل ' + arNum(days) + ' يوم') : 'خلصت الأيام'}</span>
+      <b>عضويتك</b>
+      <span class="rc-plan ${active ? 'ok' : 'off'}">${active ? (st.plan === 'paid' ? 'عضوية مميزة · فاضل ' + arNum(days) + ' يوم' : 'مجاني · فاضل ' + arNum(days) + ' يوم') : 'خلصت الأيام'}</span>
     </div>
     <div class="rc-big">+${arNum(c.bonusDays)} أيام مجانية</div>
     <div class="rc-line">ابعت لينكك لـ${arNum(per)} أصحاب. أول ما ينضموا، بنحط لك ${arNum(c.bonusDays)} أيام زيادة.</div>
@@ -1713,7 +1713,7 @@ function drawReferralCard(st) {
       <a class="rc-btn wa" href="https://wa.me/?text=${encodeURIComponent(waText)}" target="_blank" rel="noopener">${I('wa')}شارك على واتساب</a>
       <button class="rc-btn ghost" type="button" id="rc-copy">انسخ اللينك</button>
     </div>
-    ${active ? '' : `<div class="rc-sub">مقدرتش تنشر إعلان جديد لحد ما تجيب ${arNum(per - inCycle)} أصحاب بلينكك أو تشترك. إعلاناتك المنشورة زي ما هي.</div>
+    ${active ? '' : `<div class="rc-sub">مقدرتش تنشر إعلان جديد لحد ما تجيب ${arNum(per - inCycle)} أصحاب بلينكك، أو كلّم الإدارة. إعلاناتك المنشورة زي ما هي.</div>
     <div class="rc-acts"><a class="rc-btn ghost" href="${adminWa()}" target="_blank" rel="noopener">تواصل مع الإدارة</a></div>`}
     <div class="rc-foot">العرض شغال لشهر واحد بس من الإطلاق.</div>`;
 
