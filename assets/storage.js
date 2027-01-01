@@ -455,6 +455,17 @@ const KMStore = (function () {
       .catch(() => ({ ok: false }));
   }
 
+  /* هل الإعلان اتعدّل مرة خلاص؟ (طلب مستني أو اتوافق عليه) */
+  function editsUsed(adId) {
+    const loc = editMap()[String(adId)];
+    const localUsed = !!(loc && loc.status && loc.status !== 'rejected' && (!loc.payload || loc.payload.action !== 'delete'));
+    if (localUsed) return Promise.resolve(true);
+    if (!online()) return Promise.resolve(false);
+    return editsFor(adId).then(list => (list || []).some(x =>
+      x.status !== 'rejected' && ((x.payload || {}).action || '') !== 'delete'
+    )).catch(() => false);
+  }
+
   function editsFor(adId) {
     if (!online()) return Promise.resolve([]);
     return call('/rest/v1/ad_edits?select=id,status,payload,created_at&ad_id=eq.' + encodeURIComponent(String(adId)), { method: 'GET' }, 8000)
@@ -577,7 +588,7 @@ const KMStore = (function () {
     /* اشتراكات */
     ownerName, tierOf, setTier, planOf, adsByOwner, quota, sellersList, myName, setMyName, myPhone, setMyPhone,
     /* تعديل الإعلان */
-    submitEdit, requestDelete, editsFor, setEditLocal, adminEdits, decideEdit, editsSupported, editPendingOf, setEditStatus, clearEditLocal, applyEditLocal,
+    submitEdit, requestDelete, editsFor, editsUsed, setEditLocal, adminEdits, decideEdit, editsSupported, editPendingOf, setEditStatus, clearEditLocal, applyEditLocal,
     /* مفضلة */
     favs, isFav, toggleFav,
     /* جلسة الإدارة */
