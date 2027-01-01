@@ -559,7 +559,7 @@ button{font-family:inherit}
 .km-splash{position:fixed;inset:0;z-index:9999;display:grid;place-items:center;background:radial-gradient(circle at 50% 42%,#123A78 0%,#0B2A5B 55%,#082044 100%);animation:kmSplashIn .28s ease both}
 .km-splash.out{animation:kmSplashOut .45s ease forwards}
 .km-splash-mark{position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;direction:ltr;padding:30px 26px}
-.km-splash-ring{position:absolute;top:50%;left:50%;width:148px;height:148px;margin:-74px 0 0 -74px;border-radius:50%;background:conic-gradient(from 0deg,rgba(255,216,115,0) 0deg,rgba(255,216,115,.05) 200deg,#FFD873 320deg,rgba(255,216,115,0) 360deg);-webkit-mask:radial-gradient(farthest-side,transparent calc(100% - 3px),#000 calc(100% - 2px));mask:radial-gradient(farthest-side,transparent calc(100% - 3px),#000 calc(100% - 2px));animation:kmSplashRing 1.5s linear both,kmSplashFadeIn .45s ease both}
+.km-splash-ring{position:absolute;top:50%;left:50%;width:148px;height:148px;margin:-74px 0 0 -74px;border-radius:50%;background:conic-gradient(from 0deg,rgba(255,216,115,0) 0deg,rgba(255,216,115,.05) 200deg,#FFD873 320deg,rgba(255,216,115,0) 360deg);-webkit-mask:radial-gradient(farthest-side,transparent calc(100% - 3px),#000 calc(100% - 2px));mask:radial-gradient(farthest-side,transparent calc(100% - 3px),#000 calc(100% - 2px));animation:kmSplashRing 1.9s linear infinite,kmSplashFadeIn .45s ease both}
 .km-splash-k{position:relative;z-index:1;font-weight:900;font-size:62px;line-height:1;letter-spacing:4px;
   background-image:
     linear-gradient(105deg,rgba(255,255,255,0) 34%,rgba(255,255,255,.9) 50%,rgba(255,255,255,0) 66%),
@@ -654,3 +654,11 @@ body{padding-bottom:calc(84px + env(safe-area-inset-bottom,0px))}
 .kc-time .kc-sep{opacity:.75;margin:0 1px}
 /* سطر «مفيش رقم» بيلف صح في أي عرض */
 .phone-line.off{max-width:100%;white-space:normal;overflow-wrap:anywhere;padding:0 8px;line-height:1.7;text-align:center;box-sizing:border-box}
+
+/* زر الرجوع في هيدر الصفحات الداخلية */
+.hdr-right{display:flex;align-items:center;gap:9px;min-width:0}
+.hdr-back{display:inline-flex;align-items:center;justify-content:center;width:36px;height:36px;flex:none;padding:0;border-radius:11px;background:rgba(255,255,255,.12);border:1px solid rgba(255,255,255,.24);color:#fff;cursor:pointer}
+.hdr-back svg{width:20px;height:20px}
+.hdr-back:active{transform:translateY(1px);background:rgba(255,255,255,.22)}
+/* خانة الكتابة اليدوية تحت قايمة المكان */
+#f-city-free,#f-area-free{margin-top:8px;font-size:14px;background:#fff;border-style:dashed}
