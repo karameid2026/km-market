@@ -86,6 +86,10 @@ const KMStore = (function () {
       desc: r.description || '',
       price: Number(r.price || 0),
       cat: r.category || '',
+      sub: r.sub || '',
+      offer: !!r.is_offer,
+      oldPrice: Number(r.old_price || 0),
+      offerEnd: r.offer_end ? String(r.offer_end).slice(0, 10) : '',
       city: r.city || '',
       area: r.area || '',
       cond: r.cond === 'new' ? 'new' : 'used',
@@ -98,8 +102,10 @@ const KMStore = (function () {
     };
   }
 
-  function toRow(a) {
-    return {
+  /* الأعمدة الجديدة (الفرع + العرض): بتتبعت بس لو السيرفر فيه الأعمدة دي،
+     عشان إضافة إعلان متكسرش لو السكربت لسه ما اتشغّلش. */
+  function toRow(a, extras) {
+    const row = {
       id: String(a.id),
       title: a.title,
       description: a.desc || '',
@@ -115,6 +121,23 @@ const KMStore = (function () {
       seller_name: a.sellerName || null,
       ad_date: a.date || today()
     };
+    if (extras) {
+      row.sub = a.sub || null;
+      row.is_offer = !!a.offer;
+      row.old_price = a.offer && Number(a.oldPrice) > 0 ? Number(a.oldPrice) : null;
+      row.offer_end = a.offer && a.offerEnd ? String(a.offerEnd).slice(0, 10) : null;
+    }
+    return row;
+  }
+
+  /* هل قاعدة البيانات فيها أعمدة الفرع والعرض؟ (بنسأل مرة واحدة في الصفحة) */
+  let extrasOk = null;
+  function extrasSupported() {
+    if (extrasOk !== null) return Promise.resolve(extrasOk);
+    if (!online()) return Promise.resolve(false);
+    return call('/rest/v1/ads?select=id,sub,is_offer,old_price,offer_end&limit=1', { method: 'GET' }, 6000)
+      .then(r => { if (r.ok) extrasOk = true; return !!r.ok; })
+      .catch(() => false);
   }
 
   /* ---------- الإعلانات المحلية (اللي اتضافت من الجهاز ده) ---------- */
@@ -263,12 +286,12 @@ const KMStore = (function () {
   }
 
   function postAd(a) {
-    const row = toRow(Object.assign({}, a, { status: PENDING, featured: false }));
-    return call('/rest/v1/ads', {
+    const base = Object.assign({}, a, { status: PENDING, featured: false });
+    return extrasSupported().then(extra => call('/rest/v1/ads', {
       method: 'POST',
       headers: { 'Prefer': 'return=minimal' },
-      body: JSON.stringify(row)
-    }, 30000).then(r => r.ok || r.status === 201);
+      body: JSON.stringify(toRow(base, extra))
+    }, 30000)).then(r => r.ok || r.status === 201);
   }
 
   /* add(ad, cb) — cb(ok) بتتنادى لما الإرسال للسيرفر يخلص */
@@ -393,8 +416,9 @@ const KMStore = (function () {
     const rows = myAdsRaw();
     const a = rows.filter(x => String(x.id) === String(adId))[0];
     if (a && payload) {
-      const map = { title: 'title', description: 'desc', price: 'price', category: 'cat', city: 'city',
-                    area: 'area', cond: 'cond', phone: 'phone', seller_name: 'sellerName', images: 'imgs' };
+      const map = { title: 'title', description: 'desc', price: 'price', category: 'cat', sub: 'sub', city: 'city',
+                    area: 'area', cond: 'cond', phone: 'phone', seller_name: 'sellerName', images: 'imgs',
+                    is_offer: 'offer', old_price: 'oldPrice', offer_end: 'offerEnd' };
       Object.keys(map).forEach(k => {
         const v = payload[k];
         if (v === undefined || v === null || v === '') return;
@@ -403,6 +427,21 @@ const KMStore = (function () {
       saveMyAds(rows);
     }
     clearEditLocal(adId);
+  }
+
+  /* ---------- عدّاد المشاهدات (على السيرفر بس) ---------- */
+  function trackView(id) {
+    if (!online() || !id) return Promise.resolve(null);
+    return rpc('km_view', { p_id: String(id) }, 8000)
+      .then(r => (r.ok ? true : null))
+      .catch(() => null);
+  }
+  /* أعلى الإعلانات مشاهدة: بيرجع null لو العدّاد مش جاهز على السيرفر */
+  function topViewed(n) {
+    if (!online()) return Promise.resolve(null);
+    return rpc('km_top_viewed', { p_limit: Number(n) || 6 }, 8000)
+      .then(r => (r.ok && Array.isArray(r.body)) ? r.body : null)
+      .catch(() => null);
   }
 
   /* هل السيرفر جاهز لطلبات التعديل؟ (جدول ad_edits موجود؟) */
@@ -597,6 +636,8 @@ const KMStore = (function () {
     hasSecret, setSecret, clearSecret, checkSecret, secret,
     /* لوحة الإدارة */
     adminList, adminCounts, adminSellers, adminSet, adminRemove, membersCount,
+    /* المشاهدات + الأعمدة الجديدة */
+    trackView, topViewed, extrasSupported,
     /* حالة الاتصال */
     ready, mode: mode_
   };
