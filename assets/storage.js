@@ -13,6 +13,7 @@ const KMStore = (function () {
   const ADMIN_KEY  = 'km_admin_v1';
   const SUBS_KEY   = 'km_subs_v1';       /* نسخة محلية من الاشتراكات */
   const ME_KEY     = 'km_me_v1';
+  const TEL_KEY    = 'km_tel_v1';        /* رقم التليفون اللي اتكتب آخر مرة */
   const SECRET_KEY = 'km_secret_v1';     /* المفتاح السري — على جهاز الإدارة بس */
   const SNAP_KEY   = 'km_snapshot_v1';   /* آخر نسخة جت من السيرفر */
   const ADMIN_CACHE = 'km_admin_cache_v1'; /* إعلانات شافها الإدارة — عشان يقدر يعاينها */
@@ -87,6 +88,7 @@ const KMStore = (function () {
       city: r.city || '',
       area: r.area || '',
       cond: r.cond === 'new' ? 'new' : 'used',
+      phone: r.phone || '',
       sellerName: r.seller_name || '',
       featured: !!r.featured,
       status: r.status || APPROVED,
@@ -366,6 +368,8 @@ const KMStore = (function () {
   }
   function myName() { return read(ME_KEY, ''); }
   function setMyName(n) { write(ME_KEY, nameKey(n)); }
+  function myPhone() { return read(TEL_KEY, ''); }
+  function setMyPhone(v) { write(TEL_KEY, String(v == null ? '' : v).trim()); }
 
   /* ---------- المفضلة ---------- */
   function favs() { return read(FAV_KEY, []); }
@@ -468,7 +472,7 @@ const KMStore = (function () {
     /* كتابة */
     add, setStatus, remove, counts,
     /* اشتراكات */
-    ownerName, tierOf, setTier, planOf, adsByOwner, quota, sellersList, myName, setMyName,
+    ownerName, tierOf, setTier, planOf, adsByOwner, quota, sellersList, myName, setMyName, myPhone, setMyPhone,
     /* مفضلة */
     favs, isFav, toggleFav,
     /* جلسة الإدارة */
