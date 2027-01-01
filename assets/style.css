@@ -853,8 +853,8 @@ html.km-gate-lock .km-install,html.km-gate-lock .km-ios-tip{display:none !import
 .d-share svg{width:19px;height:19px;stroke:currentColor;fill:none;stroke-width:1.9}
 .d-share:active{transform:translateY(1px)}
 body.has-ad-sticky{padding-bottom:152px}
-.ad-sticky{position:fixed;left:0;right:0;bottom:72px;z-index:55;display:flex;gap:9px;padding:10px 14px;background:rgba(255,255,255,.97);border-top:1px solid var(--line);box-shadow:0 -6px 18px rgba(11,42,91,.10);transform:translateY(130%);transition:transform .22s ease}
-.ad-sticky.show{transform:none}
+.ad-sticky{position:fixed;left:0;right:0;bottom:72px;z-index:55;display:flex;gap:9px;padding:10px 14px;background:rgba(255,255,255,.97);border-top:1px solid var(--line);box-shadow:0 -6px 18px rgba(11,42,91,.10);transform:translateY(200%);opacity:0;visibility:hidden;pointer-events:none;transition:transform .22s ease,opacity .18s ease,visibility .18s}
+.ad-sticky.show{transform:none;opacity:1;visibility:visible;pointer-events:auto}
 .as-btn{flex:1;display:flex;align-items:center;justify-content:center;gap:7px;font-family:inherit;font-size:14px;font-weight:800;border-radius:13px;padding:12px 10px;text-decoration:none}
 .as-btn svg{width:19px;height:19px;flex:0 0 auto}
 .as-wa{background:#25D366;color:#fff}
