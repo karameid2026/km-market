@@ -31,7 +31,7 @@
       .catch(() => ({ ok: false, status: 0, body: null }))
       .then(res => { if (timer) clearTimeout(timer); return res; });
   }
-  function rpc(fn, args, ms) { return call('/rest/v1/rpc/' + fn, { method: 'POST', body: JSON.stringify(args || {}) }, ms); }
+  function rpc(fn, args, ms) { return call('/rest/v1/rpc/' + fn, { method: 'POST', headers: headers(), body: JSON.stringify(args || {}) }, ms); }
 
   function read(k, d) { try { const v = JSON.parse(localStorage.getItem(k)); return v == null ? d : v; } catch (e) { return d; } }
   function write(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); return true; } catch (e) { return false; } }
@@ -62,7 +62,7 @@
   let remote = null;
   function load() {
     if (!online()) return Promise.resolve((remote = read(CACHE, [])));
-    return call('/rest/v1/requests?select=*&status=eq.approved&order=created_at.desc', { method: 'GET' }, 8000)
+    return call('/rest/v1/requests?select=*&status=eq.approved&order=created_at.desc', { method: 'GET', headers: headers() }, 8000)
       .then(r => {
         if (r.ok && Array.isArray(r.body)) {
           remote = r.body.map(fromRow);
