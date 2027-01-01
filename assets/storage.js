@@ -435,6 +435,17 @@ const KMStore = (function () {
     }).catch(() => ({ ok: false, status: 0 }));
   }
 
+  /* طلب حذف من الموقع: بيروح للإدارة (الحذف نفسه صلاحية إدارة) */
+  function requestDelete(adId) {
+    if (!online()) return Promise.resolve({ ok: false });
+    return call('/rest/v1/ad_edits', {
+      method: 'POST',
+      headers: { 'Prefer': 'return=minimal' },
+      body: JSON.stringify({ id: 'del:' + String(adId), ad_id: String(adId), payload: { action: 'delete' }, status: 'pending' })
+    }, 15000).then(r => ({ ok: !!(r.ok || r.status === 201), conflict: r.status === 409 }))
+      .catch(() => ({ ok: false }));
+  }
+
   function editsFor(adId) {
     if (!online()) return Promise.resolve([]);
     return call('/rest/v1/ad_edits?select=id,status,payload,created_at&ad_id=eq.' + encodeURIComponent(String(adId)), { method: 'GET' }, 8000)
@@ -557,7 +568,7 @@ const KMStore = (function () {
     /* اشتراكات */
     ownerName, tierOf, setTier, planOf, adsByOwner, quota, sellersList, myName, setMyName, myPhone, setMyPhone,
     /* تعديل الإعلان */
-    submitEdit, editsFor, adminEdits, decideEdit, editsSupported, editPendingOf, setEditStatus, clearEditLocal, applyEditLocal,
+    submitEdit, requestDelete, editsFor, adminEdits, decideEdit, editsSupported, editPendingOf, setEditStatus, clearEditLocal, applyEditLocal,
     /* مفضلة */
     favs, isFav, toggleFav,
     /* جلسة الإدارة */
