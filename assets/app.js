@@ -558,12 +558,28 @@ function initCategory() {
   }
 
   const subsBox = document.getElementById('cat-subs');
+  const subsHead = document.getElementById('subs-head');
   if (subsBox) {
     const count = (sub) => ads.filter(a => a.sub === sub).length;
-    const tiles = (c.subs || []).map(sub => `<a class="sub-tile" href="listings.html?cat=${encodeURIComponent(c.id)}&sub=${encodeURIComponent(sub)}">
-        <b>${esc(sub)}</b><span>${pluralAds(count(sub))}</span>
-      </a>`).join('');
-    subsBox.innerHTML = tiles + `<a class="sub-tile all" href="listings.html?cat=${encodeURIComponent(c.id)}"><b>كل الإعلانات</b><span>${pluralAds(ads.length)}</span></a>`;
+    const withAds = (c.subs || []).filter(sub => count(sub) > 0);
+    if (!withAds.length) {
+      /* مفيش فرع فيه إعلانات: القسم كله يتشال بدل ما نعرض صناديق فاضية */
+      subsBox.innerHTML = '';
+      subsBox.hidden = true;
+      if (subsHead) subsHead.style.display = 'none';
+    } else {
+      subsBox.hidden = false;
+      if (subsHead) subsHead.style.display = '';
+      subsBox.innerHTML = withAds.map(sub => `<a class="sub-tile" href="listings.html?cat=${encodeURIComponent(c.id)}&sub=${encodeURIComponent(sub)}">
+          <b>${esc(sub)}</b><span>${pluralAds(count(sub))}</span>
+        </a>`).join('')
+        + `<a class="sub-tile all" href="listings.html?cat=${encodeURIComponent(c.id)}"><b>كل الإعلانات</b><span>${pluralAds(ads.length)}</span></a>`;
+    }
+    /* عدّاد الفروع في الهيدر: بس الفروع اللي فيها إعلانات */
+    const heroSub = document.querySelector('.cat-hero-sub');
+    if (heroSub) {
+      heroSub.textContent = pluralAds(ads.length) + (withAds.length ? ' · ' + arNum(withAds.length) + ' فروع فيها إعلانات' : '');
+    }
   }
 
   const grid = document.getElementById('cat-grid');
@@ -772,8 +788,11 @@ function initListings() {
     } else {
       grid.style.display = 'none';
       empty.style.display = 'block';
-      empty.innerHTML = `<b>مفيش نتايج مطابقة</b>
-        ${state.offers ? 'مفيش عروض سارية دلوقتي — العروض اللي تاريخها بيخلص بتشيل نفسها لوحدها.' : (state.q ? `مفيش حاجة فيها «${esc(state.q)}». جرّب كلمة أقصر أو حروف مختلفة.` : 'جرّب تغيّر المحافظة أو نطاق السعر أو الحالة.')}
+      const onlyOffers = state.offers && !state.q && !state.cat && !state.city && !state.area && !state.cond && !state.min && !state.max;
+      empty.innerHTML = onlyOffers
+        ? `<b>مفيش عروض سارية دلوقتي</b>العروض اللي تاريخها بيخلص بتشيل نفسها لوحدها.`
+        : `<b>مفيش نتايج مطابقة</b>
+        ${state.q ? `مفيش حاجة فيها «${esc(state.q)}». جرّب كلمة أقصر أو حروف مختلفة.` : 'جرّب تغيّر المحافظة أو نطاق السعر أو الحالة.'}
         <div class="empty-acts">
           <button type="button" class="btn btn-ghost" id="empty-reset">امسح كل الفلاتر</button>
         </div>
@@ -796,7 +815,7 @@ function initAd() {
   }
   const c = catOf(ad.cat);
   const owner = KMStore.ownerName(ad);
-  const s = ad.sellerName ? { name: ad.sellerName, since: '2026' } : sellerOf(ad.seller);
+  const s = ad.sellerName ? { name: ad.sellerName, since: '' } : sellerOf(ad.seller);
   const cond = condOf(ad);
   const off = offerOf(ad);
   const offEnd = off ? safeDate(off.end) : null;
@@ -861,7 +880,7 @@ function initAd() {
         <div class="avatar">${esc(s.name.slice(0, 1))}</div>
         <div>
           <div class="s-name">${esc(s.name)}${planChip(ad)}</div>
-          <div class="s-sub">${ad.demo ? 'إعلان توضيحي · ' + esc(c.name) : 'عضو من ' + esc(s.since) + ' · بيبيع في ' + esc(c.name)}</div>
+          <div class="s-sub">${ad.demo ? 'إعلان توضيحي · ' + esc(c.name) : (s.since ? 'عضو من ' + esc(s.since) + ' · بيبيع في ' + esc(c.name) : 'بيبيع في ' + esc(c.name))}</div>
         </div>
       </a>
       <div class="seller-link-row"><a href="${sellerUrl}">شوف كل إعلانات ${esc(owner)} ←</a></div>
@@ -975,6 +994,16 @@ function initAd() {
     bar.innerHTML = `<a class="as-btn as-wa" href="${wa}" target="_blank" rel="noopener">${I('wa')}واتساب</a>
       <a class="as-btn as-call" href="tel:+${adTel}">${I('call')}اتصال</a>`;
     document.body.appendChild(bar);
+    /* مش بيظهر غير لما زرار الاتصال اللي جوه الصفحة يطلع برة الشاشة */
+    const inlineCta = document.querySelector('.detail .cta');
+    if (inlineCta && typeof IntersectionObserver === 'function') {
+      const io = new IntersectionObserver((ents) => {
+        bar.classList.toggle('show', !ents[0].isIntersecting);
+      }, { threshold: 0.2 });
+      io.observe(inlineCta);
+    } else {
+      bar.classList.add('show');
+    }
   }
 
   /* ---------- المشاركة ---------- */
