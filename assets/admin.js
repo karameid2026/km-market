@@ -12,6 +12,7 @@ const pluralAds = (n) => n === 1 ? 'إعلان واحد' : n === 2 ? 'إعلان
   };
   const PLANS = (window.KM_CONFIG && KM_CONFIG.plans) || {};
 
+  const visitor = document.getElementById('visitor');
   const keygate = document.getElementById('keygate');
   const panel = document.getElementById('panel');
   const list = document.getElementById('list');
@@ -38,12 +39,45 @@ const pluralAds = (n) => n === 1 ? 'إعلان واحد' : n === 2 ? 'إعلان
     toastEl._h = setTimeout(() => toastEl.classList.remove('show'), 2200);
   }
 
-  function show() {
-    const keyed = KMStore.hasSecret();
-    keygate.style.display = keyed ? 'none' : 'block';
-    panel.style.display = keyed ? 'block' : 'none';
-    if (keyed) refresh();
+  /* الشاشة بتتفرع: مفيش مفتاح محفوظ → زرار واتساب بس. مفتاح محفوظ وصح → اللوحة. */
+  function visitorView(badKey) {
+    visitor.style.display = 'block';
+    panel.style.display = 'none';
+    keygate.style.display = badKey ? 'block' : 'none';
+    if (badKey && kerr) kerr.textContent = 'المفتاح المحفوظ مش شغال — اكتبه تاني';
   }
+  function adminView() {
+    visitor.style.display = 'none';
+    keygate.style.display = 'none';
+    panel.style.display = 'block';
+    refresh();
+  }
+  function show() {
+    if (!KMStore.hasSecret()) return visitorView(false);
+    KMStore.checkSecret(KMStore.secret ? KMStore.secret() : '')
+      .then(ok => {
+        if (ok) return adminView();
+        KMStore.clearSecret();
+        visitorView(true);
+      });
+  }
+
+  /* دخول الإدارة من غير ما الفورم يبان للزوار:
+     ٥ دوسات سريعة على عنوان «لوحة الإدارة»، أو admin.html?key=1 */
+  function openKeyForm() {
+    visitor.style.display = 'none';
+    keygate.style.display = 'block';
+    if (secretIn) secretIn.focus();
+  }
+  const vh = document.getElementById('visitor-h');
+  let taps = 0, tapAt = 0;
+  if (vh) vh.addEventListener('click', () => {
+    const now = Date.now();
+    taps = (now - tapAt < 1200) ? taps + 1 : 1;
+    tapAt = now;
+    if (taps >= 5) { taps = 0; openKeyForm(); }
+  });
+  if (/[?&]key=1\b/.test(location.search)) openKeyForm();
 
   /* ---------- جلب البيانات من السيرفر ---------- */
   function refresh() {
