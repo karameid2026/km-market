@@ -814,8 +814,17 @@ html.km-gate-lock,html.km-gate-lock body{overflow:hidden}
   background:linear-gradient(100deg,rgba(255,255,255,0) 0%,rgba(255,255,255,.9) 50%,rgba(255,255,255,0) 100%);
   filter:blur(1px);transform:translateX(-130%);animation:kmShine 1.4s ease-in-out .6s 1 both}
 @keyframes kmShine{0%{transform:translateX(-130%)}100%{transform:translateX(400%)}}
+/* ستروك أبيض حوالين الحروف + حركة لطيفة مستمرة */
+.bm-letters .bm-k,.bm-letters .bm-m{-webkit-text-stroke:1.1px rgba(255,255,255,.92);paint-order:stroke fill}
+.bm-letters{animation:kmFloat 6s ease-in-out 1.6s infinite;transform-origin:50% 60%}
+@keyframes kmFloat{
+  0%,100%{transform:translateY(0) rotate(0deg)}
+  30%{transform:translateY(-1.6px) rotate(-1.1deg)}
+  65%{transform:translateY(1.2px) rotate(1deg)}
+}
 @media (prefers-reduced-motion: reduce){
   .bm-letters .bm-k,.bm-letters .bm-m{animation:none}
+  .bm-letters{animation:none}
   .brand-mark:after{display:none}
 }
 
