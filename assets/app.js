@@ -356,7 +356,7 @@ function adCard(ad, opts) {
     <div class="card-img">
       <img src="${esc(imgOf(ad))}" alt="${esc(ad.title)}" loading="lazy" decoding="async">
       ${badge}
-      <span class="fav ${isFav(ad.id) ? 'on' : ''}" role="button" tabindex="0" data-fav="${esc(ad.id)}" aria-label="حفظ في المفضلة">${isFav(ad.id) ? I('heartFill') : I('heart')}</span>
+      ${opts.minimal ? '' : `<span class="fav ${isFav(ad.id) ? 'on' : ''}" role="button" tabindex="0" data-fav="${esc(ad.id)}" aria-label="حفظ في المفضلة">${isFav(ad.id) ? I('heartFill') : I('heart')}</span>`}
     </div>
     <div class="card-body">
       <div class="p-row"><div class="price">${money(ad.price)}</div><span class="cond cond-${cond}">${COND_LABEL[cond]}</span></div>
@@ -1107,12 +1107,25 @@ function initMyAds() {
   const empty = document.getElementById('empty');
   let rows = [];
   let canEdit = false;
+  /* شريط الحالة والأزرار تحت الإعلان — منفصل عن الكارت */
+  function myadBar(a) {
+    const st = a.status || KMStore.PENDING;
+    const label = st === KMStore.APPROVED ? 'منشور' : st === KMStore.REJECTED ? 'مرفوض' : 'مستني الموافقة';
+    return `<div class="myad-actions">
+      <span class="st st-${st}">${label}</span>
+      ${editChip(a)}
+      <div class="myad-btns">
+        ${canEdit ? `<a class="mybtn edit" href="add.html?edit=${encodeURIComponent(a.id)}">عدّل الإعلان</a>` : ''}
+        <button class="mybtn del" type="button" data-del="${esc(a.id)}">${I('trash')}حذف الإعلان</button>
+      </div>
+    </div>`;
+  }
   function draw() {
     rows = KMStore.myAds().sort((a, b) => String(b.date).localeCompare(String(a.date)));
     document.getElementById('count').textContent = pluralAds(rows.length);
     if (!rows.length) { grid.style.display = 'none'; empty.style.display = 'block'; return; }
     grid.style.display = '';
-    grid.innerHTML = rows.map(a => adCard(a, { del: true, status: true, edit: canEdit })).join('');
+    grid.innerHTML = rows.map(a => '<div class="myad">' + adCard(a, { minimal: true }) + myadBar(a) + '</div>').join('');
   }
   draw();
   KMStore.editsSupported().then(ok => { if (ok) { canEdit = true; draw(); } });
