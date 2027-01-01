@@ -242,7 +242,7 @@ const KMStore = (function () {
 
     const add = (a) => {
       if (!a || ids[a.id]) return;
-      /* متباع من أكتر من 24 ساعة = اتشال من الموقع لوحده */
+      /* متباع من أكتر من 3 أيام (72 ساعة) = اتشال من الموقع لوحده */
       if (soldExpired(a)) return;
       ids[a.id] = true;
       out.push(a);
@@ -602,10 +602,10 @@ const KMStore = (function () {
   }
 
   /* ---------- «تم البيع» ----------
-     الإعلان المتباع بيفضل ظاهر 24 ساعة وبعدها بيتشال من القوايم،
+     الإعلان المتباع بيفضل ظاهر 3 أيام (72 ساعة) وبعدها بيتشال من القوايم،
      والحساب من sold_at عند كل قراءة (مفيش كرون). */
   let soldOk = null;
-  const SOLD_WINDOW_MS = 24 * 60 * 60 * 1000;
+  const SOLD_WINDOW_MS = 72 * 60 * 60 * 1000;   /* 3 أيام */
 
   function soldSupported() {
     if (soldOk !== null) return Promise.resolve(soldOk);
@@ -614,7 +614,7 @@ const KMStore = (function () {
       .then(r => { soldOk = !!r.ok; return soldOk; })
       .catch(() => false);
   }
-  /* عدّى على «تم البيع» أكتر من 24 ساعة؟ */
+  /* عدّى على «تم البيع» أكتر من 72 ساعة؟ */
   function soldExpired(a) {
     const t = a && a.soldAt ? Date.parse(a.soldAt) : NaN;
     if (!isFinite(t)) return false;
