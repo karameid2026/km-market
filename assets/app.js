@@ -1532,6 +1532,33 @@ function initMyAds() {
     grid.style.display = '';
     grid.innerHTML = rows.map(a => '<div class="myad">' + adCard(a, { minimal: true }) + myadBar(a) + '</div>').join('');
   }
+  /* تاب «طلباتي» */
+  const seg = document.getElementById('my-seg');
+  const reqBox = document.getElementById('my-reqs');
+  const reqEmpty = document.getElementById('my-reqs-empty');
+  function paintReqs() {
+    if (!window.KMReq) return;
+    const list = KMReq.mine();
+    if (!list.length) { reqBox.hidden = true; reqEmpty.style.display = 'block'; return; }
+    reqEmpty.style.display = 'none';
+    reqBox.hidden = false;
+    reqBox.innerHTML = list.map(KMReq.cardHTML).join('');
+  }
+  if (seg) {
+    seg.addEventListener('click', e => {
+      const b = e.target.closest('.seg-btn');
+      if (!b) return;
+      const view = b.dataset.view;
+      seg.querySelectorAll('.seg-btn').forEach(x => x.classList.toggle('on', x === b));
+      const ads = view === 'ads';
+      grid.hidden = !ads;
+      empty.style.display = (!ads || rows.length) ? 'none' : 'block';
+      document.getElementById('count').textContent = ads ? pluralAds(rows.length) : (KMReq ? (KMReq.mine().length ? arNum(KMReq.mine().length) + ' طلب' : 'مفيش طلبات') : '');
+      if (ads) { if (!rows.length) empty.style.display = 'block'; reqBox.hidden = true; reqEmpty.style.display = 'none'; }
+      else { paintReqs(); }
+    });
+  }
+
   draw();
   KMStore.editsSupported().then(ok => {
     if (!ok) return;

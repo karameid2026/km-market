@@ -1,0 +1,182 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>اطلب حاجة — KM Online</title>
+<meta name="theme-color" content="#0B2A5B">
+<link rel="manifest" href="manifest.json">
+<link rel="icon" href="img/logo.jpg">
+<link rel="apple-touch-icon" href="img/icon-180.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800;900&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/style.css?v=61">
+</head>
+<body data-page="request">
+
+<header class="hdr">
+  <div class="wrap hdr-in">
+    <div class="hdr-right">
+      <button class="hdr-back" type="button" aria-label="رجوع" onclick="if(history.length>1){history.back()}else{location.href='requests.html'}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="m9 5 7 7-7 7"/></svg></button>
+      <a class="brand" href="index.html">
+        <span class="brand-mark" role="img" aria-label="KM Online"><span class="bm-letters"><span class="bm-k">K</span><span class="bm-m">M</span></span><span class="bm-online">online</span></span>
+      </a>
+    </div>
+    <a class="hdr-add" href="requests.html">كل الطلبات</a>
+  </div>
+</header>
+
+<main class="wrap">
+  <form class="form" id="req-form" novalidate>
+    <h1>اطلب حاجة</h1>
+    <p class="sub">اكتب اللي محتاجه، واللي عنده الحاجة هيتصل بيك. طلبك بيظهر على طول.</p>
+    <div class="plan-line" id="req-plan"></div>
+
+    <div class="group">
+      <label for="q-title">مطلوب إيه؟ <i>*</i></label>
+      <input id="q-title" type="text" placeholder="مثال: مطلوب تلاجة مستعملة" maxlength="80">
+    </div>
+
+    <div class="group">
+      <label for="q-desc">تفاصيل أكتر</label>
+      <textarea id="q-desc" rows="3" maxlength="500" placeholder="اكتب مواصفات الحاجة اللي محتاجها، وحالتها، وأي تفاصيل تساعد"></textarea>
+    </div>
+
+    <div class="group">
+      <label for="q-cat">القسم</label>
+      <select id="q-cat"></select>
+    </div>
+
+    <div class="group">
+      <label for="q-city">المنطقة <i>*</i></label>
+      <input id="q-city" type="text" placeholder="مثال: شبين الكوم، المنوفية" maxlength="60">
+    </div>
+
+    <div class="group">
+      <label for="q-budget">الميزانية (ج.م) <i>(اختياري)</i></label>
+      <input id="q-budget" type="number" inputmode="numeric" min="1" placeholder="مثال: ٣٠٠٠">
+    </div>
+
+    <div class="group">
+      <label for="q-name">اسمك</label>
+      <input id="q-name" type="text" maxlength="40" placeholder="الاسم اللي هيظهر للناس">
+    </div>
+
+    <div class="group">
+      <label for="q-phone">رقم التليفون <i>*</i></label>
+      <input id="q-phone" type="tel" inputmode="tel" dir="ltr" autocomplete="tel" placeholder="01xxxxxxxxx" maxlength="17">
+      <div class="hint">الرقم ده اللي هيظهر للي عنده الحاجة عشان يتصل أو يبعت واتساب.</div>
+    </div>
+
+    <button class="btn btn-orange btn-send" type="submit">انشر الطلب</button>
+    <div class="hint" style="text-align:center;margin-top:10px">الطلب مش محتاج موافقة — بيظهر على طول. الإدارة تقدر تشيله لو مخالف.</div>
+  </form>
+</main>
+
+<div class="wrap">
+  <div class="foot">
+    <div class="foot-line"><b class="foot-mark" dir="ltr">KM</b> <span dir="ltr">online</span> · بيع وشراء في مصر</div>
+    <div class="foot-links">
+      <a href="index.html#categories">الأقسام</a>
+      <a href="about.html">من نحن</a>
+      <a href="requests.html">مطلوب</a>
+    </div>
+  </div>
+</div>
+
+<nav class="tabbar">
+  <a class="tab" href="index.html">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="m4 10.5 8-6.5 8 6.5V20H4z"/></svg>
+    الرئيسية
+  </a>
+  <a class="tab on" href="requests.html">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="11" cy="11" r="6.4"/><path d="m16 16 4 4"/></svg>
+    مطلوب
+  </a>
+  <a class="tab tab-add on" href="request.html" aria-label="اطلب حاجة"><span class="tab-plus">+</span></a>
+  <a class="tab" href="myads.html">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M4 7.5h16M4 12h16M4 16.5h10"/></svg>
+    إعلاناتي
+  </a>
+  <a class="tab" href="index.html#categories">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="4" y="4" width="7" height="7" rx="1.6"/><rect x="13" y="4" width="7" height="7" rx="1.6"/><rect x="4" y="13" width="7" height="7" rx="1.6"/><rect x="13" y="13" width="7" height="7" rx="1.6"/></svg>
+    الأقسام
+  </a>
+</nav>
+
+<script src="assets/config.js?v=61"></script>
+<script src="assets/data.js?v=61"></script>
+<script src="assets/storage.js?v=61"></script>
+<script src="assets/app.js?v=61"></script>
+<script src="assets/requests.js?v=61"></script>
+<script src="assets/extras.js?v=61"></script>
+<script src="assets/pwa.js?v=1" defer></script>
+<script>
+(function () {
+  var joined = false;
+  try { joined = localStorage.getItem('km_joined_v1') === '1'; } catch (e) {}
+  var form = document.getElementById('req-form');
+  var catSel = document.getElementById('q-cat');
+  var planEl = document.getElementById('req-plan');
+
+  catSel.innerHTML = (window.CATEGORIES || []).filter(function (c) { return c.enabled; })
+    .map(function (c) { return '<option value="' + KMReq.esc(c.id) + '">' + KMReq.esc(c.name) + '</option>'; }).join('');
+
+  function paintPlan() {
+    var q = KMReq.quotaToday();
+    planEl.innerHTML = q.left === 0
+      ? 'خلصت طلبات النهاردة. ترجع تاني بعد نص الليل.'
+      : 'عندك <b class="num">' + KMReq.arNum(q.per) + '</b> طلبات كل يوم — نزلت <b class="num">' + KMReq.arNum(q.used) + '</b> النهاردة، فاضل <b class="num">' + KMReq.arNum(q.left) + '</b>.';
+  }
+  paintPlan();
+
+  if (!joined) {
+    var n = document.createElement('div');
+    n.className = 'join-note';
+    n.innerHTML = '<b>النشر محتاج انضمام — والانضمام مجاني</b><span>٧ أيام مجانية تنشر فيهم من أول يوم.</span><a class="jn-btn" href="index.html">انضم مجاناً</a>';
+    form.parentNode.insertBefore(n, form);
+  }
+
+  form.addEventListener('submit', function (e) {
+    e.preventDefault();
+    if (!joined) { alert('انضم مجاناً الأول — زرار «انضم مجاناً» فوق النموذج'); return; }
+    var title = document.getElementById('q-title').value.trim();
+    var phone = document.getElementById('q-phone').value.trim();
+    var city = document.getElementById('q-city').value.trim();
+    var desc = document.getElementById('q-desc').value.trim();
+    var budget = document.getElementById('q-budget').value.trim();
+    var name = document.getElementById('q-name').value.trim();
+
+    if (!title) { alert('اكتب مطلوب إيه'); return; }
+    if (!city) { alert('اكتب المنطقة'); return; }
+    if (!phone || phone.replace(/[^\d]/g, '').length < 9) { alert('اكتب رقم تليفون صح'); return; }
+
+    var q = KMReq.quotaToday();
+    if (!q.ok) { alert('خلصت طلبات النهاردة (' + KMReq.arNum(q.per) + ' في اليوم). ترجع تاني بعد نص الليل'); return; }
+
+    var req = {
+      id: 'r' + Date.now(),
+      title: title,
+      desc: desc,
+      cat: catSel.value,
+      city: city,
+      area: '',
+      budget: budget ? Number(budget) : null,
+      name: name || 'عضو KM',
+      phone: phone,
+      date: KMReq.cairoDate()
+    };
+    var btn = form.querySelector('button[type=submit]');
+    btn.disabled = true;
+    KMReq.submit(req).then(function (r) {
+      btn.disabled = false;
+      if (r && r.ok) { location.href = 'requests.html'; return; }
+      if (r && r.limit) { alert('خلصت طلبات النهاردة (' + KMReq.arNum(q.per) + ' في اليوم). ترجع تاني بعد نص الليل'); paintPlan(); return; }
+      alert('مش عارف أنشر الطلب — اتأكد من النت وجرّب تاني');
+    });
+  });
+})();
+</script>
+</body>
+</html>

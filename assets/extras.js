@@ -225,7 +225,7 @@
      4) بوابة «انضم لـ KM» — أول حاجة في وش الزائر أول مرة
         بعد ما ينضم (أو يدخل من لينك إعلان مشارك) مفيش بوابة تاني.
      ============================================================ */
-  var GATE_PAGES = ['home', 'listings', 'category', 'ad', 'add', 'favorites', 'myads', 'seller'];
+  var GATE_PAGES = ['home', 'listings', 'category', 'ad', 'add', 'favorites', 'myads', 'seller', 'requests', 'request'];
   var GATE_SKIP = 'km_gate_skip_v1';                        /* تخطى البوابة في الجلسة دي */
 
   function pageName() { return (document.body && document.body.dataset.page) || ''; }

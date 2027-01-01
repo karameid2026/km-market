@@ -1,0 +1,112 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>مطلوب — KM Online</title>
+<meta name="description" content="طلبات الناس على KM Online — اكتب اللي محتاجه واللي عنده الحاجة يرد عليك.">
+<meta name="theme-color" content="#0B2A5B">
+<link rel="manifest" href="manifest.json">
+<link rel="icon" href="img/logo.jpg">
+<link rel="apple-touch-icon" href="img/icon-180.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800;900&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/style.css?v=61">
+</head>
+<body data-page="requests">
+
+<header class="hdr">
+  <div class="wrap hdr-in">
+    <div class="hdr-right">
+      <button class="hdr-back" type="button" aria-label="رجوع" onclick="if(history.length>1){history.back()}else{location.href='index.html'}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="m9 5 7 7-7 7"/></svg></button>
+      <a class="brand" href="index.html">
+        <span class="brand-mark" role="img" aria-label="KM Online"><span class="bm-letters"><span class="bm-k">K</span><span class="bm-m">M</span></span><span class="bm-online">online</span></span>
+      </a>
+    </div>
+    <a class="hdr-add" href="request.html">+ اطلب حاجة</a>
+  </div>
+</header>
+
+<div class="wrap">
+  <div class="seg" role="tablist">
+    <a class="seg-btn" href="index.html" role="tab">إعلانات</a>
+    <a class="seg-btn on" href="requests.html" role="tab" aria-selected="true">مطلوب</a>
+  </div>
+</div>
+
+<div class="page-top">
+  <div class="wrap">
+    <div class="crumb">
+      <a href="index.html" aria-label="رجوع"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="m9 5 7 7-7 7"/></svg></a>
+      <span>مطلوب</span>
+      <span class="cnt" id="req-count">—</span>
+    </div>
+  </div>
+</div>
+
+<main class="wrap" style="padding-top:14px">
+  <div class="req-list" id="req-list"></div>
+  <div class="empty" id="req-empty" style="display:none">
+    <b>مفيش طلبات لسه</b>
+    لو محتاج حاجة، اكتب طلبك واللي عنده الحاجة هيرد عليك.<br><br>
+    <a class="btn btn-orange" href="request.html" style="max-width:240px;margin:0 auto">اطلب حاجة</a>
+  </div>
+  <div class="req-cta">
+    <a class="btn btn-orange" href="request.html">+ اطلب حاجة محتاجها</a>
+  </div>
+</main>
+
+<div class="wrap">
+  <div class="foot">
+    <div class="foot-line"><b class="foot-mark" dir="ltr">KM</b> <span dir="ltr">online</span> · بيع وشراء في مصر</div>
+    <div class="foot-links">
+      <a href="index.html#categories">الأقسام</a>
+      <a href="about.html">من نحن</a>
+      <a href="listings.html?cities=1">المحافظات</a>
+    </div>
+    <div class="foot-follow" id="foot-follow"><span>تابعنا</span><i class="ff-soon">قريبًا</i></div>
+  </div>
+</div>
+
+<nav class="tabbar">
+  <a class="tab" href="index.html">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="m4 10.5 8-6.5 8 6.5V20H4z"/></svg>
+    الرئيسية
+  </a>
+  <a class="tab on" href="requests.html">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="11" cy="11" r="6.4"/><path d="m16 16 4 4"/></svg>
+    مطلوب
+  </a>
+  <a class="tab tab-add" href="request.html" aria-label="اطلب حاجة"><span class="tab-plus">+</span></a>
+  <a class="tab" href="myads.html">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M4 7.5h16M4 12h16M4 16.5h10"/></svg>
+    إعلاناتي
+  </a>
+  <a class="tab" href="index.html#categories">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="4" y="4" width="7" height="7" rx="1.6"/><rect x="13" y="4" width="7" height="7" rx="1.6"/><rect x="4" y="13" width="7" height="7" rx="1.6"/><rect x="13" y="13" width="7" height="7" rx="1.6"/></svg>
+    الأقسام
+  </a>
+</nav>
+
+<script src="assets/config.js?v=61"></script>
+<script src="assets/data.js?v=61"></script>
+<script src="assets/storage.js?v=61"></script>
+<script src="assets/app.js?v=61"></script>
+<script src="assets/requests.js?v=61"></script>
+<script src="assets/extras.js?v=61"></script>
+<script src="assets/pwa.js?v=1" defer></script>
+<script>
+(function () {
+  KMReq.load().then(function () {
+    var list = KMReq.all();
+    var box = document.getElementById('req-list');
+    var empty = document.getElementById('req-empty');
+    document.getElementById('req-count').textContent = list.length ? (KMReq.arNum(list.length) + ' طلب') : 'مفيش طلبات';
+    if (!list.length) { box.style.display = 'none'; empty.style.display = 'block'; return; }
+    box.innerHTML = list.map(KMReq.cardHTML).join('');
+  });
+})();
+</script>
+</body>
+</html>
