@@ -760,7 +760,7 @@ body[data-page="myads"] .card-img{aspect-ratio:4/3}
 .tag.offer-t svg{stroke:#B8860B}
 
 /* ---------- الأكثر مشاهدة ---------- */
-.views-line{display:inline-flex;align-items:center;gap:4px;margin-top:6px;font-size:10.5px;font-weight:800;color:var(--navy);background:var(--navy-soft);border-radius:20px;padding:3px 8px;width:max-content;max-width:100%}
+.views-line{display:inline-flex;align-items:center;gap:4px;margin-top:6px;font-size:12px;font-weight:900;color:var(--navy);background:var(--navy-soft);border-radius:20px;padding:4px 9px;width:max-content;max-width:100%}
 .views-line svg{width:12px;height:12px;stroke:var(--navy);fill:none;stroke-width:1.9}
 
 /* ---------- خانات العرض في «أضف إعلان» ---------- */
@@ -906,7 +906,7 @@ body.has-ad-sticky{padding-bottom:152px}
 .mrow{background:#fff;border:1px solid var(--line);border-radius:14px;padding:11px 12px}
 .mrow-top{display:flex;align-items:center;justify-content:space-between;gap:8px}
 .mrow-top b{font-size:13px;font-weight:800;color:var(--navy);overflow-wrap:anywhere}
-.mchip{font-size:10.5px;font-weight:800;border-radius:20px;padding:3px 8px;white-space:nowrap}
+.mchip{font-size:12px;font-weight:900;border-radius:20px;padding:4px 10px;white-space:nowrap;letter-spacing:0}
 .mchip.ok{background:#E7F6EC;color:#1E7B3D;border:1px solid #BFE5CC}
 .mchip.off{background:#FFF1E3;color:#C4680F;border:1px solid #F7D6B4}
 .mrow-sub{margin-top:4px;font-size:11px;font-weight:600;color:var(--muted)}
