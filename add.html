@@ -20,14 +20,13 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800;900&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="assets/style.css?v=22">
+<link rel="stylesheet" href="assets/style.css?v=23">
 </head>
 <body data-page="add">
 
 <header class="hdr">
   <div class="wrap hdr-in">
     <a class="brand" href="index.html">
-      <img class="brand-logo" src="img/logo.jpg" alt="كرم ميديا">
       <span class="brand-mark" role="img" aria-label="KM Online"><span class="bm-letters"><span class="bm-k">K</span><span class="bm-m">M</span></span><span class="bm-online">online</span></span>
     </a>
     <a class="hdr-add" href="add.html">+ أضف إعلان</a>
@@ -40,10 +39,6 @@
     <p class="sub">إعلانك بيروح للإدارة الأول، وبيظهر للناس بعد الموافقة.</p>
     <div class="plan-line" id="plan-line"></div>
 
-    <div class="note">
-      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="8.4"/><path d="M12 11v5M12 8.2v.1"/></svg>
-      <span>إعلانك بيروح للإدارة الأول، وبيظهر لكل الناس بعد ما تتوافق عليه.</span>
-    </div>
 
     <div class="group">
       <label>صور الإعلان <i>*</i></label>
@@ -89,7 +84,11 @@
     <div class="group">
       <label for="f-cat">القسم <i>*</i></label>
       <select id="f-cat"></select>
-      <div class="hint">باقي الأقسام هتفتح قريبًا.</div>
+    </div>
+
+    <div class="group">
+      <label for="f-country">الدولة <i>*</i></label>
+      <select id="f-country"></select>
     </div>
 
     <div class="group">
@@ -98,7 +97,7 @@
     </div>
 
     <div class="group">
-      <label for="f-area">المنطقة</label>
+      <label for="f-area">المركز / المدينة / القرية</label>
       <select id="f-area"></select>
     </div>
 
@@ -149,10 +148,11 @@
   </a>
 </nav>
 
-<script src="assets/config.js?v=22"></script>
-<script src="assets/data.js?v=22"></script>
-<script src="assets/storage.js?v=22"></script>
-<script src="assets/app.js?v=22"></script>
+<script src="assets/config.js?v=23"></script>
+<script src="assets/data.js?v=23"></script>
+<script src="assets/locations.js?v=23"></script>
+<script src="assets/storage.js?v=23"></script>
+<script src="assets/app.js?v=23"></script>
 <script src="assets/pwa.js?v=1" defer></script>
 </body>
 </html>
