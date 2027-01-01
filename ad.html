@@ -20,14 +20,14 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800;900&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="assets/style.css?v=28">
+<link rel="stylesheet" href="assets/style.css?v=29">
 </head>
 <body data-page="ad">
 
 <header class="hdr">
   <div class="wrap hdr-in">
     <div class="hdr-right">
-    <button class="hdr-back" type="button" aria-label="رجوع" onclick="kmBack()"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="m9 5 7 7-7 7"/></svg></button>
+    <button class="hdr-back" type="button" aria-label="رجوع" onclick="if(history.length>1){history.back()}else{location.href='index.html'}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="m9 5 7 7-7 7"/></svg></button>
     <a class="brand" href="index.html">
       <span class="brand-mark" role="img" aria-label="KM Online"><span class="bm-letters"><span class="bm-k">K</span><span class="bm-m">M</span></span><span class="bm-online">online</span></span>
     </a>
@@ -86,10 +86,10 @@
   </a>
 </nav>
 
-<script src="assets/config.js?v=28"></script>
-<script src="assets/data.js?v=28"></script>
-<script src="assets/storage.js?v=28"></script>
-<script src="assets/app.js?v=28"></script>
+<script src="assets/config.js?v=29"></script>
+<script src="assets/data.js?v=29"></script>
+<script src="assets/storage.js?v=29"></script>
+<script src="assets/app.js?v=29"></script>
 <script src="assets/pwa.js?v=1" defer></script>
 </body>
 </html>
