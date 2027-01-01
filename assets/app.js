@@ -995,15 +995,19 @@ function initAd() {
       <a class="as-btn as-call" href="tel:+${adTel}">${I('call')}اتصال</a>`;
     document.body.appendChild(bar);
     /* مش بيظهر غير لما زرار الاتصال اللي جوه الصفحة يطلع برة الشاشة */
-    const inlineCta = document.querySelector('.detail .cta');
-    if (inlineCta && typeof IntersectionObserver === 'function') {
-      const io = new IntersectionObserver((ents) => {
-        bar.classList.toggle('show', !ents[0].isIntersecting);
-      }, { threshold: 0.2 });
-      io.observe(inlineCta);
-    } else {
-      bar.classList.add('show');
+    let rafId = 0;
+    function syncBar() {
+      rafId = 0;
+      const c = document.querySelector('.detail .cta');
+      if (!c) { bar.classList.add('show'); return; }
+      bar.classList.toggle('show', c.getBoundingClientRect().bottom < 0);
     }
+    function queueSync() { if (!rafId) rafId = requestAnimationFrame(syncBar); }
+    window.addEventListener('scroll', queueSync, { passive: true });
+    window.addEventListener('resize', queueSync);
+    syncBar();
+    setTimeout(syncBar, 400);
+    setTimeout(syncBar, 1200);
   }
 
   /* ---------- المشاركة ---------- */
