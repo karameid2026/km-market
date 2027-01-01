@@ -470,7 +470,17 @@ document.addEventListener('click', (e) => {
               toast('الإعلان اتشال');
               setTimeout(() => location.reload(), 900);
             } else {
-              toast('مش عارف أحذف الإعلان — جرّب تاني');
+              /* الإعلان مش متسجل على الجهاز ده (جهاز جديد أو بيانات متصفح اتمسحت):
+                 بنبعت طلب حذف للإدارة بدل ما نسيبه واقف */
+              return KMStore.requestDelete(id).then(r2 => {
+                if (r2 && r2.ok) {
+                  KMStore.setEditLocal(id, { action: 'delete' }, 'pending');
+                  toast('الإعلان مش متسجل على الجهاز ده — بعتنا طلب حذف للإدارة');
+                  setTimeout(() => location.reload(), 1200);
+                } else {
+                  toast('مش عارف أحذف الإعلان — جرّب تاني');
+                }
+              });
             }
           });
         }
