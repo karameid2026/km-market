@@ -33,7 +33,7 @@ const num = (n) => Number(n || 0).toLocaleString('ar-EG');
 const AR_D = '٠١٢٣٤٥٦٧٨٩';
 const arNum = (v) => String(v).replace(/[0-9]/g, d => AR_D[+d]);
 const money = (n) => num(n) + ' <span>ج.م</span>';
-const catOf = (id) => CATEGORIES.find(c => c.id === id) || { id, name: id, icon: 'grid', enabled: false };
+const catOf = (id) => CATEGORIES.find(c => c.id === id) || { id, name: 'أخرى', icon: 'grid', enabled: false };
 const sellerOf = (k) => SELLERS[k] || { name: 'بائع', since: '2026' };
 /* التخزين كله في assets/storage.js — الدوال دي مجرد اختصارات */
 const localAds = () => KMStore.myAds();
