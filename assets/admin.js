@@ -111,8 +111,11 @@ const pluralAds = (n) => n === 1 ? 'إعلان واحد' : n === 2 ? 'إعلان
   if (/[?&]key=1\b/.test(location.search)) openKeyForm();
 
   /* ---------- جلب البيانات من السيرفر ---------- */
+  let refreshQueued = false;
   function refresh() {
-    if (busy) return;
+    /* لو فيه تحديث شغّال، منرميش الطلب ده — بننفذه بعد ما يخلص
+       (قبل كده كان بيتجاهل، فالعدّادات كانت تفضل قديمة) */
+    if (busy) { refreshQueued = true; return; }
     busy = true;
     const isSubs = tab === 'subs';
     const isStats = tab === 'stats';
@@ -125,21 +128,28 @@ const pluralAds = (n) => n === 1 ? 'إعلان واحد' : n === 2 ? 'إعلان
       KMStore.adminMembers(),   /* دايمًا — عشان عدّاد «الأعضاء» يبان صح من غير ما تفتح التاب */
       tab === 'activity' ? KMStore.adminActivity(200) : Promise.resolve(null)
     ]).then((res) => {
-      counts = res[0] || counts;
+      if (res[0]) counts = res[0];
       if (isSubs || isStats) sellers = res[1] || [];
       if (isStats) members = res[2];
-      if (!isSubs && !isStats && tab !== 'members') rows = res[3] || [];
-      edits = res[4] || [];
+      if (!isSubs && !isStats && tab !== 'members' && res[3]) rows = res[3];
+      /* null معناها إن النداء فشل — مش إن مفيش طلبات */
+      if (Array.isArray(res[4])) {
+        edits = res[4];
+        editRows = edits.filter(e => ((e.payload || {}).action || '') !== 'delete');
+        delRows  = edits.filter(e => ((e.payload || {}).action || '') === 'delete');
+      } else {
+        toast(whyMsg(KMStore.lastWhy ? KMStore.lastWhy() : 'net'));
+      }
       members = res[5] || members || [];
-      if (tab === 'activity') actRows = res[6] || [];
-      editRows = edits.filter(e => ((e.payload || {}).action || '') !== 'delete');
-      delRows  = edits.filter(e => ((e.payload || {}).action || '') === 'delete');
+      if (tab === 'activity' && Array.isArray(res[6])) actRows = res[6];
       busy = false;
       render();
+      if (refreshQueued) { refreshQueued = false; refresh(); }
     }).catch(() => {
       busy = false;
-      toast('مش عارف أجيب البيانات — اتأكد من النت');
+      toast('مش عارف أجيب البيانات — ' + whyText(KMStore.lastWhy ? KMStore.lastWhy() : 'net'));
       render();
+      if (refreshQueued) { refreshQueued = false; refresh(); }
     });
   }
 
@@ -525,6 +535,15 @@ const pluralAds = (n) => n === 1 ? 'إعلان واحد' : n === 2 ? 'إعلان
     refresh();
   }));
 
+  /* ---------- رسايل الفشل: كل سبب ورسالته ---------- */
+  function whyText(why) {
+    if (why === 'auth') return 'المفتاح السري مش صح';
+    if (why === 'srv') return 'السيرفر رفض الطلب';
+    if (why === 'nope') return 'الطلب مش موجود أو اتغيّر';
+    return 'اتأكد من النت';
+  }
+  function whyMsg(why) { return 'مش اتحفظ — ' + whyText(why); }
+
   /* ---------- أزرار المراجعة ---------- */
   list.addEventListener('click', (e) => {
     const ok = e.target.closest('[data-ok]');
@@ -540,30 +559,46 @@ const pluralAds = (n) => n === 1 ? 'إعلان واحد' : n === 2 ? 'إعلان
       const adId = btn.dataset.ad || id.replace(/^(ed|del):/, '').split(':')[0];
       const approve = !!eok;
       const isDel = btn.dataset.act ? btn.dataset.act === 'del' : id.indexOf('del:') === 0;
-      (eok || eno).disabled = true;
-      const finish = (done) => {
-        toast(done ? (approve ? (isDel ? 'الإعلان اتحذف' : 'التعديل اتوافق عليه واتنشر') : 'الطلب اترفض') : 'مش اتحفظ — اتأكد من النت');
-        refresh();
-      };
+      btn.disabled = true;
+      const done = (msg) => { toast(msg); refresh(); };
+      /* نقفل الطلب نفسه — ولو السيرفر قال «مش موجود» يبقى اتحسم قبله */
+      const closeReq = (msgOnOk) => KMStore.decideEdit(id, true).then(r => {
+        if (r.ok) return done(msgOnOk);
+        if (r.why === 'nope') return done('الطلب ده اتحسم خلاص — اتشال من الليستة');
+        done(whyMsg(r.why));
+      });
       if (approve && isDel) {
-        KMStore.adminRemove(adId).then(removed => {
-          if (!removed) return finish(false);
-          KMStore.decideEdit(id, true).then(finish);
+        KMStore.adminRemove(adId).then(res => {
+          if (res.ok) return closeReq('الإعلان اتحذف والطلب اتقفل');
+          /* الإعلان متمسوح خلاص: الحذف حاصل أصلًا — بنقفل الطلب بهدوء من غير رسالة خطأ */
+          if (res.why === 'nope') return closeReq('الإعلان كان متمسوح خلاص — الطلب اتقفل');
+          /* فشل حقيقي (نت/مفتاح/سيرفر): الطلب يفضل مفتوح ومنقولش إنه اتحفظ */
+          done(whyMsg(res.why));
+        });
+      } else if (approve) {
+        KMStore.decideEdit(id, true).then(r => {
+          if (r.ok) return done('التعديل اتوافق عليه واتنشر');
+          if (r.why === 'nope') return done('الطلب ده اتحسم خلاص — اتشال من الليستة');
+          done(whyMsg(r.why));
         });
       } else {
-        KMStore.decideEdit(id, approve).then(finish);
+        KMStore.decideEdit(id, false).then(r => {
+          if (r.ok) return done('الطلب اترفض');
+          if (r.why === 'nope') return done('الطلب ده اتحسم خلاص — اتشال من الليستة');
+          done(whyMsg(r.why));
+        });
       }
       return;
     }
 
     if (ok) {
       KMStore.adminSet(ok.dataset.ok, { status: KMStore.APPROVED })
-        .then(done => { toast(done ? 'الإعلان اتنشر' : 'مش اتحفظ'); refresh(); });
+        .then(r => { toast(r.ok ? 'الإعلان اتنشر' : whyMsg(r.why)); refresh(); });
       return;
     }
     if (no) {
       KMStore.adminSet(no.dataset.no, { status: KMStore.REJECTED })
-        .then(done => { toast(done ? 'الإعلان اترفض' : 'مش اتحفظ'); refresh(); });
+        .then(r => { toast(r.ok ? 'الإعلان اترفض' : whyMsg(r.why)); refresh(); });
       return;
     }
     if (feat) {
@@ -571,20 +606,20 @@ const pluralAds = (n) => n === 1 ? 'إعلان واحد' : n === 2 ? 'إعلان
       const cur = rows.find(a => a.id === id);
       const next = !(cur && cur.featured);
       KMStore.adminSet(id, { featured: next })
-        .then(done => { toast(done ? (next ? 'الإعلان بقى مميز' : 'اتشال التمييز') : 'مش اتحفظ'); refresh(); });
+        .then(r => { toast(r.ok ? (next ? 'الإعلان بقى مميز' : 'اتشال التمييز') : whyMsg(r.why)); refresh(); });
       return;
     }
     if (del) {
       if (!confirm('تحذف الإعلان ده نهائيًا؟')) return;
-      KMStore.adminRemove(del.dataset.del).then(done => { toast(done ? 'الإعلان اتحذف' : 'مش اتحذف'); refresh(); });
+      KMStore.adminRemove(del.dataset.del).then(r => { toast(r.ok ? 'الإعلان اتحذف' : whyMsg(r.why)); refresh(); });
     }
   });
 
   statsBox.addEventListener('change', (e) => {
     const sel = e.target.closest('[data-statsub]');
     if (!sel) return;
-    KMStore.setTier(sel.dataset.statsub, sel.value).then(ok => {
-      toast(ok ? 'اتغير اشتراك ' + sel.dataset.statsub : 'مش اتحفظ — اتأكد من المفتاح السري');
+    KMStore.setTier(sel.dataset.statsub, sel.value).then(r => {
+      toast(r.ok ? 'اتغير اشتراك ' + sel.dataset.statsub : whyMsg(r.why));
       refresh();
     });
   });
@@ -592,8 +627,8 @@ const pluralAds = (n) => n === 1 ? 'إعلان واحد' : n === 2 ? 'إعلان
   subsBox.addEventListener('change', (e) => {
     const sel = e.target.closest('[data-sub]');
     if (!sel) return;
-    KMStore.setTier(sel.dataset.sub, sel.value).then(ok => {
-      toast(ok ? 'اتغير اشتراك ' + sel.dataset.sub : 'مش اتحفظ — اتأكد من المفتاح السري');
+    KMStore.setTier(sel.dataset.sub, sel.value).then(r => {
+      toast(r.ok ? 'اتغير اشتراك ' + sel.dataset.sub : whyMsg(r.why));
       refresh();
     });
   });

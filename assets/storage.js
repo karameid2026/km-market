@@ -722,16 +722,36 @@ const KMStore = (function () {
       .catch(() => false);
   }
 
+  /* [] = مفيش طلبات · null = النداء نفسه فشل (مش نفس الحاجة) */
   function adminEdits() {
     if (!online()) return Promise.resolve([]);
     return rpc('km_admin_edits', { p_token: secret() }, 12000)
-      .then(r => (r.ok && Array.isArray(r.body)) ? r.body : [])
-      .catch(() => []);
+      .then(r => {
+        if (r.ok && Array.isArray(r.body)) { lastWhy = ''; return r.body; }
+        lastWhy = whyOf(r);
+        return null;
+      })
+      .catch(() => { lastWhy = 'net'; return null; });
   }
 
+  /* سبب فشل النداء بالظبط: نت / مفتاح / سيرفر / السيرفر قال «لأ».
+     من غير التفريق ده كل فشل كان بيطلع «اتأكد من النت» حتى لو السبب مفتاح غلط. */
+  let lastWhy = '';
+  function whyOf(r) {
+    if (!r || !r.status) return 'net';
+    if (r.status === 401 || r.status === 403) return 'auth';
+    if (!r.ok) return (r.status === 400 || r.status === 404 || r.status >= 500) ? 'srv' : 'auth';
+    return 'nope';
+  }
+  /* بيرجع {ok:true} أو {ok:false, why:'net'|'auth'|'srv'|'nope'} */
   function decideEdit(id, approve) {
     return rpc('km_admin_decide_edit', { p_token: secret(), p_id: String(id), p_approve: !!approve }, 15000)
-      .then(r => r.ok && r.body === true).catch(() => false);
+      .then(r => {
+        if (r.ok && r.body === true) { lastWhy = ''; return { ok: true }; }
+        lastWhy = whyOf(r);
+        return { ok: false, why: lastWhy };
+      })
+      .catch(() => { lastWhy = 'net'; return { ok: false, why: 'net' }; });
   }
 
   /* ---------- المفضلة ---------- */
@@ -778,9 +798,15 @@ const KMStore = (function () {
   function adminCounts() {
     if (!online()) return Promise.resolve(counts());
     return rpc('km_admin_counts', { p_token: secret() }, 15000).then(r => {
-      const d = (r.ok && r.body && typeof r.body === 'object') ? r.body : {};
+      const d = (r.ok && r.body && typeof r.body === 'object') ? r.body : null;
+      /* {} معناها «المفتاح السري غلط» — مش «مفيش إعلانات». الأصفار القديمة كانت بتضلّل */
+      if (!d || !Object.keys(d).length) {
+        lastWhy = d ? 'auth' : whyOf(r);
+        return null;
+      }
+      lastWhy = '';
       return { pending: +d.pending || 0, approved: +d.approved || 0, rejected: +d.rejected || 0, total: +d.total || 0 };
-    }).catch(() => ({ pending: 0, approved: 0, rejected: 0, total: 0 }));
+    }).catch(() => { lastWhy = 'net'; return null; });
   }
 
   function adminSellers() {
@@ -804,28 +830,49 @@ const KMStore = (function () {
     const args = { p_token: secret(), p_id: String(id) };
     if (patch && patch.status) args.p_status = patch.status;
     if (patch && typeof patch.featured === 'boolean') args.p_featured = patch.featured;
-    return rpc('km_admin_set', args, 15000).then(r => r.ok && r.body === true).catch(() => false);
+    return rpc('km_admin_set', args, 15000).then(r => {
+      if (r.ok && r.body === true) { lastWhy = ''; return { ok: true }; }
+      lastWhy = whyOf(r);
+      return { ok: false, why: lastWhy };
+    }).catch(() => { lastWhy = 'net'; return { ok: false, why: 'net' }; });
   }
 
   function adminRemove(id) {
     return rpc('km_admin_delete', { p_token: secret(), p_id: String(id) }, 15000)
-      .then(r => r.ok && r.body === true).catch(() => false);
+      .then(r => {
+        if (r.ok && r.body === true) { lastWhy = ''; return { ok: true }; }
+        lastWhy = whyOf(r);
+        return { ok: false, why: lastWhy };
+      })
+      .catch(() => { lastWhy = 'net'; return { ok: false, why: 'net' }; });
   }
 
   function setTier(name, tier) {
     const k = nameKey(name);
-    if (!k) return Promise.resolve(false);
-    if (!plans()[tier] && tier !== 'free') return Promise.resolve(false);
+    if (!k) return Promise.resolve({ ok: false, why: 'nope' });
+    if (!plans()[tier] && tier !== 'free') return Promise.resolve({ ok: false, why: 'nope' });
 
     /* تحديث محلي فوري */
-    const m = Object.assign({}, read(SUBS_KEY, {}));
+    const before = read(SUBS_KEY, {});
+    const prev = Object.prototype.hasOwnProperty.call(before, k) ? before[k] : null;
+    const m = Object.assign({}, before);
     if (tier === 'free') delete m[k]; else m[k] = tier;
     write(SUBS_KEY, m);
     if (remotePlans) { if (tier === 'free') delete remotePlans[k]; else remotePlans[k] = tier; }
 
-    if (!online()) return Promise.resolve(true);
+    if (!online()) return Promise.resolve({ ok: true, local: true });
     return rpc('km_admin_set_plan', { p_token: secret(), p_name: k, p_tier: tier }, 15000)
-      .then(r => r.ok && r.body === true).catch(() => false);
+      .then(r => {
+        if (r.ok && r.body === true) { lastWhy = ''; return { ok: true }; }
+        /* السيرفر رفض: نرجّع القيمة القديمة بدل ما نفضل بنقول حاجة غلط */
+        const back = Object.assign({}, read(SUBS_KEY, {}));
+        if (prev === null) delete back[k]; else back[k] = prev;
+        write(SUBS_KEY, back);
+        if (remotePlans) { if (prev === null) delete remotePlans[k]; else remotePlans[k] = prev; }
+        lastWhy = whyOf(r);
+        return { ok: false, why: lastWhy };
+      })
+      .catch(() => { lastWhy = 'net'; return { ok: false, why: 'net' }; });
   }
 
   return {
@@ -845,7 +892,7 @@ const KMStore = (function () {
     /* المفتاح السري */
     hasSecret, setSecret, clearSecret, checkSecret, secret,
     /* لوحة الإدارة */
-    adminList, adminCounts, adminSellers, adminSet, adminRemove, membersCount,
+    adminList, adminCounts, adminSellers, adminSet, adminRemove, membersCount, lastWhy: () => lastWhy,
     adminMembers, adminSetMemberPlan, adminActivity,
     /* المشاهدات + الأعمدة الجديدة */
     trackView, topViewed, extrasSupported,
