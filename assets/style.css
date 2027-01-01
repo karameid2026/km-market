@@ -643,3 +643,7 @@ body{padding-bottom:calc(84px + env(safe-area-inset-bottom,0px))}
 .km-modal-btns button{flex:1;border:0;border-radius:12px;padding:11px 10px;font-family:inherit;font-weight:800;font-size:13px;cursor:pointer}
 .km-modal-ok{background:linear-gradient(180deg,#FFE07A,#E8A912);color:#4A2E00}
 .km-modal-no{background:#EEF3FB;color:#0B2A5B}
+
+/* الساعة: نمنع أي قلب في ترتيب الأرقام */
+.kc-time{direction:ltr;display:inline-flex;align-items:center;gap:1px;unicode-bidi:isolate}
+.kc-hm,.kc-sep,.kc-sec{unicode-bidi:isolate}
