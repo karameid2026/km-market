@@ -318,6 +318,16 @@ function safeDate(v) {
   return d;
 }
 
+/* لو صفحة الإعلان فضلت فاضية أكتر من ٩ ثواني، بنقول للمستخدم بدل ما يفضل يستنى */
+if (document.body && document.body.dataset && document.body.dataset.page === 'ad') {
+  setTimeout(function () {
+    var sk = document.getElementById('ad-skel');
+    if (sk && sk.parentNode) {
+      sk.parentNode.innerHTML = '<div class="wrap" style="padding-top:24px"><div class="empty"><b>مش عارف أحمّل الإعلان</b>اتأكد من النت وجرّب تحدّث الصفحة.</div></div>';
+    }
+  }, 9000);
+}
+
 function toast(msg) {
   let t = document.querySelector('.toast');
   if (!t) { t = document.createElement('div'); t.className = 'toast'; document.body.appendChild(t); }
@@ -338,8 +348,9 @@ function adCard(ad, opts) {
   opts = opts || {};
   const c = catOf(ad.cat);
   const feat = !!ad.featured;
-  const badge = feat ? '<span class="badge">مميز</span>'
-    : (c.enabled ? '' : '<span class="badge soon-b">' + esc(c.name) + '</span>');
+  const badge = (feat ? '<span class="badge">مميز</span>'
+    : (c.enabled ? '' : '<span class="badge soon-b">' + esc(c.name) + '</span>'))
+    + (ad.demo ? '<span class="badge demo-b">إعلان تجريبي</span>' : '');
   const cond = condOf(ad);
   return `<a class="card${feat ? ' feat' : ''}" href="ad.html?id=${encodeURIComponent(ad.id)}">
     <div class="card-img">
@@ -657,6 +668,7 @@ function initAd() {
         <span class="fav big ${isFav(ad.id) ? 'on' : ''}" role="button" tabindex="0" data-fav="${esc(ad.id)}" aria-label="حفظ في المفضلة">${isFav(ad.id) ? I('heartFill') : I('heart')}</span>
       </div>
       <h1 class="d-title">${esc(ad.title)}</h1>
+      ${ad.demo ? '<div class="demo-note">إعلان تجريبي — للعرض فقط، مش إعلان حقيقي ومش من بائع حقيقي</div>' : ''}
       <div class="tags">
         ${ad.featured ? `<span class="tag star">${I('star')}مميز</span>` : ''}
         <span class="tag">${I(c.icon)}${esc(c.name)}</span>
@@ -669,7 +681,7 @@ function initAd() {
         <div class="avatar">${esc(s.name.slice(0, 1))}</div>
         <div>
           <div class="s-name">${esc(s.name)}${planChip(ad)}</div>
-          <div class="s-sub">عضو من ${esc(s.since)} · بيبيع في ${esc(c.name)}</div>
+          <div class="s-sub">${ad.demo ? 'إعلان توضيحي · ' + esc(c.name) : 'عضو من ' + esc(s.since) + ' · بيبيع في ' + esc(c.name)}</div>
         </div>
       </a>
       <div class="seller-link-row"><a href="${sellerUrl}">شوف كل إعلانات ${esc(owner)} ←</a></div>
