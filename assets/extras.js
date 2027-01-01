@@ -214,7 +214,82 @@
     location.href = 'index.html';
   };
 
-  function boot() { startSplash(); startClock(); startMembers(); }
+  /* ============================================================
+     4) شيت «انضم لـ KM» — مرة واحدة لكل جهاز، على الرئيسية بس
+     ============================================================ */
+  var SKIP_KEY = 'km_join_skip_v1';
+
+  function startJoinSheet() {
+    if (!document.body || document.body.dataset.page !== 'home') return;   /* مش في صفحة إعلان من لينك مشارك */
+    if (store(JOINED_KEY) === '1' || store(SKIP_KEY) === '1') return;      /* عضو بالفعل أو قفلها قبل كده */
+
+    var wrap = document.createElement('div');
+    wrap.className = 'km-join';
+    wrap.id = 'km-join';
+    wrap.setAttribute('role', 'dialog');
+    wrap.setAttribute('aria-modal', 'true');
+    wrap.innerHTML =
+      '<div class="kj-card">' +
+        '<button class="kj-x" type="button" aria-label="قفل">×</button>' +
+        '<div class="kj-mark"><b>KM</b><span>online</span></div>' +
+        '<h2>انضم لـ KM online</h2>' +
+        '<p>بيع واشتري بسهولة — إعلانك يوصل لناس قريبة منك، ومجاني.</p>' +
+        '<button class="kj-join" type="button" id="kj-join">انضم</button>' +
+        '<button class="kj-skip" type="button" id="kj-skip">مش دلوقتي</button>' +
+        '<div class="kj-msg" id="kj-msg" hidden></div>' +
+      '</div>';
+
+    function close() {
+      wrap.classList.remove('on');
+      setTimeout(function () { if (wrap.parentNode) wrap.parentNode.removeChild(wrap); }, 260);
+    }
+    function skip() { store(SKIP_KEY, '1'); close(); }
+
+    wrap.querySelector('.kj-x').addEventListener('click', skip);
+    wrap.querySelector('#kj-skip').addEventListener('click', skip);
+    wrap.addEventListener('click', function (e) { if (e.target === wrap) skip(); });
+
+    var joinBtn = wrap.querySelector('#kj-join');
+    var msgEl = wrap.querySelector('#kj-msg');
+    var busy = false;
+    joinBtn.addEventListener('click', function () {
+      if (busy) return;
+      busy = true;
+      joinBtn.disabled = true;
+      joinBtn.textContent = 'بنضم…';
+      rpc('km_join', { p_device: deviceId() }, 10000).then(function (n) {
+        var num = Number(n);
+        store(JOINED_KEY, '1');
+        joinBtn.hidden = true;
+        var sk = wrap.querySelector('#kj-skip');
+        if (sk) sk.hidden = true;
+        msgEl.hidden = false;
+        msgEl.textContent = (isFinite(num) && num > 0) ? ('بقيت عضو رقم ' + ar(num) + ' 🎉') : 'بقيت عضو في KM 🎉';
+        setTimeout(close, 2400);
+      }).catch(function () {
+        busy = false;
+        joinBtn.disabled = false;
+        joinBtn.textContent = 'انضم';
+        msgEl.hidden = false;
+        msgEl.textContent = 'مش عارفين نوصل دلوقتي — جرّب تاني';
+      });
+    });
+
+    document.body.appendChild(wrap);
+    requestAnimationFrame(function () { wrap.classList.add('on'); });
+  }
+
+  /* بيستنى السبلاش يخلص الأول، وبعدين يطلع الشيت */
+  function scheduleJoinSheet() {
+    if (!document.body || document.body.dataset.page !== 'home') return;
+    var tries = 0;
+    (function wait() {
+      if (document.getElementById('km-splash') && tries++ < 60) { setTimeout(wait, 200); return; }
+      setTimeout(startJoinSheet, 450);
+    })();
+  }
+
+  function boot() { startSplash(); startClock(); startMembers(); scheduleJoinSheet(); }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot);
   else boot();
 })();
