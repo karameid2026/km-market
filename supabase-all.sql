@@ -317,10 +317,50 @@ create policy ad_edits_insert on public.ad_edits
   for insert to anon, authenticated
   with check (status = 'pending');
 
+-- ممنوع قراءة مباشرة لجدول الطلبات: أي حد كان يقدر يقرا بيانات إعلانات
+-- لسه مستنية موافقة (منها أرقام التليفونات). القراءة بقت من الدوال تحت بس.
 drop policy if exists ad_edits_read on public.ad_edits;
-create policy ad_edits_read on public.ad_edits
-  for select to anon, authenticated
-  using (true);
+revoke select on public.ad_edits from anon, authenticated;
+
+-- صاحب الإعلان بس يشوف حالة طلبه (بالجهاز اللي بعته)
+create or replace function public.km_my_edit(p_ad_id text, p_device text)
+returns jsonb
+language sql
+security definer
+set search_path = public
+as $$
+  select coalesce(
+    (select jsonb_build_object('status', e.status, 'payload', e.payload, 'created_at', e.created_at)
+       from public.ad_edits e
+      where e.ad_id = p_ad_id
+        and coalesce(e.payload->>'device', '') = coalesce(p_device, '')
+      order by e.created_at desc
+      limit 1),
+    '{}'::jsonb);
+$$;
+
+-- الإدارة: كل الطلبات المستنية (تعديل + حذف)
+create or replace function public.km_admin_edits(p_token text)
+returns jsonb
+language plpgsql
+security definer
+set search_path = public
+as $$
+begin
+  if not public.km_admin_ok(p_token) then return '[]'::jsonb; end if;
+  return coalesce((
+    select jsonb_agg(jsonb_build_object(
+      'id', e.id, 'ad_id', e.ad_id, 'payload', e.payload,
+      'status', e.status, 'created_at', e.created_at
+    ) order by e.created_at desc)
+    from public.ad_edits e
+    where e.status = 'pending'
+  ), '[]'::jsonb);
+end;
+$$;
+
+grant execute on function public.km_my_edit(text, text) to anon, authenticated;
+grant execute on function public.km_admin_edits(text) to anon, authenticated;
 
 -- ---------- ٢) قرار الإدارة (موافقة = تطبيق التعديل / رفض) ----------
 create or replace function public.km_admin_decide_edit(p_token text, p_id text, p_approve boolean)

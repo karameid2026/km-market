@@ -17,6 +17,7 @@ const KMStore = (function () {
   const EDIT_KEY   = 'km_edits_v1';      /* طلبات تعديل الإعلانات (محلي) */
   const SECRET_KEY = 'km_secret_v1';     /* المفتاح السري — على جهاز الإدارة بس */
   const SNAP_KEY   = 'km_snapshot_v1';   /* آخر نسخة جت من السيرفر */
+  const DEVICE_KEY = 'km_device_v1';     /* رقم الجهاز (نفس اللي في extras.js) */
   const ADMIN_CACHE = 'km_admin_cache_v1'; /* إعلانات شافها الإدارة — عشان يقدر يعاينها */
 
   const PENDING = 'pending';
@@ -444,21 +445,36 @@ const KMStore = (function () {
       .catch(() => null);
   }
 
-  /* هل السيرفر جاهز لطلبات التعديل؟ (جدول ad_edits موجود؟) */
+  /* رقم الجهاز — نفس المفتاح اللي extras.js بيستخدمه */
+  function deviceId() {
+    let id = read(DEVICE_KEY, null);
+    if (typeof id === 'string' && id.length >= 8) return id;
+    let rnd = '';
+    try {
+      const a = new Uint8Array(12);
+      (window.crypto || window.msCrypto).getRandomValues(a);
+      for (let i = 0; i < a.length; i++) rnd += ('0' + a[i].toString(16)).slice(-2);
+    } catch (e) { rnd = String(Date.now()) + Math.random().toString(16).slice(2, 10); }
+    id = 'k' + rnd;
+    write(DEVICE_KEY, id);
+    return id;
+  }
+
+  /* هل السيرفر جاهز لطلبات التعديل؟ (دالة km_my_edit موجودة؟) */
   let editsOk = null;
   function editsSupported() {
     if (editsOk !== null) return Promise.resolve(editsOk);
     if (!online()) return Promise.resolve(false);
-    return call('/rest/v1/ad_edits?select=id&limit=1', { method: 'GET' }, 6000)
-      .then(r => { editsOk = !!r.ok; return editsOk; })
-      .catch(() => { editsOk = false; return false; });
+    return rpc('km_my_edit', { p_ad_id: '__probe__', p_device: deviceId() }, 6000)
+      .then(r => { if (r.ok) editsOk = true; return !!r.ok; })
+      .catch(() => false);
   }
 
   function submitEdit(adId, payload) {
     const body = {
       id: 'ed:' + String(adId) + ':' + Date.now(),
       ad_id: String(adId),
-      payload: payload || {},
+      payload: Object.assign({ device: deviceId() }, payload || {}),
       status: 'pending'
     };
     setEditLocal(adId, body.payload, 'pending');
@@ -487,7 +503,7 @@ const KMStore = (function () {
       body: JSON.stringify({
         id: 'del:' + String(adId) + ':' + Date.now(),
         ad_id: String(adId),
-        payload: { action: 'delete', title: a.title || '', seller_name: a.sellerName || '', area: a.area || '', city: a.city || '' },
+        payload: { action: 'delete', device: deviceId(), title: a.title || '', seller_name: a.sellerName || '', area: a.area || '', city: a.city || '' },
         status: 'pending'
       })
     }, 15000).then(r => ({ ok: !!(r.ok || r.status === 201), conflict: r.status === 409 }))
@@ -507,14 +523,17 @@ const KMStore = (function () {
 
   function editsFor(adId) {
     if (!online()) return Promise.resolve([]);
-    return call('/rest/v1/ad_edits?select=id,status,payload,created_at&ad_id=eq.' + encodeURIComponent(String(adId)), { method: 'GET' }, 8000)
-      .then(r => (r.ok && Array.isArray(r.body)) ? r.body : [])
+    return rpc('km_my_edit', { p_ad_id: String(adId), p_device: deviceId() }, 8000)
+      .then(r => {
+        const d = (r.ok && r.body && typeof r.body === 'object') ? r.body : null;
+        return (d && d.status) ? [d] : [];
+      })
       .catch(() => []);
   }
 
   function adminEdits() {
     if (!online()) return Promise.resolve([]);
-    return call('/rest/v1/ad_edits?select=id,ad_id,status,payload,created_at&status=eq.pending&order=created_at.desc', { method: 'GET' }, 10000)
+    return rpc('km_admin_edits', { p_token: secret() }, 12000)
       .then(r => (r.ok && Array.isArray(r.body)) ? r.body : [])
       .catch(() => []);
   }
