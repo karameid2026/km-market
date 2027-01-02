@@ -1,6 +1,6 @@
 /* KM — صفحة الإعدادات: الثيمات والوضع */
 (function () {
-  var THEMES = [("km", "كحلي ودهبي", "#0B2A5B", "#F58220", "#F4F6FB", "#FFFFFF"), ("sea", "أزرق بحري", "#0A3D62", "#0E9CC0", "#F1F8FC", "#FFFFFF"), ("olive", "زيتوني", "#2F4A2B", "#6F8F1E", "#F6F8F1", "#FFFFFF"), ("maroon", "نبيتي", "#5C1A2B", "#C0452F", "#FBF4F4", "#FFFFFF"), ("violet", "بنفسجي", "#3B2A6B", "#7A4DE0", "#F7F5FD", "#FFFFFF"), ("turq", "فيروزي", "#0F3B45", "#0E9E8F", "#F1FAF9", "#FFFFFF"), ("amber", "عسلي دافي", "#4A2E0B", "#C98708", "#FFF9EC", "#FFFFFF"), ("graphite", "رمادي أنيق", "#24303F", "#B98A18", "#F4F6F8", "#FFFFFF")];
+  var THEMES = [["km", "كحلي ودهبي", "#0B2A5B", "#F58220", "#F4F6FB", "#FFFFFF"], ["sea", "أزرق بحري", "#0A3D62", "#0E9CC0", "#F1F8FC", "#FFFFFF"], ["olive", "زيتوني", "#2F4A2B", "#6F8F1E", "#F6F8F1", "#FFFFFF"], ["maroon", "نبيتي", "#5C1A2B", "#C0452F", "#FBF4F4", "#FFFFFF"], ["violet", "بنفسجي", "#3B2A6B", "#7A4DE0", "#F7F5FD", "#FFFFFF"], ["turq", "فيروزي", "#0F3B45", "#0E9E8F", "#F1FAF9", "#FFFFFF"], ["amber", "عسلي دافي", "#4A2E0B", "#C98708", "#FFF9EC", "#FFFFFF"], ["graphite", "رمادي أنيق", "#24303F", "#B98A18", "#F4F6F8", "#FFFFFF"]];
   function get(k, d) {
     try { var v = JSON.parse(localStorage.getItem(k)); return (v === null || v === undefined) ? d : v; }
     catch (e) { return d; }
