@@ -211,3 +211,30 @@ html[data-mode="dark"] .inv-txt span{color:var(--muted)}
 .set-link-tx b{display:block;font-size:13px;font-weight:900;color:var(--ink)}
 .set-link-tx i{display:block;margin-top:2px;font-size:11px;color:var(--muted);font-style:normal;font-weight:600}
 .set-link-ar{color:var(--muted);font-size:16px;font-weight:900}
+
+/* ---------- ألوان نص كانت ثابتة (كحلي غامق) — بقت تتبع الثيم ---------- */
+.price{color:var(--ink)}
+.price span{color:var(--muted)}
+.card-title{color:var(--ink)}
+.d-price{color:var(--ink)}
+.d-price span{color:var(--muted)}
+.hdr-add{color:var(--on-accent)}
+.chip{color:var(--ink)}
+.seg-btn{color:var(--muted)}
+.seg-btn.on{color:var(--navy)}
+.cat.is-off .cat-name{color:var(--muted)}
+.sh-stats,.rc-line,.rc-inv,.rc-link,.iv-link,.quota-chip{color:var(--muted)}
+.quota-chip{background:var(--navy-soft);border-color:var(--line)}
+.rc-link,.iv-link{background:var(--navy-soft);border-color:var(--line)}
+html[data-mode="dark"] .meta .dot{background:var(--muted)}
+html[data-mode="dark"] .d-title,html[data-mode="dark"] .detail{color:var(--ink)}
+html[data-mode="dark"] .tag{background:var(--navy-soft);color:var(--ink)}
+html[data-mode="dark"] .foot-mark{color:var(--muted)}
+html[data-mode="dark"] .arow{background:var(--card);border-color:var(--line)}
+html[data-mode="dark"] .arow .atitle{color:var(--ink)}
+html[data-mode="dark"] .arow .ameta{color:var(--muted)}
+html[data-mode="dark"] .statsBox,html[data-mode="dark"] .statcard{background:var(--card)}
+
+/* حقل ناقص وقت الإرسال */
+.need{outline:2.5px solid #E23D3D;outline-offset:2px;border-radius:10px;animation:needPulse .9s ease-in-out 2}
+@keyframes needPulse{0%,100%{outline-color:#E23D3D}50%{outline-color:#FFB3B3}}

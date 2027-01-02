@@ -1393,6 +1393,16 @@ function initAdd() {
     });
   }
 
+  /* حقل ناقص: نقول إيه المطلوب ونودّي العين عليه بدل توست وخلاص */
+  function needField(el, msg) {
+    toast(msg);
+    if (!el) return;
+    try { el.scrollIntoView({ behavior: 'smooth', block: 'center' }); } catch (e) {}
+    try { el.focus({ preventScroll: true }); } catch (e) {}
+    el.classList.add('need');
+    setTimeout(() => el.classList.remove('need'), 2600);
+  }
+
   form.addEventListener('submit', e => {
     e.preventDefault();
     const title = document.getElementById('f-title').value.trim();
@@ -1413,16 +1423,15 @@ function initAdd() {
       if (nb) nb.scrollIntoView({ behavior: 'smooth', block: 'center' });
       return;
     }
-    if (!title) return toast('اكتب عنوان للإعلان');
-    if (!phone) return toast('اكتب رقم تليفون صح: 01xxxxxxxxx أو +20xxxxxxxxxx');
-    if (!price || price <= 0) return toast('اكتب سعر صحيح');
+    if (!title) return needField(document.getElementById('f-title'), 'اكتب عنوان للإعلان');
+    if (!phone) return needField(phoneIn, 'اكتب رقم تليفون صح: 01xxxxxxxxx أو +20xxxxxxxxxx');
+    if (!price || price <= 0) return needField(document.getElementById('f-price'), 'اكتب سعر صحيح');
     if (isOff) {
       if (!wasPrice || wasPrice <= price) return toast('السعر قبل العرض لازم يكون أكبر من سعر العرض');
       if (!/^\d{4}-\d{2}-\d{2}$/.test(offEnd)) return toast('اختار تاريخ انتهاء العرض');
       if (offEnd < todayISO()) return toast('تاريخ انتهاء العرض لازم يكون النهاردة أو بعد كده');
     }
-    if (!city) return toast('اختار المحافظة أو اكتبها بإيدك');
-    if (!photos.length) return toast('ضيف صورة واحدة على الأقل');
+    if (!city) return needField(cityFree || citySel, 'اختار المحافظة أو اكتبها بإيدك');
 
     const nm = currentName();
 
