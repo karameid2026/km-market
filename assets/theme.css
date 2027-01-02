@@ -238,3 +238,70 @@ html[data-mode="dark"] .statsBox,html[data-mode="dark"] .statcard{background:var
 /* حقل ناقص وقت الإرسال */
 .need{outline:2.5px solid #E23D3D;outline-offset:2px;border-radius:10px;animation:needPulse .9s ease-in-out 2}
 @keyframes needPulse{0%,100%{outline-color:#E23D3D}50%{outline-color:#FFB3B3}}
+
+/* ---------- الوضع الليلي: الفورمات والمساحات البيضا ---------- */
+html[data-mode="dark"] .group label{color:var(--ink)}
+html[data-mode="dark"] .group input,
+html[data-mode="dark"] .group select,
+html[data-mode="dark"] .group textarea{background:var(--navy-soft);color:var(--ink);border-color:var(--line)}
+html[data-mode="dark"] .group input:focus,
+html[data-mode="dark"] .group select:focus,
+html[data-mode="dark"] .group textarea:focus{background:#202A38}
+html[data-mode="dark"] .group select:disabled{background:#1A222E;color:var(--muted)}
+html[data-mode="dark"] .upload{background:var(--navy-soft);border-color:var(--line)}
+html[data-mode="dark"] .upload>b{color:var(--ink)}
+html[data-mode="dark"] .fld select,html[data-mode="dark"] .fld input{background:var(--navy-soft);color:var(--ink);border-color:var(--line)}
+html[data-mode="dark"] .chk-line{background:var(--card);border-color:var(--line);color:var(--ink)}
+html[data-mode="dark"] .chk-line input{background:var(--navy-soft);border-color:var(--line)}
+html[data-mode="dark"] .plan-line{background:var(--navy-soft);color:var(--ink);border-color:var(--line)}
+html[data-mode="dark"] .hint{color:var(--muted)}
+html[data-mode="dark"] .previews img{border-color:var(--line)}
+html[data-mode="dark"] .join-note{background:var(--navy-soft);color:var(--ink)}
+html[data-mode="dark"] .page-top{background:var(--bg)}
+html[data-mode="dark"] .crumb,html[data-mode="dark"] .crumb a{color:var(--muted)}
+html[data-mode="dark"] .admin-link{background:var(--card);color:var(--ink);border-color:var(--line)}
+html[data-mode="dark"] .req-card,html[data-mode="dark"] .req-form{background:var(--card);border-color:var(--line)}
+html[data-mode="dark"] .iv-btn.copy{color:#3B2A00}
+html[data-mode="dark"] .btn-wa{color:#fff}
+html[data-mode="dark"] .cat{background:var(--card);border-color:var(--line)}
+html[data-mode="dark"] .cat-name{color:var(--ink)}
+html[data-mode="dark"] .f-toggle{background:var(--card);color:var(--ink);border-color:var(--line)}
+html[data-mode="dark"] .reset{background:var(--card);color:var(--ink);border-color:var(--line)}
+html[data-mode="dark"] .th-card{background:var(--card)}
+html[data-mode="dark"] .mode-btn{background:var(--card);color:var(--ink)}
+html[data-mode="dark"] .mode-btn.on{background:var(--navy);color:var(--bg)}
+html[data-mode="dark"] .set-link{background:var(--card)}
+
+html[data-mode="dark"] .form,html[data-mode="dark"] .about-card{background:var(--card);box-shadow:none}
+html[data-mode="dark"] .form h1,html[data-mode="dark"] .about-card h1{color:var(--ink)}
+html[data-mode="dark"] #f-city-free,html[data-mode="dark"] #f-area-free{background:var(--navy-soft);color:var(--ink);border-color:var(--line)}
+html[data-mode="dark"] .tabs3{background:var(--card);border-color:var(--line)}
+html[data-mode="dark"] .tabs3 button{color:var(--muted)}
+html[data-mode="dark"] .tabs3 button.on{background:#F0B429;color:#231a00}
+html[data-mode="dark"] .tabs3 button.on b{background:rgba(0,0,0,.14);color:#231a00}
+html[data-mode="dark"] .tabs3 button b{background:var(--navy-soft);color:var(--ink)}
+html[data-mode="dark"] .rq-call{background:var(--navy-soft);color:var(--ink);border:1px solid var(--line)}
+html[data-mode="dark"] .mode-btn.on{background:#F0B429;color:#231a00}
+html[data-mode="dark"] .previews,html[data-mode="dark"] .previews img{background:var(--navy-soft)}
+html[data-mode="dark"] .toast{background:#0F1620;color:#fff}
+
+/* أسطح فاتحة متبقية في الوضع الليلي */
+html[data-mode="dark"] .subtabs button{background:var(--card);color:var(--ink);border-color:var(--line)}
+html[data-mode="dark"] .subtabs button.on{background:#F0B429;color:#231a00;border-color:#F0B429}
+html[data-mode="dark"] .btn-ghost,html[data-mode="dark"] .btn-call,html[data-mode="dark"] .rc-btn.ghost,html[data-mode="dark"] .iv-btn{background:var(--card);color:var(--ink);border-color:var(--line)}
+html[data-mode="dark"] .arow,html[data-mode="dark"] .subrow,html[data-mode="dark"] .mrow,html[data-mode="dark"] .drow{background:var(--card);border-color:var(--line);color:var(--ink)}
+html[data-mode="dark"] .seg-btn.on{background:var(--navy-soft);color:var(--ink);box-shadow:none}
+html[data-mode="dark"] .seg-btn{color:var(--muted)}
+
+/* تصحيح تباين الوضع الليلي */
+html[data-mode="dark"] .iv-btn.copy{background:#F0B429;color:#231a00;border-color:#F0B429}
+html[data-mode="dark"] .rq-budget,html[data-mode="dark"] .rq-budget b,html[data-mode="dark"] .hint .num,html[data-mode="dark"] .num{color:#7FB6FF}
+html[data-mode="dark"] .rq-desc{color:var(--muted)}
+html[data-mode="dark"] .cond,html[data-mode="dark"] .pl{background:var(--navy-soft);color:var(--ink)}
+html[data-mode="dark"] .pl.pl-premium{background:#3A2A12;color:#FFB566}
+html[data-mode="dark"] .pl.pl-basic{background:var(--navy-soft);color:var(--ink)}
+html[data-mode="dark"] .iv-btn.copy svg{stroke:#231a00}
+/* ألوان الشيبس الاجتماعية: أغمق شوية عشان الأبيض يبان */
+.inv-chip.wa,.rq-btn.rq-wa{background:#0F7F42}
+.inv-chip.tg{background:#1B76B0}
+.inv-chip.fb{background:#1257C4}
