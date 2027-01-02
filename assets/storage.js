@@ -19,6 +19,7 @@ const KMStore = (function () {
   const SNAP_KEY   = 'km_snapshot_v1';   /* آخر نسخة جت من السيرفر */
   const DEVICE_KEY = 'km_device_v1';     /* رقم الجهاز (نفس اللي في extras.js) */
   const ADMIN_CACHE = 'km_admin_cache_v1'; /* إعلانات شافها الإدارة — عشان يقدر يعاينها */
+  const REF_KEY    = 'km_ref_v1';        /* كود الدعوة — محفوظ على الجهاز عشان أزرار المشاركة تشتغل من غير نت */
 
   const PENDING = 'pending';
   const APPROVED = 'approved';
@@ -536,9 +537,16 @@ const KMStore = (function () {
   function memberState() {
     if (!online()) return Promise.resolve(null);
     return rpc('km_member_state', { p_device: deviceId() }, 8000)
-      .then(r => (r.ok && r.body && typeof r.body === 'object') ? r.body : null)
+      .then(r => {
+        const d = (r.ok && r.body && typeof r.body === 'object') ? r.body : null;
+        /* بنحفظ الكود على الجهاز: أزرار المشاركة لازم تشتغل حتى لو النت قطع */
+        if (d && d.ref_code) { try { write(REF_KEY, String(d.ref_code)); } catch (e) {} }
+        return d;
+      })
       .catch(() => null);
   }
+  /* كود الدعوة المحفوظ على الجهاز (فاضي لو لسه ما انضمش) */
+  function myRef() { return String(read(REF_KEY, '') || ''); }
 
   /* هل السيرفر جاهز لطلبات التعديل؟ (دالة km_my_edit موجودة؟) */
   let editsOk = null;
@@ -899,7 +907,7 @@ const KMStore = (function () {
     /* المفتاح السري */
     hasSecret, setSecret, clearSecret, checkSecret, secret,
     /* لوحة الإدارة */
-    adminList, adminCounts, adminSellers, adminSet, adminRemove, membersCount, adminKeyOk, lastWhy: () => lastWhy,
+    adminList, adminCounts, adminSellers, adminSet, adminRemove, membersCount, adminKeyOk, lastWhy: () => lastWhy, myRef,
     adminMembers, adminSetMemberPlan, adminActivity,
     /* المشاهدات + الأعمدة الجديدة */
     trackView, topViewed, extrasSupported,

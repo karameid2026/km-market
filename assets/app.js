@@ -571,20 +571,18 @@ function initHome() {
   }
   bindSuggest(document.getElementById('hero-q'), document.getElementById('sug'));
 
-  /* «دعوة أصدقاء» — ظاهرة في وش كل عضو، مش مدفونة في صفحة تانية */
+  /* «دعوة أصدقاء» — ظاهرة في وش كل عضو، والأزرار بتشتغل من غير ما تستنى السيرفر */
   const invSec = document.getElementById('invite-sec');
-  if (invSec && KMStore.memberState) {
-    KMStore.memberState().then(st => {
-      if (!st || !st.member) return;
-      const link = refLink(st.ref_code || '');
-      invSec.hidden = false;
-      const sh = document.getElementById('inv-share');
-      const cp = document.getElementById('inv-copy');
-      const wb = document.getElementById('inv-wa');
-      if (sh) sh.addEventListener('click', () => shareLink(link));
-      if (cp) cp.addEventListener('click', () => copyText(link, 'اتنسخ لينك الدعوة — ابعته لأصحابك'));
-      if (wb) wb.setAttribute('href', 'https://wa.me/?text=' + encodeURIComponent('انضم لـ KM Online — سوق بيع وشراء في مصر: ' + link));
-    }).catch(() => {});
+  if (invSec) {
+    renderInviteCard();                       /* بالكود المحفوظ على الجهاز على طول */
+    const curLink = () => invSec.getAttribute('data-link') || inviteUrl(KMStore.myRef ? KMStore.myRef() : '');
+    const sh = document.getElementById('inv-share');
+    const cp = document.getElementById('inv-copy');
+    if (sh) sh.addEventListener('click', () => shareLink(curLink()));
+    if (cp) cp.addEventListener('click', () => copyText(curLink(), 'اللينك اتنسخ'));
+    if (KMStore.memberState) {
+      KMStore.memberState().then(st => { if (st && st.member && st.ref_code) renderInviteCard(st.ref_code); }).catch(() => {});
+    }
   }
 
   /* ⭐ عروض وخصومات — العروض السارية بس، واللي تاريخه عدّى بيشيل نفسه لوحده */
@@ -1647,8 +1645,28 @@ function initMyAds() {
 
 /* ---------- كارت العضوية واللينك (إعلاناتي) ---------- */
 /* مفيش أي مدة ولا أيام ولا قفل نشر — النشر بيتحدد بالحد اليومي بس */
-function refLink(code) {
-  return location.origin + location.pathname.replace(/[^/]*$/, '') + 'index.html?ref=' + encodeURIComponent(code || '');
+function inviteUrl(code) {
+  const path = location.pathname.replace(/[^/]*$/, '');
+  const origin = /^https?:/.test(location.origin || '') ? location.origin : 'https://karameid2026.github.io';
+  const c = String(code == null ? '' : code).trim();
+  const ok = c && c !== 'undefined' && c !== 'null';
+  return origin + path + 'index.html' + (ok ? '?ref=' + encodeURIComponent(c) : '');
+}
+/* اسم قديم — بيستخدم في «عضويتي» */
+function refLink(code) { return inviteUrl(code || (KMStore.myRef ? KMStore.myRef() : '')); }
+
+/* كارت «دعوة أصدقاء» في الرئيسية: كل زرار <a> بياخد href حقيقي وقت الرسم،
+   مش وقت الضغط — عشان يشتغل على الموبايل والتطبيق المثبّت */
+function renderInviteCard(code) {
+  const box = document.getElementById('invite-sec');
+  if (!box) return;
+  const link = inviteUrl(code || (KMStore.myRef ? KMStore.myRef() : ''));
+  const share = 'انضم لأعضاء KM المميزين — شارك لينكك مع أصحابك: ' + link;
+  const set = (id, href) => { const a = document.getElementById(id); if (a) a.setAttribute('href', href); };
+  set('inv-wa', 'https://wa.me/?text=' + encodeURIComponent(share));
+  set('inv-fb', 'https://www.facebook.com/sharer/sharer.php?u=' + encodeURIComponent(link));
+  set('inv-tg', 'https://t.me/share/url?url=' + encodeURIComponent(link) + '&text=' + encodeURIComponent('انضم لأعضاء KM المميزين'));
+  box.setAttribute('data-link', link);
 }
 /* نسخ لينك: clipboard وبعدها الطريقة القديمة لو المتصفح رفض */
 function copyText(t, okMsg) {
@@ -1707,8 +1725,8 @@ function drawReferralCard(st) {
     return;
   }
 
-  const code = st.ref_code || '';
-  const link = refLink(code);
+  const code = st.ref_code || (KMStore.myRef ? KMStore.myRef() : '');
+  const link = inviteUrl(code);
   const q = KMStore.quotaToday(KMStore.myName() || '');
   const left = q.perDay ? q.leftToday : null;
   const waText = 'انضم لـ KM Online — سوق بيع وشراء في مصر: ' + link;
@@ -1733,6 +1751,8 @@ function drawReferralCard(st) {
       <button class="iv-btn copy" type="button" id="iv-copy">${I('copy')}انسخ</button>
       <a class="iv-btn wa" href="https://wa.me/?text=${encodeURIComponent(waText)}" target="_blank" rel="noopener">${I('wa')}واتساب</a>
       <a class="iv-btn fb" href="${fbLink}" target="_blank" rel="noopener">${I('share')}فيسبوك</a>
+      <a class="iv-btn" href="https://t.me/share/url?url=${encodeURIComponent(link)}&text=${encodeURIComponent('انضم لأعضاء KM المميزين')}" target="_blank" rel="noopener">تلجرام</a>
+      <a class="iv-btn" href="https://twitter.com/intent/tweet?url=${encodeURIComponent(link)}&text=${encodeURIComponent('انضم لأعضاء KM المميزين')}" target="_blank" rel="noopener">إكس</a>
       ${navigator.share ? '<button class="iv-btn share" type="button" id="iv-share">' + I('share') + 'مشاركة</button>' : ''}
     </div>`;
 
