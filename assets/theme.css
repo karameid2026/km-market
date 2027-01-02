@@ -1,0 +1,213 @@
+:root{--on-accent:#fff;--hdr-bg:linear-gradient(135deg,var(--navy),var(--navy-2));
+  --hero-bg:linear-gradient(160deg,var(--navy) 0%,#0E3369 55%,#16427F 100%)}
+
+/* الهيدر والهيرو بياخدوا ألوان الثيم */
+.hdr{background:var(--hdr-bg)}
+.hero{background:var(--hero-bg)}
+.btn-orange{color:var(--on-accent)}
+.search button{color:var(--on-accent)}
+.inv-chip.wa,.inv-chip.fb,.inv-chip.tg{color:#fff}
+.inv-chip.cp{background:var(--navy);color:var(--card)}
+
+/* ===== كحلي ودهبي ===== */
+html[data-theme="km"]{
+  --navy:#0B2A5B;--navy-2:#123A78;--navy-soft:#EEF2FA;
+  --orange:#F58220;--orange-2:#FF9C3F;--orange-soft:#FFF1E3;
+  --bg:#F4F6FB;--card:#FFFFFF;--ink:#101B2D;--muted:#55637A;--line:#E3E8F1;
+  --on-accent:#FFFFFF;
+  --hdr-bg:linear-gradient(135deg,#0B2A5B,#123A78);
+  --hero-bg:linear-gradient(160deg,#0B2A5B 0%,#123A78 55%,#123A78 100%);
+}
+html[data-theme="km"][data-mode="dark"]{
+  --navy:#EDF1F7;--navy-2:#C9D6EA;--navy-soft:#1B2431;
+  --orange:#F58220;--orange-2:#FF9C3F;--orange-soft:#2A2317;
+  --bg:#0C111A;--card:#151C27;--ink:#EDF1F7;--muted:#A9B6C8;--line:#28313F;
+  --on-accent:#FFFFFF;
+  --hdr-bg:linear-gradient(135deg,#0A1220,#131C2B);
+  --hero-bg:linear-gradient(160deg,#0A1220 0%,#111A29 55%,#16202F 100%);
+}
+/* ===== أزرق بحري ===== */
+html[data-theme="sea"]{
+  --navy:#0A3D62;--navy-2:#0F5382;--navy-soft:#EAF4FB;
+  --orange:#0E9CC0;--orange-2:#37BEDC;--orange-soft:#E6F7FB;
+  --bg:#F1F8FC;--card:#FFFFFF;--ink:#101B2D;--muted:#55637A;--line:#DDE9F2;
+  --on-accent:#141008;
+  --hdr-bg:linear-gradient(135deg,#0A3D62,#0F5382);
+  --hero-bg:linear-gradient(160deg,#0A3D62 0%,#0F5382 55%,#0F5382 100%);
+}
+html[data-theme="sea"][data-mode="dark"]{
+  --navy:#EDF1F7;--navy-2:#C9D6EA;--navy-soft:#1B2431;
+  --orange:#0E9CC0;--orange-2:#37BEDC;--orange-soft:#2A2317;
+  --bg:#0C111A;--card:#151C27;--ink:#EDF1F7;--muted:#A9B6C8;--line:#28313F;
+  --on-accent:#141008;
+  --hdr-bg:linear-gradient(135deg,#0A1220,#131C2B);
+  --hero-bg:linear-gradient(160deg,#0A1220 0%,#111A29 55%,#16202F 100%);
+}
+/* ===== زيتوني ===== */
+html[data-theme="olive"]{
+  --navy:#2F4A2B;--navy-2:#3E6138;--navy-soft:#F0F4EC;
+  --orange:#6F8F1E;--orange-2:#8FAF35;--orange-soft:#F4F8E6;
+  --bg:#F6F8F1;--card:#FFFFFF;--ink:#101B2D;--muted:#55637A;--line:#E4EADB;
+  --on-accent:#141008;
+  --hdr-bg:linear-gradient(135deg,#2F4A2B,#3E6138);
+  --hero-bg:linear-gradient(160deg,#2F4A2B 0%,#3E6138 55%,#3E6138 100%);
+}
+html[data-theme="olive"][data-mode="dark"]{
+  --navy:#EDF1F7;--navy-2:#C9D6EA;--navy-soft:#1B2431;
+  --orange:#6F8F1E;--orange-2:#8FAF35;--orange-soft:#2A2317;
+  --bg:#0C111A;--card:#151C27;--ink:#EDF1F7;--muted:#A9B6C8;--line:#28313F;
+  --on-accent:#141008;
+  --hdr-bg:linear-gradient(135deg,#0A1220,#131C2B);
+  --hero-bg:linear-gradient(160deg,#0A1220 0%,#111A29 55%,#16202F 100%);
+}
+/* ===== نبيتي ===== */
+html[data-theme="maroon"]{
+  --navy:#5C1A2B;--navy-2:#7A2439;--navy-soft:#FBEEF1;
+  --orange:#C0452F;--orange-2:#DE6A4E;--orange-soft:#FDECE7;
+  --bg:#FBF4F4;--card:#FFFFFF;--ink:#101B2D;--muted:#55637A;--line:#F0DEE2;
+  --on-accent:#FFFFFF;
+  --hdr-bg:linear-gradient(135deg,#5C1A2B,#7A2439);
+  --hero-bg:linear-gradient(160deg,#5C1A2B 0%,#7A2439 55%,#7A2439 100%);
+}
+html[data-theme="maroon"][data-mode="dark"]{
+  --navy:#EDF1F7;--navy-2:#C9D6EA;--navy-soft:#1B2431;
+  --orange:#C0452F;--orange-2:#DE6A4E;--orange-soft:#2A2317;
+  --bg:#0C111A;--card:#151C27;--ink:#EDF1F7;--muted:#A9B6C8;--line:#28313F;
+  --on-accent:#FFFFFF;
+  --hdr-bg:linear-gradient(135deg,#0A1220,#131C2B);
+  --hero-bg:linear-gradient(160deg,#0A1220 0%,#111A29 55%,#16202F 100%);
+}
+/* ===== بنفسجي ===== */
+html[data-theme="violet"]{
+  --navy:#3B2A6B;--navy-2:#4E3A88;--navy-soft:#F3F0FD;
+  --orange:#7A4DE0;--orange-2:#9C74F0;--orange-soft:#F1EBFE;
+  --bg:#F7F5FD;--card:#FFFFFF;--ink:#101B2D;--muted:#55637A;--line:#E7E2F6;
+  --on-accent:#FFFFFF;
+  --hdr-bg:linear-gradient(135deg,#3B2A6B,#4E3A88);
+  --hero-bg:linear-gradient(160deg,#3B2A6B 0%,#4E3A88 55%,#4E3A88 100%);
+}
+html[data-theme="violet"][data-mode="dark"]{
+  --navy:#EDF1F7;--navy-2:#C9D6EA;--navy-soft:#1B2431;
+  --orange:#7A4DE0;--orange-2:#9C74F0;--orange-soft:#2A2317;
+  --bg:#0C111A;--card:#151C27;--ink:#EDF1F7;--muted:#A9B6C8;--line:#28313F;
+  --on-accent:#FFFFFF;
+  --hdr-bg:linear-gradient(135deg,#0A1220,#131C2B);
+  --hero-bg:linear-gradient(160deg,#0A1220 0%,#111A29 55%,#16202F 100%);
+}
+/* ===== فيروزي ===== */
+html[data-theme="turq"]{
+  --navy:#0F3B45;--navy-2:#155360;--navy-soft:#EAF7F7;
+  --orange:#0E9E8F;--orange-2:#35BFB0;--orange-soft:#E4F7F4;
+  --bg:#F1FAF9;--card:#FFFFFF;--ink:#101B2D;--muted:#55637A;--line:#DCEDEB;
+  --on-accent:#141008;
+  --hdr-bg:linear-gradient(135deg,#0F3B45,#155360);
+  --hero-bg:linear-gradient(160deg,#0F3B45 0%,#155360 55%,#155360 100%);
+}
+html[data-theme="turq"][data-mode="dark"]{
+  --navy:#EDF1F7;--navy-2:#C9D6EA;--navy-soft:#1B2431;
+  --orange:#0E9E8F;--orange-2:#35BFB0;--orange-soft:#2A2317;
+  --bg:#0C111A;--card:#151C27;--ink:#EDF1F7;--muted:#A9B6C8;--line:#28313F;
+  --on-accent:#141008;
+  --hdr-bg:linear-gradient(135deg,#0A1220,#131C2B);
+  --hero-bg:linear-gradient(160deg,#0A1220 0%,#111A29 55%,#16202F 100%);
+}
+/* ===== عسلي دافي ===== */
+html[data-theme="amber"]{
+  --navy:#4A2E0B;--navy-2:#66420F;--navy-soft:#FFF6E4;
+  --orange:#C98708;--orange-2:#E0A106;--orange-soft:#FFF3D6;
+  --bg:#FFF9EC;--card:#FFFFFF;--ink:#101B2D;--muted:#55637A;--line:#F0E2C4;
+  --on-accent:#141008;
+  --hdr-bg:linear-gradient(135deg,#4A2E0B,#66420F);
+  --hero-bg:linear-gradient(160deg,#4A2E0B 0%,#66420F 55%,#66420F 100%);
+}
+html[data-theme="amber"][data-mode="dark"]{
+  --navy:#EDF1F7;--navy-2:#C9D6EA;--navy-soft:#1B2431;
+  --orange:#C98708;--orange-2:#E0A106;--orange-soft:#2A2317;
+  --bg:#0C111A;--card:#151C27;--ink:#EDF1F7;--muted:#A9B6C8;--line:#28313F;
+  --on-accent:#141008;
+  --hdr-bg:linear-gradient(135deg,#0A1220,#131C2B);
+  --hero-bg:linear-gradient(160deg,#0A1220 0%,#111A29 55%,#16202F 100%);
+}
+/* ===== رمادي أنيق ===== */
+html[data-theme="graphite"]{
+  --navy:#24303F;--navy-2:#33445A;--navy-soft:#EEF1F5;
+  --orange:#B98A18;--orange-2:#D9A427;--orange-soft:#FBF3DF;
+  --bg:#F4F6F8;--card:#FFFFFF;--ink:#101B2D;--muted:#55637A;--line:#E1E6EC;
+  --on-accent:#141008;
+  --hdr-bg:linear-gradient(135deg,#24303F,#33445A);
+  --hero-bg:linear-gradient(160deg,#24303F 0%,#33445A 55%,#33445A 100%);
+}
+html[data-theme="graphite"][data-mode="dark"]{
+  --navy:#EDF1F7;--navy-2:#C9D6EA;--navy-soft:#1B2431;
+  --orange:#B98A18;--orange-2:#D9A427;--orange-soft:#2A2317;
+  --bg:#0C111A;--card:#151C27;--ink:#EDF1F7;--muted:#A9B6C8;--line:#28313F;
+  --on-accent:#141008;
+  --hdr-bg:linear-gradient(135deg,#0A1220,#131C2B);
+  --hero-bg:linear-gradient(160deg,#0A1220 0%,#111A29 55%,#16202F 100%);
+}
+
+/* ---------- الوضع الليلي: أسطح فاتحة متبقية من الستايل الأساسي ---------- */
+html[data-mode="dark"] .tabbar{background:var(--card);border-top-color:var(--line)}
+html[data-mode="dark"] .km-free{background:var(--card);border-color:var(--line)}
+html[data-mode="dark"] .seg{background:var(--navy-soft);border-color:var(--line)}
+html[data-mode="dark"] .seg-btn{color:var(--muted)}
+html[data-mode="dark"] .seg-btn.on{background:var(--card);color:var(--ink)}
+html[data-mode="dark"] .search{background:var(--card)}
+html[data-mode="dark"] .search input{color:var(--ink)}
+html[data-mode="dark"] .search input::placeholder{color:var(--muted)}
+html[data-mode="dark"] .chip{background:var(--card);color:var(--ink);border-color:var(--line)}
+html[data-mode="dark"] .chip.on{background:var(--navy);color:var(--card);border-color:var(--navy)}
+html[data-mode="dark"] .empty{background:var(--card);border-color:var(--line);color:var(--muted)}
+html[data-mode="dark"] .card{border-color:var(--line)}
+html[data-mode="dark"] .card-img{background:var(--navy-soft)}
+html[data-mode="dark"] .btn-ghost{background:var(--card);color:var(--ink);border-color:var(--line)}
+html[data-mode="dark"] .foot{color:var(--muted)}
+html[data-mode="dark"] .detail{background:var(--card)}
+html[data-mode="dark"] .d-price{color:var(--ink)}
+html[data-mode="dark"] .ref-card,html[data-mode="dark"] .inv-link{background:var(--card);border-color:var(--line);color:var(--ink)}
+html[data-mode="dark"] .iv-btn{background:var(--card);color:var(--ink);border-color:var(--line)}
+html[data-mode="dark"] .quota-chip{background:var(--navy-soft);color:var(--ink)}
+html[data-mode="dark"] .km-modal-box{background:var(--card);color:var(--ink)}
+html[data-mode="dark"] .km-modal-no{background:var(--navy-soft);color:var(--ink)}
+html[data-mode="dark"] .sug{background:var(--card);border-color:var(--line)}
+html[data-mode="dark"] .f-panel{background:var(--card)}
+html[data-mode="dark"] .fld select,html[data-mode="dark"] .fld input{background:var(--navy-soft);color:var(--ink);border-color:var(--line)}
+html[data-mode="dark"] .myad{background:var(--card);border-color:var(--line)}
+html[data-mode="dark"] .invite-card{background:linear-gradient(135deg,#1B2431,#141C28);border-color:var(--line)}
+html[data-mode="dark"] .inv-txt b{color:var(--ink)}
+html[data-mode="dark"] .inv-txt span{color:var(--muted)}
+
+/* ---------- صفحة الإعدادات ---------- */
+.set-head{padding:14px 0 4px}
+.set-title{margin:0;font-size:20px;font-weight:900;color:var(--navy)}
+.set-sub{margin:6px 0 0;font-size:12.5px;color:var(--muted);line-height:1.7}
+.set-sec{margin-top:18px}
+.set-h{margin:0 0 10px;font-size:14px;font-weight:900;color:var(--ink);display:flex;align-items:center;gap:8px}
+.set-h:before{content:"";width:4px;height:16px;border-radius:4px;background:var(--orange)}
+.set-note{margin:12px 0 0;font-size:11.5px;color:var(--muted);line-height:1.7}
+.mode-row{display:flex;gap:8px}
+.mode-btn{flex:1 1 0;display:flex;align-items:center;justify-content:center;gap:7px;font-family:inherit;
+  font-size:13px;font-weight:800;padding:13px 8px;border-radius:13px;border:1.5px solid var(--line);
+  background:var(--card);color:var(--ink);cursor:pointer}
+.mode-btn.on{background:var(--navy);color:var(--card);border-color:var(--navy)}
+.mode-ic{font-size:15px;line-height:1}
+.th-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:10px}
+.th-card{position:relative;display:flex;flex-direction:column;gap:8px;padding:10px;border-radius:14px;
+  background:var(--card);border:2px solid var(--line);cursor:pointer;text-align:right;font-family:inherit}
+.th-card.on{border-color:var(--orange);box-shadow:0 6px 18px rgba(0,0,0,.10)}
+.th-sw{display:flex;gap:5px}
+.th-dot{width:100%;height:22px;border-radius:7px;border:1px solid rgba(0,0,0,.08)}
+.th-name{font-size:12px;font-weight:800;color:var(--ink)}
+.th-ck{position:absolute;top:8px;left:8px;width:20px;height:20px;border-radius:50%;
+  background:var(--orange);color:var(--on-accent);font-size:12px;font-weight:900;display:none;place-items:center}
+.th-card.on .th-ck{display:grid}
+
+/* ---------- مدخل «الإعدادات» في إعلاناتي ---------- */
+.set-link{display:flex;align-items:center;gap:10px;background:var(--card);border:1px solid var(--line);
+  border-radius:14px;padding:11px 13px;margin-bottom:10px;box-shadow:var(--shadow);text-decoration:none}
+.set-link-ic{width:34px;height:34px;border-radius:11px;background:var(--orange-soft);display:grid;place-items:center;flex:0 0 auto}
+.set-link-ic svg{width:18px;height:18px;stroke:var(--orange)}
+.set-link-tx{flex:1 1 auto;min-width:0}
+.set-link-tx b{display:block;font-size:13px;font-weight:900;color:var(--ink)}
+.set-link-tx i{display:block;margin-top:2px;font-size:11px;color:var(--muted);font-style:normal;font-weight:600}
+.set-link-ar{color:var(--muted);font-size:16px;font-weight:900}

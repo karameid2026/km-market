@@ -3,7 +3,7 @@
    بيخزّن هيكل الموقع (الصفحات + الستايل + السكربتات + اللوجو)
    عشان التطبيق يفتح من غير نت. بيانات Supabase مبتتخزّنش خالص.
    ============================================================ */
-const VERSION = 'km-pwa-v60';
+const VERSION = 'km-pwa-v61';
 
 const SHELL = [
   './',
@@ -28,6 +28,9 @@ const SHELL = [
   'assets/admin.js',
   'assets/extras.js',
   'assets/pwa.js',
+  'assets/theme.css',
+  'assets/theme.js',
+  'assets/settings.js',
   'img/logo.jpg',
   'img/icon-180.png',
   'img/icon-192.png',
